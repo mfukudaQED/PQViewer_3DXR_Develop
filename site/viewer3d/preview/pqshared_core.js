@@ -167,7 +167,7 @@ async function readDataFiles(files){
     let loaded=0, ignored=0;
     for(const f of files){
       const txt=await readFileText(f), name=f.name||'loaded';
-      if(/\.(cube|cub|fieldcube|pqfield|pqcube)$/i.test(name)||/^\s*PQViewer FieldCube v1/m.test(txt)){
+      if(/\.(cube|fieldcube)$/i.test(name)||/^\s*PQViewer FieldCube v1/m.test(txt)){
         ignored++;
         msg(`Crystal Analyzer ignores volumetric field file: ${name}`);
         continue;
@@ -192,7 +192,7 @@ function readDataFile(input,name='loaded'){
   // Accept either a File object or an already-read text string.
   if(input && typeof input==='object' && typeof input.text==='function')return readDataFiles([input]);
   const text=String(input??''), fileName=String(name||'loaded'), lower=fileName.toLowerCase(), trimmed=text.trim();
-  if(/\.(cube|cub|fieldcube|pqfield|pqcube)$/i.test(fileName)||/^\s*PQViewer FieldCube v1/m.test(text)){
+  if(/\.(cube|fieldcube)$/i.test(fileName)||/^\s*PQViewer FieldCube v1/m.test(text)){
     msg(`Crystal Analyzer ignores volumetric field file: ${fileName}`);return;
   }
   if(lower.endsWith('.json')||trimmed.startsWith('{')){

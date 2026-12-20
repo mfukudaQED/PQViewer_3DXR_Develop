@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-tool-names-36px-20261221-01",
+  "candidateId": "develop-field-extension-cleanup-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1242,8 +1242,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 861196,
-      "sha256": "f591cc1038d4fb99018ca6f87e4132f0984f71506ab7d0d309f2024f5486c72f"
+      "bytes": 861101,
+      "sha256": "c167fe8c45ae3bfe320d895ea490cc32cf0169eeb79779bb4c25a9d8bd834a92"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1282,8 +1282,8 @@
     },
     {
       "path": "viewer3d/preview/pqshared_core.js",
-      "bytes": 31885,
-      "sha256": "d32ef15df2651c62e2979c1a33ff9f5b393bdffc4f626ac521ee55c29609f088"
+      "bytes": 31847,
+      "sha256": "0bf6f66ee169b4e8d6efc92f02b047dec963eb62d5936194fa880556a5a6fe2a"
     },
     {
       "path": "viewer3d/preview/pqspglib_adapter_analyzer.js",
@@ -1292,8 +1292,8 @@
     },
     {
       "path": "viewer3d/preview/pqviewer_features_connected_v2.js",
-      "bytes": 352649,
-      "sha256": "457cecabaf5bea56f606f789d70146960ef94c6de01964c7f9a6b46eaf7b584b"
+      "bytes": 352736,
+      "sha256": "ad9cf5a3dd57f0e0d57ead5b1a5ed7dabe38fa6d9a5d3b3a8fa8b4178920297c"
     },
     {
       "path": "viewer3d/preview/selected-color.js",
@@ -1327,8 +1327,8 @@
     },
     {
       "path": "viewer3d/ui-popout-panel.js",
-      "bytes": 158092,
-      "sha256": "e0b306378ae1ccb89d9c8ba60c5598c70a4a8244f95655ea3efdde70bdbfed0d"
+      "bytes": 158073,
+      "sha256": "a3df56c20eeff805054b0e98cc70c0609034571f7a8a271593a08f02a2376372"
     },
     {
       "path": "viewer3d/ui-popout-slice-binding.js",
