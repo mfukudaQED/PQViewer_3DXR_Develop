@@ -87,9 +87,21 @@
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => { if (!drop.hidden) trigger?.focus({preventScroll:true}); });
   addEventListener("resize", position);
-  addEventListener("pqv:welcome-import-start", () => { error.hidden = true; error.textContent = ""; });
+  addEventListener("pqv:welcome-import-start", () => {
+    // Keep the previous error's space until the import transaction settles.
+    // Changing header height during a phone read changes the plot revision.
+    if (!error.hidden) error.classList.add("is-pending");
+  });
+  addEventListener("pqv:welcome-import-finished", () => {
+    if (!error.classList.contains("is-pending")) return;
+    error.classList.remove("is-pending");
+    error.hidden = true;
+    error.textContent = "";
+    if (!drop.hidden) refit();
+  });
   addEventListener("pqv:welcome-import-error", e => {
     if (drop.hidden || document.body.classList.contains("chromeHidden")) return;
+    error.classList.remove("is-pending");
     error.textContent = "Could not open file: " + e.detail;
     error.hidden = false;
     refit();

@@ -64,3 +64,4 @@
 }
 
 #topChrome > #drop.pqvWelcome:not([hidden]) {display:block}
+.pqvWelcomeError.is-pending {visibility:hidden}
