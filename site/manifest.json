@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-bz-label-20261221-01",
+  "candidateId": "develop-bz-label-refined-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1312,8 +1312,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 36722,
-      "sha256": "974b40d793b5f8fd59e16df49a1698e9f5564a150350fd8e87860191e72dfe65"
+      "bytes": 36723,
+      "sha256": "5c4d07ab2502cf916aa21b3a386f85557bd2d8994553f1828b14db447e75f270"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
