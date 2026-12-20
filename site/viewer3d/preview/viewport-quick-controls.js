@@ -366,6 +366,30 @@
   range(aPanel,"bondFactor","Bond factor",3,.05,1,"×","showBonds",true);
   toggle(aPanel,"showPolyhedra","Polyhedra",value =>
     window.pqcaLocalPolySettings?.("polyhedra.setting.showPolyhedra",{value}));
+  const periodic = document.createElement("div");
+  periodic.className = "pqvQuickPeriodic";
+  periodic.setAttribute("role","group");
+  periodic.setAttribute("aria-labelledby","pqvQuickPeriodicHeading");
+  const periodicHeading = document.createElement("span");
+  periodicHeading.id = "pqvQuickPeriodicHeading";
+  periodicHeading.textContent = "Periodic";
+  periodic.append(periodicHeading);
+  const periodicButtons = new Map();
+  const cellGlyph = body => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+  for (const [id,caption,label,glyph] of [
+    ["addBoundaryAtoms","Atoms","Add boundary atoms",'<path d="M13.5 4.5H4.5v15h9V4.5Z" opacity=".75"/><circle cx="8.9" cy="12" r="1.78" fill="currentColor" stroke="none"/><circle cx="18.4" cy="12" r="2.05"/>'],
+    ["bondComplete","Bonds","Bond complete",'<path d="M13.5 4.5H4.5v15h9v-4m0-11v4" opacity=".75"/><path d="M10.6 12h6.1"/><circle cx="8.9" cy="12" r="1.78" fill="currentColor" stroke="none"/><circle cx="18.7" cy="12" r="2"/>']
+  ]) {
+    const control = button("pqvQuickPeriodic-"+id,label,cellGlyph(glyph));
+    const text = document.createElement("span");
+    text.textContent = caption;
+    control.setAttribute("role","switch");
+    control.append(text);
+    control.onclick = () => { $(id)?.click(); sync(); };
+    periodicButtons.set(id,control);
+    periodic.append(control);
+  }
+  aPanel.append(periodic);
   range(panel(opacity,"Opacity","pqvOpacityPanel"),"structureOpacity","Opacity",100,1,100,"%");
 
   const helpPanel = panel(help,"Toolbar icons","pqvViewportLegend");
@@ -473,6 +497,11 @@
   function sync() {
     const c = window.PQCA?.LegacyBridge?.getState()?.config;
     if (c) {
+      for (const [id,b] of periodicButtons) {
+        const source = $(id);
+        b.disabled = !source || source.disabled;
+        b.setAttribute("aria-checked",String(Boolean(c[id])));
+      }
       for (const [id,e] of toggles) {
         if (id === "showPolyhedra") {
           e.disabled = !polyhedraEnabled();

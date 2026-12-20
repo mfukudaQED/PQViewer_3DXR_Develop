@@ -261,7 +261,7 @@ const parents=[
   ["blender-export","Blender Export",["blenderExportGroup"],[]],
   ["webxr","WebXR",["pqcaWebXRPanel"],[]],
   ["keymap","Keymap",[],["Keymap"]],
-  ["debug-status","Debug / Status",[],["Debug / Status"]]
+  ["debug-status","Status",[],["Debug / Status"]]
 ];
 const corePanels=new Set(["file-data","appearance","atoms-bonds","supercell","camera-view","keymap","debug-status"]);
 const functionalSections=new Map([
@@ -409,7 +409,7 @@ const marks={
   speck:"M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2",
   webxr:"M2 6h20v12h-7l-3-4-3 4H2z M6 11h2m8 0h2",
   keymap:"M2 5h20v14H2z M6 10h1m4 0h1m4 0h1M8 15h8",
-  "debug-status":"M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 11v6m0-10v.5",
+  "debug-status":"M3 4.5h18v12H3zM12 16.5v3m-4 0h8M5.6 10.7h3l1.4-2.8 2 5.1 1.8-3h4.6",
   "blender-export":"M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5",
   layers:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5",
   panel:"M2 4h20v16H2z M9 4v16",menu:"M4 6h16M4 12h16M4 18h16",
@@ -972,7 +972,30 @@ function polyhedraInspectorLayout(root, active, state){
   });
   tag(lighting,"pqvPolyLighting");
   move(result,criteria.parentNode,criteria);
-  move(control("polyhedraStatus"),result,control("polyhedraAnalysisStatus"));
+  const buildStatus=control("polyhedraStatus"), statsStatus=control("polyhedraAnalysisStatus");
+  const summary=row(result,"0 polyhedra","pqvPolyResultSummary",statsStatus);
+  const count=summary.firstElementChild;
+  const trigger=doc.createElement("button");
+  trigger.type="button";trigger.textContent="Details";
+  trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-controls","pqvPolyResultDetails");
+  summary.append(trigger);
+  const dialog=doc.createElement("dialog");
+  dialog.id="pqvPolyResultDetails";dialog.className="pqvPolyResultDetails";dialog.setAttribute("aria-label","Polyhedra details");
+  const heading=doc.createElement("div"),headingText=doc.createElement("strong"),close=doc.createElement("button");
+  headingText.textContent="Polyhedra details";close.type="button";close.textContent="Close";
+  heading.append(headingText,close);dialog.append(heading);result.append(dialog);
+  undo.push(()=>{if(dialog.open)dialog.close();dialog.remove();});
+  move(buildStatus,dialog);move(statsStatus,dialog);
+  trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+  const writeCount=()=>{
+    const n=Number(/^Polyhedra: (\d+) built/.exec(buildStatus.textContent)?.[1]||0);
+    count.textContent=n+(n===1?" polyhedron":" polyhedra");
+  };
+  const observer=new doc.defaultView.MutationObserver(writeCount);
+  observer.observe(buildStatus,{childList:true,characterData:true,subtree:true});
+  writeCount();undo.push(()=>observer.disconnect());
   const exports=row(result,"Export","pqvPolyOutputRow");
   for(const [button,text] of [[obj,"Geometry · OBJ"],[csv,"Stats · CSV"]]){
     const aria=button.getAttribute("aria-label");
@@ -4658,7 +4681,14 @@ function mountNavigator(root,top,state){
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyField :is(input,select){width:100%;min-width:0;max-width:100%;margin:0;min-height:max(28px,2.15em)}
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyField input[type=color]{justify-self:end;width:52px}
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyWrap{display:grid!important;grid-template-columns:max-content minmax(0,1fr);align-items:start;gap:.4em;flex:1 1 100%}
-  #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyResult>.status{display:block;flex:1 1 100%;margin:0;max-width:100%}
+  #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyResultSummary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4em;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+  #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyResultSummary>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyResultSummary>button{min-height:max(28px,2.15em);margin:0}
+  html[data-pqv-density=touch] #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyResultSummary>button{min-height:44px}
+  .pqvPolyResultDetails{width:min(375px,calc(100% - 32px));max-height:65vh;box-sizing:border-box;overflow:auto;padding:12px;border-radius:11px;border:1px solid var(--pqv-ui-line,#ded7ea);background:var(--pqv-ui-surface,#fff);color:var(--pqv-ui-ink,#24374c)}
+  .pqvPolyResultDetails::backdrop{background:#16284142}
+  .pqvPolyResultDetails>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .pqvPolyResultDetails>.status{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:5px 0}
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyOutputRow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:center;gap:.4em;box-sizing:border-box}
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyOutputRow>span{font-weight:600}
   #controlPanel.panel.pqNavActive #polyhedraPanel.pqvPolyInspector .pqvPolyReportRow{grid-template-columns:1fr max-content}
