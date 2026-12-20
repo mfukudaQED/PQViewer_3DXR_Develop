@@ -51,7 +51,7 @@
 .pqvViewportLegendList {list-style:none;margin:2px 0 0;padding:0}
 /* The removed hint no longer reserves the upper-left corner. */
 .plotBox .modeButtons {top:10px}
-.plotBox .actionButtons {top:46px;max-width:min(198px,calc(100% - 20px))}
+.plotBox .actionButtons {top:46px}
 .pqvViewportLegendList button {
   display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:9px;
   width:100%;min-height:25px;padding:0 4px;border:0;border-radius:6px;
@@ -287,7 +287,7 @@
 .pqvExportMenu .pqvExportMenuMain:hover:not(:disabled) {background:#e8eff9}
 .pqvExportMenu .pqvExportMenuMain:disabled {opacity:.55}
 .pqvExportMenuMain svg {flex:none;color:#395982;width:17px;height:17px}
-.pqvExportMenu .pqvExportMenuScale {box-sizing:border-box;min-height:27px;display:block;padding:0 2px;margin:0 2px 0 0;width:auto;font:inherit;font-size:.86em;color:#233e62;border-color:#d5e0ef;border-radius:6px;background:#fff}
+.pqvExportMenu .pqvExportMenuScale {box-sizing:border-box;height:24px;min-height:0;display:block;padding:0 2px;margin:0 2px 0 0;width:43px;font:inherit;font-size:.82em;color:#233e62;border-color:#d5e0ef;border-radius:6px;background:#fff}
 
 .pqvViewportPanel.pqvCompactMenu {box-sizing:border-box;width:225px;max-width:calc(100% - 18px);gap:3px;padding:7px}
 .pqvViewportPanel.pqvViewQuickMenu {width:252px}
@@ -297,13 +297,13 @@
 .pqvGizmoSettings label {display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;margin:0}
 .pqvGizmoSettings #plotGizmoAuto {padding:0 5px;border:1px solid var(--pqv-q-line);font-size:.88em}
 .pqvGizmoSettings input {grid-column:1/-1;min-height:24px}
-.pqvExportMenu .pqvExportMenuFormat {box-sizing:border-box;width:46%;min-width:0;min-height:29px;padding:0 3px;color:inherit;background:white;border:1px solid var(--pqv-q-line);border-radius:6px;font:inherit;font-size:.88em}
+.pqvExportMenu .pqvExportMenuFormat {box-sizing:border-box;width:106px;max-width:46%;min-width:0;height:24px;min-height:0;padding:0 3px;color:inherit;background:white;border:1px solid var(--pqv-q-line);border-radius:6px;font:inherit;font-size:.82em}
 .pqvExportMenuStructure .pqvExportMenuMain svg:last-child {margin-inline-start:auto;width:14px}
 .pqvExportMenuStatus {padding:1px 6px 3px;color:#536781;font-size:.82em;line-height:1.35}
 @media (pointer:coarse) and (hover:none) {
   .pqvCompactMenu .pqvQuickMenuRow,.pqvGizmoSettings #plotGizmoAuto,.pqvGizmoSettings input,
-  .pqvExportMenu :is(.pqvExportMenuMain,.pqvExportMenuFormat,.pqvExportMenuScale) {min-height:44px}
-  .pqvExportMenu :is(.pqvExportMenuFormat,.pqvExportMenuScale) {font-size:16px}
-  .pqvExportMenu .pqvExportMenuScale {min-width:44px}
+  .pqvExportMenu .pqvExportMenuMain {min-height:44px}
+  .pqvExportMenu :is(.pqvExportMenuFormat,.pqvExportMenuScale) {height:34px;font-size:.92em}
+  .pqvExportMenu .pqvExportMenuScale {width:46px}
 }
 .pqvShortcutsRows .pqvShortcutHint {grid-column:1/-1;font-weight:600;padding-top:4px}
