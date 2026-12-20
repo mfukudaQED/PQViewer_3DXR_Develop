@@ -197,15 +197,50 @@
   viewPanel.append(gizmoSettings);
   window.pqvBindPlotGizmoSize();
 
-  const exportPanel = panel(exportMenu,"Export","pqvActionMenu");
-  exportPanel.append($("pngScale").closest("label"));
-  menuAction(exportPanel,"Export PNG",() => $("exportPNG").click());
-  menuAction(exportPanel,"Export config",() => $("exportCfg").click());
-  const structureActions=document.createElement("div");
-  structureActions.className="pqvQuickStructureExports";
-  exportPanel.append(structureActions);
-  menuAction(structureActions,"Download structure · XYZ",() => $("pqvStructureExportDownload").click());
-  menuAction(structureActions,"Structure export options…",() => {
+  const exportPanel = panel(exportMenu,"Export","pqvActionMenu pqvExportMenu");
+  const exportIcon = paths => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+  const exportHeading = document.createElement("div");
+  exportHeading.className="pqvExportMenuTitle";
+  exportHeading.textContent="Export";
+  exportPanel.append(exportHeading);
+  function exportRow(label,icon,source){
+    const row=document.createElement("div");
+    row.className="pqvExportMenuRow";
+    const item=document.createElement("button");
+    item.type="button";
+    item.className="pqvExportMenuMain";
+    item.setAttribute("aria-label","Export "+label);
+    const caption=document.createElement("span");
+    caption.textContent=label;
+    item.insertAdjacentHTML("afterbegin",icon);
+    item.append(caption);
+    item.onclick=()=>{ $(source).click();show(null,true); };
+    row.append(item);
+    exportPanel.append(row);
+    return [row,item];
+  }
+  const [pngRow]=exportRow("PNG",exportIcon('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.2"/><path d="m4 16 4-4 3 3 3.5-4 5.5 5.5"/>'),"exportPNG");
+  const pngScale=$("pngScale");
+  pngScale.classList.add("pqvExportMenuScale");
+  pngScale.setAttribute("aria-label","PNG scale");
+  for(const option of pngScale.options)option.textContent=option.value+"×";
+  pngRow.append(pngScale);
+  exportRow("Config",exportIcon('<path d="M6 4v16M12 4v16M18 4v16M3.8 9h4.4m1.6 6h4.4m1.6-7h4.4"/>'),"exportCfg");
+  const [structureRow,structureAction]=exportRow("Structure",icons.atoms,"pqvStructureExportDownload");
+  structureRow.classList.add("pqvExportMenuStructure");
+  const badge=document.createElement("span");
+  badge.className="pqvExportMenuBadge";
+  badge.setAttribute("aria-hidden","true");
+  structureAction.append(badge);
+  const exportOptions=document.createElement("button");
+  exportOptions.type="button";
+  exportOptions.className="pqvExportMenuGear";
+  exportOptions.title="Structure export options";
+  exportOptions.setAttribute("aria-label",exportOptions.title);
+  exportOptions.innerHTML=exportIcon('<path d="M10.5 3.5h3l.6 2.1a7 7 0 0 1 1.5.9l2.1-.6 1.5 2.6-1.5 1.6a7 7 0 0 1 0 1.8l1.5 1.6-1.5 2.6-2.1-.6a7 7 0 0 1-1.5.9l-.6 2.1h-3l-.6-2.1a7 7 0 0 1-1.5-.9l-2.1.6-1.5-2.6 1.5-1.6a7 7 0 0 1 0-1.8L4.8 8.5l1.5-2.6 2.1.6a7 7 0 0 1 1.5-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="2.2"/>');
+  structureRow.append(exportOptions);
+  exportOptions.onclick=()=>{
+    show(null);
     const root=$("controlPanel");
     if(!root.open)$("pqcaControlPanelToggle").click();
     root.querySelector('[data-nav-key="file-data"]')?.click();
@@ -215,16 +250,18 @@
       fold?.closest(".grp.grpCollapsed")?.querySelector(".grpToggle")?.click();
       if(fold){fold.open=true;fold.scrollIntoView({block:"nearest"});}
     }
-    requestAnimationFrame(()=> $("pqvStructureExportFormat").focus({preventScroll:true}));
-  });
-  window.addEventListener("pqv-structure-export-sync",()=>{
+    $("pqvStructureExportFormat")?.focus({preventScroll:true});
+  };
+  function syncExportBadge(){
     const source=$("pqvStructureExportDownload");
     const label=source?.textContent.replace(/^Download /,"")||"XYZ";
-    const item=structureActions.firstElementChild;
-    item.textContent="Download structure · "+label;
-    item.disabled=source?.disabled??true;
-    item.title=source?.disabled?$("pqvStructureExportStatus")?.textContent||"":"";
-  });
+    badge.textContent=label;
+    structureAction.setAttribute("aria-label","Download structure · "+label);
+    structureAction.disabled=source?.disabled??true;
+    structureAction.title=source?.disabled?$("pqvStructureExportStatus")?.textContent||"":"";
+  }
+  window.addEventListener("pqv-structure-export-sync",syncExportBadge);
+  syncExportBadge();
   $("plotActionSources").hidden = true;
 
   const titleDock = $("pqcaPanelToggleDock");

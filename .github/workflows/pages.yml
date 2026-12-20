@@ -22,10 +22,10 @@ jobs:
 
           root = Path("site")
           raw = (root / "manifest.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == "cd1cee0e233de9551fa06ead8d317b2d6be4c713c6eef7bdce1a02afdcfac917"
+          assert hashlib.sha256(raw).hexdigest() == "2794fdbaa24eac4f8fcdb5683bf4bdf1451ef70ebc1479d346bdffcbd013c0e5"
           data = json.loads(raw)
           assert data["schemaVersion"] == 1
-          assert data["candidateId"] == "develop-io-s7-export-ui-20261220-01"
+          assert data["candidateId"] == "develop-io-s7-export-quick-20261220-01"
           assert data["status"] == "TEST VERSION"
           assert data["deployAllowed"] is False
           assert data["candidateOnly"] is True

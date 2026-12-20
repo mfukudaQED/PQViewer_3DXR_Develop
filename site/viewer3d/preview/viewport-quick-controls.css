@@ -278,6 +278,24 @@
 .pqvQuickPeriodic button:disabled {opacity:.48;cursor:not-allowed}
 .pqvQuickPeriodic svg {width:19px;height:19px;flex:none}
 
-.pqvQuickStructureExports {display:grid;gap:4px;width:100%;border-top:1px solid var(--pqv-ui-line,#d9deed);padding-top:4px}
-.pqvQuickStructureExports button {width:100%;text-align:left;white-space:normal}
-@media (pointer:coarse) and (hover:none) {.pqvQuickStructureExports button {min-height:44px}}
+.pqvViewportPanel.pqvExportMenu {box-sizing:border-box;width:228px;max-width:calc(100% - 18px);display:grid;gap:2px;padding:7px}
+.pqvViewportPanel.pqvExportMenu[hidden] {display:none}
+.pqvExportMenuTitle {font-size:.83em;color:#536781;font-weight:700;padding:2px 7px 3px}
+.pqvExportMenuRow {display:flex;align-items:center;gap:3px;min-width:0}
+.pqvExportMenuStructure {margin-top:2px;padding-top:4px;border-top:1px solid var(--pqv-ui-line,#d8e2ee)}
+.pqvExportMenu .pqvExportMenuMain {box-sizing:border-box;min-width:0;min-height:31px;flex:1;display:flex;align-items:center;gap:7px;text-align:left;border:0;background:transparent;border-radius:6px;padding:4px 6px;color:#243958;font:inherit;font-weight:600}
+.pqvExportMenu .pqvExportMenuMain:hover:not(:disabled) {background:#e8eff9}
+.pqvExportMenu .pqvExportMenuMain:disabled {opacity:.55}
+.pqvExportMenuMain svg {flex:none;color:#395982;width:17px;height:17px}
+.pqvExportMenuBadge {margin-left:auto;padding:2px 4px;border-radius:4px;background:#e8eef7;color:#3d5676;font-size:.76em;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.pqvExportMenu .pqvExportMenuScale {box-sizing:border-box;min-height:27px;display:block;padding:0 2px;margin:0 2px 0 0;width:auto;font:inherit;font-size:.86em;color:#233e62;border-color:#d5e0ef;border-radius:6px;background:#fff}
+.pqvExportMenu .pqvExportMenuGear {position:relative;box-sizing:border-box;width:30px;height:30px;flex:none;display:grid;place-items:center;border:0;background:transparent;border-radius:7px;color:#395982;padding:0}
+.pqvExportMenuGear::before {content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24px;height:24px;box-sizing:border-box;border:1px solid #d5e0ef;border-radius:6px;background:#f9fbff;pointer-events:none}
+.pqvExportMenu .pqvExportMenuGear:hover {background:transparent}
+.pqvExportMenuGear:hover::before {background:#e8eff9;border-color:#b6cbe4}
+.pqvExportMenuGear svg {position:relative;display:block;width:17px;height:17px}
+@media (pointer:coarse) and (hover:none) {
+  .pqvViewportPanel.pqvExportMenu {width:222px}
+  .pqvExportMenu :is(.pqvExportMenuMain,.pqvExportMenuGear,.pqvExportMenuScale) {min-height:44px}
+  .pqvExportMenu :is(.pqvExportMenuGear,.pqvExportMenuScale) {min-width:44px}
+}

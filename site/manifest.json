@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-io-s7-export-ui-20261220-01",
+  "candidateId": "develop-io-s7-export-quick-20261220-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1307,13 +1307,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 17086,
-      "sha256": "3f06d977b6b935b4115e091d83da446fea508fc513cdb65920c6329381c73a44"
+      "bytes": 19042,
+      "sha256": "41137a54848d2016282f620521e813b06ce36d2d7aff44d67abd8aeef5a14389"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 34267,
-      "sha256": "de04588bb8f85132b5d15e62a1484a0c8251f608718e6a2ce2b1c115cda9f651"
+      "bytes": 36330,
+      "sha256": "5d39bbb76cf4fffbfdf2b65c0fa1257f3fd2aac3096b5ecc11a29dbaf76ea67b"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
