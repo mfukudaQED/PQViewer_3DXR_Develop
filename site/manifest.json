@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-quick-menu-corrections-20261221-01",
+  "candidateId": "develop-grab-rotate-help-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1237,8 +1237,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 860182,
-      "sha256": "cea0fec34cdc945b1e26c4f328296e8058359ab8c668099477af913e29962e3d"
+      "bytes": 860344,
+      "sha256": "2e843b1aeb0ad0d6d9ad74ccb789693612d990ca0d352f58825560495bfd11a6"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
