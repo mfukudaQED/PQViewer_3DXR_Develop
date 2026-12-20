@@ -1,0 +1,11 @@
+{
+  "name": "pqviewer-3dxr",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "scripts": {
+    "build:catalog": "node scripts/build-catalog.js",
+    "automation": "node scripts/automation-cli.js",
+    "automation:mcp": "node scripts/automation-mcp.js"
+  }
+}

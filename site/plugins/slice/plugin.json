@@ -1,0 +1,25 @@
+{
+  "id": "pqviewer.slice",
+  "name": "Slice",
+  "version": "0.1.0",
+  "apiVersion": "^1.0.0",
+  "entry": "./index.js",
+  "types": [
+    "Tool",
+    "Analysis"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "dependencies": [
+    {
+      "id": "pqviewer.field",
+      "version": "0.1.0"
+    },
+    {
+      "id": "pqviewer.spatial2d",
+      "version": "0.1.0"
+    }
+  ],
+  "license": "MPL-2.0"
+}

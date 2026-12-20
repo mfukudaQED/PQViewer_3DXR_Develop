@@ -1,0 +1,38 @@
+/* Active linked layout only; standalone 3D geometry and styles are unchanged. */
+#main #viewerColumn[data-linked-dock] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  width: min(100%, calc(100vw - 32px)) !important;
+  min-width: 0 !important;
+  max-width: 100%;
+}
+#main #viewerColumn[data-linked-dock] > .plotBox {
+  order: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#viewerColumn[data-linked-dock] .plotResizeRight,
+#viewerColumn[data-linked-dock] .plotResizeHandle {display: none !important;}
+.pqvLinkedDock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: min(var(--plotH, 680px), var(--pqcaPlotMaxH, 90dvh));
+  min-height: 440px;
+  border: 1px solid #c9ced6;
+  border-radius: 9px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+}
+.pqvLinkedDockBar {display:flex; align-items:center; gap:6px; padding:6px 9px; border-bottom:1px solid #d8dde5;}
+.pqvLinkedDockBar strong {margin-right:auto;}
+.pqvLinkedDock iframe {width:100%; min-height:0; flex:1; border:0;}
+@media (max-width: 860px) {
+  #main #viewerColumn[data-linked-dock] {grid-template-columns: minmax(0, 1fr);}
+  .pqvLinkedDock {height: max(580px, 80dvh);}
+}

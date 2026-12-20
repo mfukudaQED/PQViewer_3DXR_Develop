@@ -1,0 +1,16 @@
+{
+  "id": "pqviewer.surface-sites",
+  "name": "Surface sites",
+  "version": "0.1.0",
+  "apiVersion": "^1.0.0",
+  "entry": "./index.js",
+  "types": [
+    "Analysis",
+    "Tool"
+  ],
+  "activation": {
+    "onStartup": true
+  },
+  "dependencies": [{"id":"pqviewer.surface-builder","version":"0.1.0"}],
+  "license": "MPL-2.0"
+}

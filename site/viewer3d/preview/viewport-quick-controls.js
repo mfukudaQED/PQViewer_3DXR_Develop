@@ -1,0 +1,521 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const dock = $("plotQuickButtons");
+  const plot = dock?.closest(".plotBox");
+  if (!plot || $("pqvViewportQuickGroup")) return;
+
+  // Only the approved SVGs are replaced or added. The mode buttons retain their original nodes.
+  const icons = {"cell":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.7 7 12 2 21.3 7v10L12 22l-9.3-5zM2.7 7 12 12l9.3-5M12 12v10M7.35 4.5l9.3 5v10m0-15-9.3 5v10M2.7 12 12 17l9.3-5\" /></svg>","atoms":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8.5 15.1 6.7-5.8\" /><circle cx=\"6\" cy=\"17\" r=\"3.2\" /><circle cx=\"18\" cy=\"7\" r=\"3.5\" /></svg>","opacity":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.2 6.4 10.7 2.2 17.9 6.4 10.7 10.6z\" fill='#eef3fa' stroke='none'/><path d=\"M3.2 6.4 10.7 10.6v8.1l-7.5-4.2z\" fill='#d9e4f3' stroke='none'/><path d=\"M10.7 2.2 17.9 6.4v3M10.7 10.6l7.2-4.2m-7.2 12.3 3.2-1.8\" stroke='#889ab0' stroke-dasharray='1.4 1.55'/><path d=\"M10.7 2.2 3.2 6.4v8.1l7.5 4.2v-8.1L3.2 6.4\" /><path d=\"M18.3 9.6c-.8 1.1-3.6 4.4-3.6 6.1a3.6 3.6 0 0 0 7.2 0c0-1.7-2.8-5-3.6-6.1z\" fill='#e4edf9'/><path d=\"M3.1 21.7h17.8\" stroke='#a2b0c1'/><path d=\"M3.1 21.7h8.9\" /><circle cx=\"12\" cy=\"21.7\" r=\"1.38\" fill='white'/></svg>","bz":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2.2 20.5 7.1v9.8L12 21.8l-8.5-4.9V7.1z\" fill='#e5f0fe'/><path d=\"M12 6.4 16.9 9.2v5.6L12 17.6l-4.9-2.8V9.2z\" fill='white' stroke='none'/><path d=\"M12 3.6v2.8m7.3 1.5-2.4 1.3m2.4 6.9-2.4-1.3M12 20.4v-2.8m-7.3-1.5 2.4-1.3M4.7 7.9l2.4 1.3\" stroke='#91baf0' stroke-width='1'/><circle cx=\"12\" cy=\"2.2\" r=\"1.08\" fill='#f7fbff'/><circle cx=\"20.5\" cy=\"7.1\" r=\"1.08\" fill='#f7fbff'/><circle cx=\"20.5\" cy=\"16.9\" r=\"1.08\" fill='#f7fbff'/><circle cx=\"12\" cy=\"21.8\" r=\"1.08\" fill='#f7fbff'/><circle cx=\"3.5\" cy=\"16.9\" r=\"1.08\" fill='#f7fbff'/><circle cx=\"3.5\" cy=\"7.1\" r=\"1.08\" fill='#f7fbff'/><text x=\"12\" y=\"14.45\" font-size=\"6.3\" stroke=\"none\" fill=\"currentColor\" text-anchor=\"middle\" font-weight=\"700\">BZ</text></svg>","modes":["<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20V11c0-1.2 1.7-1.4 2.1-.2l.9 2.2V5a1.1 1.1 0 0 1 2.2 0v6l.7-1.1c.6-.9 1.6-.5 1.9.2l.7.8c.8-.7 2.1-.2 2.1.9l.1 2.9c0 2.5-1.5 4.4-2.5 5.3z\" /></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v18M3 12h18m-9-9-2.5 2.5M12 3l2.5 2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5\" /></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"15.5\" height=\"14\" rx=\"1.2\" stroke-dasharray=\"2.3 1.8\"/><path d=\"m14 13 6 3-2.8.8-.8 2.7z\" fill='white'/></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"8\" ry=\"5\" transform=\"rotate(-36 12 12)\"/><path d=\"M12 3v18m-2-16 2-2 2 2m4.5 10.5.4-3.7-3.6.1\" /></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 8V5H5v10h3\" /><rect x=\"9\" y=\"9\" width=\"10\" height=\"10\" rx=\"1.5\"/></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"14\" r=\"4.3\" /><path d=\"M9 8.2v2m0 7.7v2m-5.8-5.9h2m7.8 0h2m2-10v7m-3.5-3.5h7\" /></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5.3\" cy=\"14.6\" r=\"2.8\" /><rect x=\"16\" y=\"10.7\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M7.9 9.3c2.2-2.3 5.7-2.4 8-.6m-2.8.1 3.5-.3-.4-3.4\" /></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 7h14m-10 0V4h6v3M7 7l1 13h8l1-13m-7 3v6m4-6v6\" /></svg>"]};
+  const modeIds = ["modeBtnV","modeBtnG","modeBtnS","modeBtnR","actionBtnD","actionBtnA","actionBtnRe","actionBtnRm"];
+  const repIds = ["repX","repY","repZ"];
+  const axes = ["a","b","c"];
+  const formatKey = "pqviewer.develop.viewport.button-style.v1";
+
+  function button(id, label, glyph) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = id;
+    b.className = "pqvViewportButton";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = glyph;
+    return b;
+  }
+
+  const group = document.createElement("div");
+  group.id = "pqvViewportQuickGroup";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Structure and view controls");
+  const cell = button("pqvQuickCell", "Supercell", icons.cell);
+  const atoms = button("pqvQuickAtoms", "Atom/Bonds", icons.atoms);
+  const opacity = button("pqvQuickOpacity", "Opacity", icons.opacity);
+  const bz = button("pqvQuickBZ", "Brillouin zone", icons.bz);
+  // Share the displayed order with the legend, and preserve existing button handlers.
+  const toolbarItems = [
+    [$("plotAtomLabelBtn"), "Atom labels"], [cell, "Supercell"],
+    [$("plotLatticeBtn"), "Lattice visibility"], [bz, "Brillouin zone (BZ)"],
+    [atoms, "Atom/Bonds"], [opacity, "Structure opacity"],
+    [$("plotProjectionBtn"), "Projection"], [$("plotAutoSpinBtn"), "Auto spin"],
+    [$("plotMousePresetBtn"), "Mouse preset"]
+  ];
+  const help = button("pqvQuickHelp", "Show tool names",
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 11.2a8.9 8.9 0 1 0-14.9 6.6L4.3 21l4.8-1.75a8.9 8.9 0 0 0 11.8-8.05Z"/><g transform="translate(-.16 -.44)"><circle cx="13.17" cy="8" r=".96" fill="currentColor" stroke="none"/><path d="M10.85 10.82h1.84l-1.36 4.45q-.16.65.62.4l.96-.41" stroke-width="1.24"/></g></svg>');
+  dock.append(group,help);
+
+  const sections = new Map();
+  const toggles = new Map();
+  const ranges = new Map();
+  let open = null;
+  let pending = null;
+  let queuedSync = false;
+
+  function panel(trigger, title, className) {
+    const p = document.createElement("div");
+    p.id = trigger.id + "Panel";
+    p.className = "pqvViewportPanel " + className;
+    p.hidden = true;
+    p.setAttribute("role", "group");
+    p.setAttribute("aria-label", title);
+    trigger.setAttribute("aria-controls", p.id);
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.onclick = () => show(open === trigger ? null : trigger);
+    sections.set(trigger,p);
+    plot.append(p);
+    return p;
+  }
+
+  function show(trigger, focus = false) {
+    const prior = open;
+    if(trigger && dock.classList.contains("pqvViewportCompact") && !group.contains(trigger))overflowOpen=false;
+    open = trigger;
+    for (const [b,p] of sections) {
+      p.hidden = b !== trigger;
+      b.setAttribute("aria-expanded",String(b === trigger));
+    }
+    if (trigger === cell) {
+      const c = window.PQCA?.LegacyBridge?.getState()?.config;
+      repDraft.forEach((input,i) => input.value = String(c?.[repIds[i]] ?? $(repIds[i]).value));
+      updateCreateState();
+    }
+    if (trigger === help) populateLegend();
+    sync();
+    position();
+    if (focus && prior) (group.hidden && group.contains(prior) ? help : prior).focus();
+  }
+
+  function position() {
+    const rect = plot.getBoundingClientRect();
+    // All desktop icons share one row; keep the six primary touch targets on narrow plots.
+    const compact = rect.width < 596 || window.innerWidth < 600;
+    dock.classList.toggle("pqvViewportCompact", compact);
+    const room = rect.width - dock.offsetLeft - 10;
+    dock.style.setProperty("--pqv-quick-room",Math.max(44, Math.floor(room)) + "px");
+    updateOverflow();
+    if (!open) return;
+    const fromOverflow = compact && group.contains(open);
+    const anchor = fromOverflow && !group.hidden ? group : dock;
+    const p = sections.get(open), g = anchor.getBoundingClientRect();
+    const a = (fromOverflow && group.hidden ? more : open).getBoundingClientRect();
+    p.style.left = Math.max(8, Math.min((a.left - rect.left) - 5, rect.width - p.offsetWidth - 10)) + "px";
+    p.style.bottom = Math.max(55, rect.bottom - g.top + 7) + "px";
+    p.style.maxHeight = Math.max(40, g.top - rect.top - 14) + "px";
+  }
+
+  function display(id, value) {
+    const input = $(id);
+    if (!input || !window.pqcaLocalDisplay) return false;
+    if (input.type === "checkbox") input.checked = value;
+    else input.value = String(value);
+    return window.pqcaLocalDisplay(input);
+  }
+
+  const openMenu = button("pqvQuickOpen","Open",plotQuickIcon("open"));
+  const viewMenu = button("pqvQuickView","View",plotQuickIcon("view"));
+  const exportMenu = button("pqvQuickExport","Export",plotQuickIcon("export"));
+  const more = button("pqvQuickMore","More plot tools",plotQuickIcon("more"));
+  more.setAttribute("aria-controls",group.id);
+  more.setAttribute("aria-expanded","false");
+  dock.insertBefore(openMenu,group);
+  dock.insertBefore(viewMenu,group);
+  dock.insertBefore(more,group);
+  function menuAction(panel,label,action) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = label;
+    item.onclick = () => { action(); show(null,true); };
+    panel.append(item);
+  }
+  const openPanel = panel(openMenu,"Open","pqvActionMenu");
+  menuAction(openPanel,"Open files",() => $("fpOpenFilesBtn").click());
+  menuAction(openPanel,"Demo",() => $("demoBtn").click());
+
+  const viewPanel = panel(viewMenu,"View","pqvActionMenu");
+  menuAction(viewPanel,"Fit view",() => $("fitView").click());
+  menuAction(viewPanel,"Reset camera",() => $("resetCamera").click());
+  const gizmoSettings = document.createElement("div");
+  gizmoSettings.className = "pqvGizmoSettings";
+  gizmoSettings.innerHTML = '<label for="plotGizmoSize">Gizmo size</label><output id="plotGizmoSizeValue" for="plotGizmoSize"></output><input id="plotGizmoSize" type="range" min="56" max="112" step="1"><button type="button" id="plotGizmoAuto">Auto</button>';
+  viewPanel.append(gizmoSettings);
+  window.pqvBindPlotGizmoSize();
+
+  const exportPanel = panel(exportMenu,"Export","pqvActionMenu");
+  exportPanel.append($("pngScale").closest("label"));
+  menuAction(exportPanel,"Export PNG",() => $("exportPNG").click());
+  menuAction(exportPanel,"Export config",() => $("exportCfg").click());
+  $("plotActionSources").hidden = true;
+
+  const titleDock = $("pqcaPanelToggleDock");
+  const maximize = $("toggleChromeBtn");
+  const keyboard = $("shortcutsBtn");
+  if (titleDock) {
+    keyboard.classList.add("pqcaPanelIconBtn");
+    keyboard.innerHTML = plotQuickIcon("keyboard");
+    keyboard.title = "Keyboard shortcuts";
+    keyboard.setAttribute("aria-label",keyboard.title);
+    keyboard.setAttribute("aria-haspopup","dialog");
+    maximize.classList.add("pqcaPanelIconBtn");
+    titleDock.prepend(maximize,keyboard);
+  }
+  // Keep original handlers and reuse the very same controls in the overflow.
+  const mobileItems = [[exportMenu,"Export"],...toolbarItems];
+  for (const [btn,label] of mobileItems) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "pqvOverflowItem";
+    const caption = document.createElement("span");
+    caption.textContent = ({pqvQuickBZ:"BZ",plotLatticeBtn:"Lattice",pqvQuickOpacity:"Opacity"})[btn.id] || label;
+    caption.setAttribute("aria-hidden","true");
+    wrapper.append(btn,caption);
+    wrapper.addEventListener("click",e=>{if(e.target===wrapper)btn.click();});
+    group.append(wrapper);
+  }
+  let overflowOpen = false;
+  function updateOverflow() {
+    const compact = dock.classList.contains("pqvViewportCompact");
+    group.hidden = compact && !overflowOpen;
+    more.setAttribute("aria-expanded",String(compact && overflowOpen));
+    more.setAttribute("aria-label",overflowOpen?"Fewer plot tools":"More plot tools");
+    more.title = more.getAttribute("aria-label");
+  }
+  function setOverflow(on,refocus=false) {
+    overflowOpen = on;
+    if (!on && open && group.contains(open)) show(null);
+    updateOverflow();
+    position();
+    if(refocus)more.focus();
+  }
+  more.onclick = () => {if(open)show(null);setOverflow(!overflowOpen);};
+
+  const cPanel = panel(cell, "Supercell", "pqvCellPanel");
+  const repDraft = repIds.map((id,i) => {
+    const row = document.createElement("div");
+    row.className = "pqvQuickStep";
+    const label = document.createElement("label");
+    label.textContent = axes[i];
+    label.htmlFor = "pqvDraft" + id;
+    const input = document.createElement("input");
+    input.id = label.htmlFor;
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.maxLength = 1;
+    input.value = "1";
+    const minus = button("", "Decrease " + axes[i], "−");
+    const plus = button("", "Increase " + axes[i], "+");
+    minus.onclick = () => { input.value = String(repValue(input.value, -1)); updateCreateState(); };
+    plus.onclick = () => { input.value = String(repValue(input.value, 1)); updateCreateState(); };
+    input.oninput = updateCreateState;
+    input.onchange = () => { input.value = String(repValue(input.value)); updateCreateState(); };
+    row.append(label,minus,input,plus);
+    cPanel.append(row);
+    return input;
+  });
+  const create = document.createElement("button");
+  create.type = "button";
+  create.className = "pqvQuickCreate";
+  create.textContent = "Create";
+  create.title = "Create a larger editable structure";
+  const preview = document.createElement("button");
+  preview.type = "button";
+  preview.className = "pqvQuickPreview";
+  preview.textContent = "Display";
+  preview.title = "Display periodic copies and their unit cells without changing the structure";
+  const actions = document.createElement("div");
+  actions.className = "pqvQuickCellActions";
+  actions.append(preview,create);
+  cPanel.append(actions);
+  function repValue(value, delta = 0) {
+    return Math.max(1, Math.min(8, (Math.trunc(Number(value)) || 1) + delta));
+  }
+  function updateCreateState() {
+    const dims = repDraft.map(e => repValue(e.value));
+    create.disabled = dims.every(n => n === 1);
+  }
+  preview.onclick = () => {
+    if (window.pqvQuickDisplaySupercell?.(repDraft.map(e => repValue(e.value)))) show(null,true);
+  };
+  create.onclick = () => {
+    if (window.pqvQuickCreateSupercell?.(repDraft.map(e => repValue(e.value)))) show(null,true);
+  };
+
+  function toggle(p,id,label) {
+    const row = document.createElement("label");
+    row.className = "pqvQuickToggle";
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("role","switch");
+    input.onchange = () => { display(id,input.checked); sync(); };
+    row.append(input,caption);
+    p.append(row);
+    toggles.set(id,input);
+  }
+
+  function range(p, id, label, max, step, multiplier, unit, optional) {
+    const row = document.createElement("div");
+    row.className = "pqvQuickRange";
+    const entry = document.createElement("label");
+    entry.className = "pqvQuickNumber";
+    const number = document.createElement("input");
+    number.type = "number";
+    number.inputMode = "decimal";
+    number.setAttribute("aria-label",label + " value");
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.id = "pqvQuickRange-" + id;
+    slider.setAttribute("aria-label",label);
+    const decimals = String(step).split(".")[1]?.length ?? 0;
+    for (const e of [number, slider]) {
+      e.min = "0";
+      e.max = String(max);
+      e.step = String(step);
+    }
+    entry.append(number,document.createTextNode(unit));
+    row.append(slider,entry);
+    p.append(row);
+    const commit = n => {
+      if (Number.isFinite(n)) display(id,n / multiplier);
+      sync();
+    };
+    slider.oninput = () => commit(slider.valueAsNumber);
+    number.onchange = () => commit(number.valueAsNumber);
+    number.onkeydown = e => { if (e.key === "Enter") number.blur(); };
+    ranges.set(id,{row, number, slider, max, multiplier, decimals, optional});
+  }
+  const aPanel = panel(atoms,"Atom/Bonds","pqvAtomsPanel");
+  toggle(aPanel,"showAtoms","Atoms");
+  range(aPanel,"atomScale","Atom scale",2,.05,1,"×","showAtoms");
+  toggle(aPanel,"showBonds","Bonds");
+  range(aPanel,"bondWorldRadius","Bond radius",.30,.01,1,"Å","showBonds");
+  range(panel(opacity,"Opacity","pqvOpacityPanel"),"structureOpacity","Opacity",100,1,100,"%");
+
+  const helpPanel = panel(help,"Toolbar icons","pqvViewportLegend");
+  const legend = document.createElement("ul");
+  legend.className = "pqvViewportLegendList";
+  helpPanel.append(legend);
+  const toggleLegend = help.onclick;
+  help.onclick = event => {
+    toggleLegend();
+    if (open === help && event.detail === 0) {
+      legend.querySelector("button:not(:disabled)")?.focus({preventScroll:true});
+    }
+  };
+  function populateLegend() {
+    legend.replaceChildren(...[[openMenu,"Open"],[viewMenu,"View"],...mobileItems].map(([control,label]) => {
+      const row = document.createElement("li");
+      const icon = document.createElement("span");
+      icon.className = "pqvViewportLegendIcon";
+      icon.setAttribute("aria-hidden","true");
+      if (control.classList.contains("plotQuickBtn")) icon.classList.add("pqvViewportLegendLegacy");
+      const glyph = control.querySelector("svg");
+      if (glyph) icon.append(glyph.cloneNode(true));
+      const action = document.createElement("button");
+      action.type = "button";
+      action.disabled = control.disabled;
+      action.append(icon,document.createTextNode(label));
+      action.onclick = () => {
+        if (control.disabled) return;
+        show(null);
+        (group.hidden && group.contains(control) ? help : control).focus({preventScroll:true});
+        control.click();
+      };
+      row.append(action);
+      return row;
+    }));
+  }
+
+  // Replication keeps the original panel's live display semantics.
+  for (const [i,id] of repIds.entries()) {
+    const input = $(id);
+    if (!input) continue;
+    const wrap = document.createElement("span");
+    wrap.className = "pqvReplicationStepper";
+    const minus = button("", "Decrease " + axes[i] + " replication", "−");
+    const plus = button("", "Increase " + axes[i] + " replication", "+");
+    const update = d => {
+      const prior = window.PQCA?.LegacyBridge?.getState()?.config?.[id] ?? input.value;
+      display(id,repValue(prior,d));
+      sync();
+    };
+    minus.onclick = () => update(-1);
+    plus.onclick = () => update(1);
+    input.before(wrap);
+    wrap.append(minus,input,plus);
+  }
+
+  // The setting changes glyphs only; default sizes, round shapes and handlers stay in place.
+  const appearance = $("structureRenderer")?.closest(".grp");
+  if (appearance) {
+    const label = document.createElement("label");
+    label.className = "pqvViewportFormat";
+    label.append(document.createTextNode("Button style "));
+    const style = document.createElement("select");
+    style.id = "pqvModeButtonStyle";
+    style.innerHTML = '<option value="text">Text</option><option value="icons">Icons</option>';
+    const grid = appearance.querySelector(".grid") || appearance;
+    grid.append(label);
+    label.append(style);
+    try { if (localStorage.getItem(formatKey) === "icons") style.value = "icons"; } catch {}
+    const write = () => {
+      modeIds.forEach((id,i) => {
+        const b = $(id);
+        if (!b) return;
+        if (!b.dataset.pqvOriginalLabel) b.dataset.pqvOriginalLabel = b.textContent;
+        b.setAttribute("aria-label",b.title || b.dataset.pqvOriginalLabel);
+        if (style.value === "icons") {
+          b.classList.add("pqvModeHasGlyph");
+          b.innerHTML = icons.modes[i];
+        } else {
+          b.classList.remove("pqvModeHasGlyph");
+          b.textContent = b.dataset.pqvOriginalLabel;
+        }
+      });
+    };
+    style.onchange = () => {
+      try { localStorage.setItem(formatKey,style.value); } catch {}
+      write();
+    };
+    write();
+  }
+
+  function bzEnabled() {
+    const api = window.pqcaPluginExecutionEnabled;
+    return !api || (api("reciprocal") && api("brillouin-zone"));
+  }
+  function bzShown() {
+    return bzEnabled() && [
+      ["twoDUseDetachedLayer","twoDDetachedBZPanel"],
+      ["threeDBZUseDetachedLayer","threeDDetachedBZPanel"]
+    ].some(([input,panelId]) => {
+      const layer = $(panelId);
+      return $(input)?.checked && layer && !layer.hidden && layer.style.display !== "none";
+    });
+  }
+  function sync() {
+    const c = window.PQCA?.LegacyBridge?.getState()?.config;
+    if (c) {
+      for (const [id,e] of toggles) e.checked = Boolean(c[id]);
+      for (const [id,r] of ranges) {
+        const value = Number(c[id]) * r.multiplier;
+        if (!Number.isFinite(value)) continue;
+        const max = Math.max(r.max, value);
+        r.row.hidden = id === "bondWorldRadius" && c.bondStyle === "line";
+        r.slider.disabled = r.number.disabled = Boolean(r.optional && !c[r.optional]);
+        if (r.slider.max !== String(max)) r.slider.max = String(max);
+        if (r.number.max !== String(max)) r.number.max = String(max);
+        r.slider.value = String(value);
+        if (document.activeElement !== r.number) r.number.value = value.toFixed(r.decimals);
+        r.slider.style.setProperty("--pqv-fill",(100 * value / max) + "%");
+      }
+    }
+    bz.setAttribute("aria-pressed",String(bzShown()));
+    bz.setAttribute("aria-busy",String(Boolean(pending)));
+  }
+  function scheduleSync() {
+    if (queuedSync) return;
+    queuedSync = true;
+    requestAnimationFrame(() => { queuedSync = false; sync(); });
+  }
+  function say(message) {
+    if (typeof msg === "function") msg(message);
+  }
+  function placeQuickBZ(kp) {
+    const is3D = String(kp?.dimensionality).toUpperCase() === "3D";
+    const layer = $(is3D ? "threeDDetachedBZPanel" : "twoDDetachedBZPanel");
+    if (!layer) return;
+    const plotRect = plot.getBoundingClientRect();
+    const tray = group.getBoundingClientRect();
+    const edge = 10;
+    const widthLimit = plot.clientWidth < 540 ? Math.round(plot.clientWidth * .58) : plot.clientWidth - 2 * edge;
+    const size = Math.min(Math.max(1, widthLimit), is3D ? 330 : 300);
+    const right = plotRect.left + plot.clientLeft + plot.clientWidth - edge;
+    const aboveToolbar = right - size - 2 < tray.right + 6;
+    const bottom = aboveToolbar ? Math.ceil(plotRect.top + plot.clientTop + plot.clientHeight - tray.top + 7) : edge;
+    const height = Math.min(size, Math.max(1, plot.clientHeight - bottom - edge - 2));
+    Object.assign(layer.style, {
+      left:"", top:"", right:edge + "px", bottom:bottom + "px",
+      width:Math.max(1, size - 2) + "px", height:height + "px"
+    });
+    if (is3D) window.PQCA.BZ3DDetachedLayer.drawLayer();
+    else window.PQCA.ReciprocalIntegrationPlugin.drawDetachedLayer();
+  }
+  bz.onclick = async () => {
+    if (open) show(null);
+    const C = window.PQCA, R = C?.ReciprocalState;
+    if (pending) {
+      pending = null;
+      sync();
+      return;
+    }
+    if (!bzEnabled()) { say("Enable Reciprocal Space and Brillouin zone first."); return; }
+    if (!R?.panelGenerate) { say("Brillouin zone is not ready."); return; }
+    if (bzShown()) {
+      try {
+        for (const [id,action] of [["twoDUseDetachedLayer","clear2"],["threeDBZUseDetachedLayer","clear3"]]) {
+          if ($(id)?.checked) R.panelAction(action);
+        }
+      } catch (error) { say(error.message); }
+      sync();
+      return;
+    }
+    const owner = window.pqcaValidatedOwner, ticket = {};
+    const revision = JSON.stringify(owner?.readRevision());
+    const valid = () => pending === ticket && bzEnabled() &&
+      (typeof pqcaReadAnalysisAvailable !== "function" || pqcaReadAnalysisAvailable()) &&
+      revision === JSON.stringify(owner?.readRevision());
+    pending = ticket;
+    sync();
+    try {
+      if (!valid()) throw Error("Finish the current operation first.");
+      const kp = await R.panelGenerate(null, valid);
+      if (pending === ticket) placeQuickBZ(kp);
+    } catch (error) {
+      if (pending === ticket) say(error.message);
+    } finally {
+      if (pending === ticket) pending = null;
+      sync();
+    }
+  };
+
+  // Watch the BZ windows, not their high-frequency labels or drawing content.
+  const bzStyles = new MutationObserver(scheduleSync);
+  function observeLayers() {
+    bzStyles.disconnect();
+    for (const id of ["twoDDetachedBZPanel","threeDDetachedBZPanel"]) {
+      const layer = $(id);
+      if (layer) bzStyles.observe(layer,{attributes:true,attributeFilter:["style","hidden"]});
+    }
+    scheduleSync();
+  }
+  const children = new MutationObserver(observeLayers);
+  children.observe(plot,{childList:true});
+  document.addEventListener("change",scheduleSync);
+  document.addEventListener("pointerdown",e => {
+    if (open && !sections.get(open).contains(e.target) && !dock.contains(e.target)) show(null);
+    if(overflowOpen && !dock.contains(e.target) && !(open&&sections.get(open).contains(e.target)))setOverflow(false);
+  },true);
+  document.addEventListener("keydown",e => {
+    if (e.key === "Escape" && open && (sections.get(open).contains(e.target) || dock.contains(e.target))) {
+      e.preventDefault();
+      e.stopPropagation();
+      show(null,true);
+    }else if(e.key==="Escape" && overflowOpen && dock.contains(e.target)){
+      e.preventDefault();e.stopPropagation();setOverflow(false,true);
+    }
+  },true);
+  new ResizeObserver(position).observe(plot);
+  window.addEventListener("resize",position);
+  window.pqvViewportQuickSync = scheduleSync;
+  // The toolbar mounts after the first fit; honor the final phone header height.
+  function fitPhonePlot(){
+    if(!pqvPhoneViewport() || S.config.plotManualSize)return;
+    fitPlotToViewport(false,false);
+    pqcaRequestRender();
+  }
+  new ResizeObserver(fitPhonePlot).observe($("topChrome"));
+  fitPhonePlot();
+  observeLayers();
+  position();
+})();

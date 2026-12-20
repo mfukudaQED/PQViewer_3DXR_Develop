@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "command": "source.load",
+      "args": {
+        "textFile": "vector.fieldcube"
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerFieldRepresentation",
+        "value": "arrow"
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerShowField",
+        "value": true
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerFieldStride",
+        "value": 1
+      }
+    },
+    {
+      "command": "source.control",
+      "args": {
+        "action": "buildField"
+      }
+    },
+    {
+      "command": "figure.capture",
+      "args": {}
+    }
+  ]
+}

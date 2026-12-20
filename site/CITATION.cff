@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite PQViewer and relevant upstream components when using this software in research."
+title: "PQViewer"
+type: software
+authors:
+  - name: "PQViewer Project"
+license: MPL-2.0
+abstract: "Browser-based scientific visualization and structure editing, with spatial field slices."
+keywords:
+  - scientific visualization
+  - crystal structures
+  - computational materials science
+  - spatial fields
+references:
+  - type: software
+    title: "moyo: A fast and robust crystal symmetry finder, written in Rust"
+    authors:
+      - family-names: Shinohara
+        given-names: Kohei
+    year: 2026
+    doi: "10.6084/m9.figshare.31081162.v1"
+    repository-code: "https://github.com/spglib/moyo"

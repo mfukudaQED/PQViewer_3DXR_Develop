@@ -1,0 +1,66 @@
+name: Deploy PQViewer 3DXR Develop
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'mfukudaQED/PQViewer_3DXR_Develop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify fixed development preview
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("site")
+          raw = (root / "manifest.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == "74b32579dc04dd6c227656eafb394fb859ad407222fee3c623c377518e094585"
+          data = json.loads(raw)
+          assert data["schemaVersion"] == 1
+          assert data["candidateId"] == "develop-20261220-01"
+          assert data["status"] == "TEST VERSION"
+          assert data["deployAllowed"] is False
+          assert data["candidateOnly"] is True
+          assert len(data["files"]) == 271
+          expected = {"manifest.json"}
+          for entry in data["files"]:
+              name = entry["path"]
+              p = root / name
+              assert not Path(name).is_absolute() and ".." not in Path(name).parts
+              assert name not in expected
+              expected.add(name)
+              assert p.is_file() and not p.is_symlink()
+              b = p.read_bytes()
+              assert len(b) == entry["bytes"]
+              assert hashlib.sha256(b).hexdigest() == entry["sha256"]
+          assert not any(p.is_symlink() for p in root.rglob("*"))
+          assert {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()} == expected
+          assert len(expected) == 272
+          assert not any(n.startswith(("viewer3d/publication/", "source-components/", "development/", "tests/", ".git/", "release-staging/")) or n == "viewer3d/publication-adapter.js" for n in expected)
+          print("Verified 272 fixed development-preview files")
+          PY
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site
+          include-hidden-files: true
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy fixed development preview
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OPau3M8gm2oSl1S3cYMywYoacyXf0iW1a3iDapxt7JQ=' blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Isolated plugin runtime</title></head><body><script>function workerMain(){
+ self.onmessage=async event=>{
+  self.onmessage=null;
+  const {port,session,id,code}=event.data;
+  const handlers=new Map(),pending=new Map(),registrations=[];let serial=0;
+  const send=(kind,body={})=>port.postMessage({protocol:1,session,id,kind,...body});
+  const rpc=(method,args)=>new Promise((resolve,reject)=>{const requestId=++serial;pending.set(requestId,{resolve,reject});send("request",{requestId,method,args});});
+  const register=(method,args)=>{const promise=rpc(method,args);registrations.push(promise);return promise;};
+  const ctx=Object.freeze({
+   data:Object.freeze({describe:(options={})=>rpc("data.describe",options),read:(handle,range)=>rpc("data.read",{handle,range})}),
+   assets:Object.freeze({read:name=>rpc("assets.read",{name})}),
+   commands:Object.freeze({register:(descriptor,handler)=>{if(typeof handler!=="function"||handlers.has(descriptor?.id))throw Error("Invalid command handler");handlers.set(descriptor.id,handler);return register("commands.register",descriptor);}}),
+   parameters:Object.freeze({register:(key,schema)=>register("parameters.register",{key,schema})}),
+   ui:Object.freeze({registerPanel:descriptor=>register("ui.registerPanel",descriptor)}),
+   capabilities:Object.freeze({isolated:true,selectionRead:true,fieldGridRead:true})
+  });
+  port.onmessage=async e=>{
+   const m=e.data;if(m?.protocol!==1||m.session!==session||m.id!==id)return;
+   if(m.kind==="response"){const q=pending.get(m.requestId);if(!q)return;pending.delete(m.requestId);if(m.ok)q.resolve(m.value);else q.reject(Error(m.error));return;}
+   if(m.kind==="invoke"){try{const fn=handlers.get(m.command);if(!fn)throw Error("Unknown plugin command");const value=await fn(m.args);send("result",{requestId:m.requestId,ok:true,value});}catch(error){send("result",{requestId:m.requestId,ok:false,error:String(error.message||error).slice(0,512)});}}
+  };
+  try{const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));let module;try{module=await import(url);}finally{URL.revokeObjectURL(url);}
+   if(typeof module.activate!=="function")throw Error("Plugin must export activate(ctx)");
+   await module.activate(ctx);await Promise.all(registrations);send("ready");
+  }catch(error){send("error",{error:String(error.message||error).slice(0,512)});}
+ };
+ self.postMessage({kind:"booted"});
+}
+function frameMain(workerSource){
+ const nonce=location.hash.slice(1);
+ if(!/^[0-9a-f]{48}$/.test(nonce)||parent===self)return;
+ const expectedOrigin=new URL(location.href).origin;
+ let worker=null;
+ addEventListener("message",event=>{
+  if(event.source!==parent||event.origin!==expectedOrigin||event.data?.session!==nonce||event.data?.kind!=="pqv-plugin-connect"||event.data.nonce!==nonce||event.ports.length!==1||worker)return;
+  const port=event.ports[0],{session,id,code}=event.data;
+  try{const url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);
+   let transferred=false;
+   worker.onmessage=e=>{if(!transferred&&e.data?.kind==="booted"){transferred=true;worker.onmessage=null;URL.revokeObjectURL(url);worker.postMessage({port,session,id,code},[port]);}};
+   worker.onerror=e=>{URL.revokeObjectURL(url);if(!transferred)port.postMessage({protocol:1,session,id,kind:"error",error:String(e.message||"Isolated worker failed to start")});};
+  }
+  catch(e){port.postMessage({protocol:1,session,id,kind:"error",error:String(e.message||e)});}
+ });
+ addEventListener("pagehide",()=>worker?.terminate(),{once:true});
+}
+
+frameMain('('+workerMain.toString()+')()');
+</script></body></html>

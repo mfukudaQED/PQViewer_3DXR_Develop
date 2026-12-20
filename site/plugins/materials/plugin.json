@@ -1,0 +1,16 @@
+{
+  "id": "pqviewer.materials",
+  "name": "Materials",
+  "version": "0.1.0",
+  "apiVersion": "^1.0.0",
+  "entry": "./index.js",
+  "types": [
+    "Representation3D",
+    "Tool"
+  ],
+  "activation": {
+    "onStartup": true
+  },
+  "dependencies": [],
+  "license": "MPL-2.0"
+}

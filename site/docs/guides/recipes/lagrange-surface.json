@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "command": "source.load",
+      "args": {
+        "textFile": "scalar.cube"
+      }
+    },
+    {
+      "command": "source.load",
+      "args": {
+        "textFile": "vector.fieldcube"
+      }
+    },
+    {
+      "command": "lagrange.control",
+      "args": {
+        "action": "build"
+      }
+    },
+    {
+      "command": "lagrange.control",
+      "args": {
+        "action": "integrate"
+      }
+    },
+    {
+      "command": "lagrange.result",
+      "args": {
+        "kind": "integrals"
+      }
+    },
+    {
+      "command": "figure.capture",
+      "args": {}
+    }
+  ]
+}

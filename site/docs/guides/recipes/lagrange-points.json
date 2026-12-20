@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "command": "source.load",
+      "args": {
+        "textFile": "vector.fieldcube"
+      }
+    },
+    {
+      "command": "lagrange.control",
+      "args": {
+        "action": "find"
+      }
+    },
+    {
+      "command": "lagrange.result",
+      "args": {
+        "kind": "points"
+      }
+    },
+    {
+      "command": "figure.capture",
+      "args": {}
+    }
+  ]
+}

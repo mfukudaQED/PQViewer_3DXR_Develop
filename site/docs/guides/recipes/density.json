@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "command": "source.load",
+      "args": {
+        "textFile": "density.cube"
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerShowIsoPositive",
+        "value": true
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerShowIsoNegative",
+        "value": false
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerIsoValue",
+        "value": 0.01
+      }
+    },
+    {
+      "command": "source.setting",
+      "args": {
+        "id": "pqviewerShowIso",
+        "value": true
+      }
+    },
+    {
+      "command": "source.control",
+      "args": {
+        "action": "buildIso"
+      }
+    },
+    {
+      "command": "figure.capture",
+      "args": {}
+    },
+    {
+      "command": "slice.figure",
+      "args": {
+        "volumeIndex": 0,
+        "fieldIndex": -1,
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "uDirection": [
+          1,
+          0,
+          0
+        ],
+        "extent": [
+          -2,
+          2,
+          -2,
+          2
+        ],
+        "maxPx": 512,
+        "width": 1200,
+        "height": 900,
+        "colormapId": "viridis",
+        "contours": true
+      }
+    }
+  ]
+}
