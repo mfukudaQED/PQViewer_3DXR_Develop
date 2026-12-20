@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-20261220-02",
+  "candidateId": "develop-20261220-03",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1222,8 +1222,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "sha256": "d4b8059037821ff6323f2abccc589dd9456f7c6f25bead987887ab631a0a055a",
-      "bytes": 849638
+      "sha256": "c5edb860f398b639445ff5cdeb26e012c365a09f8b0376ac45441d5d486b31c1",
+      "bytes": 851289
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1297,8 +1297,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "sha256": "bba521daac921a7714c07bbe2b14ad0eb373e98df38aaf7bea2bf962578c4944",
-      "bytes": 29682
+      "sha256": "8b28b76d0a17eb6f588c55f299c7547bcd2267231fbdb40da7859755c50202d8",
+      "bytes": 29750
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
@@ -1307,8 +1307,8 @@
     },
     {
       "path": "viewer3d/ui-popout-panel.js",
-      "sha256": "0e9181a3d8aa9f40efa49685c4a750bcf0b9ae3081435546f37049d9b9243d80",
-      "bytes": 156922
+      "sha256": "31b00c7f1de81512b37ae2d2222f69b3573c169662a1a60fe82be6b76c105007",
+      "bytes": 157013
     },
     {
       "path": "viewer3d/ui-popout-slice-binding.js",

@@ -874,11 +874,11 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
   // Only fixed local legacy operations may use this adapter; never register raw callbacks as commands.
   function legacyStructureEdit(kind,apply,expected=null){
     if(expected!==null&&JSON.stringify(expected)!==JSON.stringify(readRevision()))throw Error('Stale structure prepare');
-    if(!["cell","group","ungroup","supercell","merge","groupStyle","demo","interfaceAppend","interfaceReplace","preparedReplace","preparedAppend","preserveRows","subset","reorder","bond","style"].includes(kind)||typeof apply!=="function"||isBlocked())throw Error("Busy or unsupported structure owner");
+    if(!["cell","group","ungroup","supercell","merge","groupStyle","demo","polyhedraDemo","interfaceAppend","interfaceReplace","preparedReplace","preparedAppend","preserveRows","subset","reorder","bond","style"].includes(kind)||typeof apply!=="function"||isBlocked())throw Error("Busy or unsupported structure owner");
     const s=getState(),before=snapshot(),keys=atomRows();
     let value;
-    const replacement=["demo","interfaceReplace","preparedReplace"].includes(kind);
-    atomTransaction(["groupStyle","style"].includes(kind)?false:["demo","interfaceAppend","interfaceReplace","preparedReplace"].includes(kind)?true:"optional",()=>{
+    const replacement=["demo","polyhedraDemo","interfaceReplace","preparedReplace"].includes(kind);
+    atomTransaction(["groupStyle","style"].includes(kind)?false:["demo","polyhedraDemo","interfaceAppend","interfaceReplace","preparedReplace"].includes(kind)?true:"optional",()=>{
       value=apply();
       if(replacement)structureId="legacy-panel-"+newPopoutToken();
       if(kind==="preserveRows"){if(s.atoms.length!==keys.length||s.atoms.some((a,i)=>a.symbol!==before.atoms[i].symbol))throw Error("Invalid row correspondence");bindKeys(s.atoms,keys);}
@@ -889,7 +889,7 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
       else if(kind==="reorder"){if(!stackSame(atomRows().slice().sort(),keys.slice().sort()))return false;}
       else if(kind==="interfaceAppend"||kind==="preparedAppend"){const now=atomRows();if(now.length<keys.length||(kind==="interfaceAppend"&&now.length===keys.length)||!stackSame(now.slice(0,keys.length),keys)||JSON.stringify(s.atoms.slice(0,keys.length))!==JSON.stringify(before.atoms))return false;}
       else if(kind==="interfaceReplace"||kind==="preparedReplace"){if(!s.atoms.length||atomRows().some(k=>keys.includes(k)))return false;}
-      else if(kind==="demo"){if(s.atoms.length!==7||atomRows().some(k=>keys.includes(k)))return false;}
+      else if(kind==="demo"||kind==="polyhedraDemo"){if(s.atoms.length!==(kind==="demo"?7:12)||atomRows().some(k=>keys.includes(k)))return false;}
       else if(kind!=="supercell"&&!stackSame(atomRows(),keys))return false;
       if(kind==="groupStyle"&&JSON.stringify(s.atoms)!==JSON.stringify(before.atoms))return false;
       return true;

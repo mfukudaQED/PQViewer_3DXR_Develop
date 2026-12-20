@@ -153,6 +153,7 @@
   const openPanel = panel(openMenu,"Open","pqvActionMenu");
   menuAction(openPanel,"Open files",() => $("fpOpenFilesBtn").click());
   menuAction(openPanel,"Demo",() => $("demoBtn").click());
+  menuAction(openPanel,"Polyhedra demo",() => loadPolyhedraDemo());
 
   const viewPanel = panel(viewMenu,"View","pqvActionMenu");
   menuAction(viewPanel,"Fit view",() => $("fitView").click());
