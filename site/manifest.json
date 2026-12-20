@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-viewport-reference-icons-20261220-01",
+  "candidateId": "develop-bz-label-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1312,8 +1312,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 36723,
-      "sha256": "38b5eb5b9086a779abe825934753944d510f9fa25998ce89e251e5dea569f73b"
+      "bytes": 36722,
+      "sha256": "974b40d793b5f8fd59e16df49a1698e9f5564a150350fd8e87860191e72dfe65"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
