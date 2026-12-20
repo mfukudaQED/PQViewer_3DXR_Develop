@@ -534,7 +534,20 @@
     grid.append(label);
     label.append(style);
     try { if (localStorage.getItem(formatKey) === "icons") style.value = "icons"; } catch {}
+    // Adapted from Hugeicons TextToImageIcon 4.3.0 (MIT).
+    // See LICENSES/Hugeicons-MIT.txt for the upstream notice.
+    const styleToggle = button("pqvToggleCommandStyle", "Show command icons",
+      "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(3.9 4.5) scale(.8)\" stroke-width=\"1.65\"><path d=\"M4.5 16L7.96969 12.5303C8.30925 12.1908 8.7698 12 9.25002 12C9.73023 12 10.1908 12.1908 10.5303 12.5303L12.5858 14.5858C13.2525 15.2525 13.5858 15.5858 14 15.5858C14.4142 15.5858 14.7476 15.2525 15.4142 14.5858L15.9697 14.0303C16.3093 13.6908 16.7698 13.5 17.25 13.5C17.7302 13.5 18.1908 13.6908 18.5304 14.0303L20.5 16\"/><path d=\"M16.5 9C16.7761 9 17 8.77614 17 8.5C17 8.22386 16.7761 8 16.5 8M16.5 9C16.2239 9 16 8.77614 16 8.5C16 8.22386 16.2239 8 16.5 8M16.5 9V8\"/><path d=\"M4 13C4 16.7712 4 18.6569 5.17157 19.8284C6.34315 21 8.22876 21 12 21H13C16.7712 21 18.6569 21 19.8284 19.8284C21 18.6569 21 16.7712 21 13V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4\"/></g><circle cx=\"6.65\" cy=\"6.55\" r=\"5.4\" stroke-width=\"1.3\"/><g transform=\"translate(2.305 2.205) scale(.79)\" stroke-width=\"1.72\"><path d=\"M5.5 2.5V9M5.5 9H4M5.5 9H7M9 3C9 2.44772 8.55228 2 8 2H3C2.44772 2 2 2.44772 2 3\"/></g></svg>");
+    styleToggle.className = "actionBtn pqvModeHasGlyph";
+    $("actionBtnRm")?.after(styleToggle);
+    styleToggle.addEventListener("click", () => {
+      style.value = style.value === "icons" ? "text" : "icons";
+      style.dispatchEvent(new Event("change", {bubbles:true}));
+    });
     const write = () => {
+      const action = style.value === "icons" ? "Show command names" : "Show command icons";
+      styleToggle.title = action;
+      styleToggle.setAttribute("aria-label",action);
       modeIds.forEach((id,i) => {
         const b = $(id);
         if (!b) return;

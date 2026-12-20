@@ -10,6 +10,14 @@ plugin manifests and catalog generator must accompany the distribution.
 The Speck engine and its embedded gl-matrix are not part of this candidate;
 the retained project-owned bridge has external transfer disabled.
 
+## Hugeicons command-style glyph
+
+The command-name/icon switch uses a modified Stroke Rounded
+`TextToImageIcon` from [@hugeicons/core-free-icons 4.3.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.3.0).
+It is embedded in `viewer3d/preview/viewport-quick-controls.js`.
+The text glyph was circled and enlarged relative to the image.
+Copyright (c) 2025 Hugeicons. [MIT notice](LICENSES/Hugeicons-MIT.txt).
+
 ## Moyo / moyo-wasm
 
 Crystal symmetry analysis uses moyo by Kohei Shinohara and contributors.

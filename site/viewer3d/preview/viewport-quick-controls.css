@@ -51,7 +51,7 @@
 .pqvViewportLegendList {list-style:none;margin:2px 0 0;padding:0}
 /* The removed hint no longer reserves the upper-left corner. */
 .plotBox .modeButtons {top:10px}
-.plotBox .actionButtons {top:46px}
+.plotBox .actionButtons {top:46px;max-width:min(198px,calc(100% - 20px))}
 .pqvViewportLegendList button {
   display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:9px;
   width:100%;min-height:25px;padding:0 4px;border:0;border-radius:6px;

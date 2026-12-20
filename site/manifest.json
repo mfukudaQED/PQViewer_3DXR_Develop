@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-grab-rotate-help-20261221-01",
+  "candidateId": "develop-command-style-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -31,14 +31,19 @@
       "sha256": "5e834ab0368f95c1d9aa1fd42371b2b5eaa5eb9b8e6c0e9d271a66c25a950aec"
     },
     {
+      "path": "LICENSES/Hugeicons-MIT.txt",
+      "bytes": 1066,
+      "sha256": "1658d8213209df7b9b86dfc05d724ede48d00dbc27abc15976ec7adec9601cde"
+    },
+    {
       "path": "LICENSES/Moyo-MIT-upstream.txt",
       "bytes": 1072,
       "sha256": "01602b7eaa471fd55484376bd5ac48cbd0b5ea7972fdc349365ca72967873ea4"
     },
     {
       "path": "LICENSES/README.md",
-      "bytes": 1032,
-      "sha256": "d847f3d58c0ac5c24f2635099aff0e65db10180630fd063ced0658c259b5aba8"
+      "bytes": 1098,
+      "sha256": "7d6421afc7a9cc877ef9573b820a441ddde74c44ef3b0745d425ec9637fb2395"
     },
     {
       "path": "LICENSES/Rust-beta-supplement.md",
@@ -62,8 +67,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 12026,
-      "sha256": "2f539527e329610009b7fee72331de142bce29c5d228673ee5a60666c3bd3c18"
+      "bytes": 12446,
+      "sha256": "f5ad45ac3bcade550646736d166a88d02217f3714b516310aa6275a4d2401cff"
     },
     {
       "path": "docs/guides/automation.ja.md",
@@ -1307,13 +1312,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19560,
-      "sha256": "8d8cae4cc0493efff82d9591ca72a9a2af1ec65c755774cf4a307254296c84c1"
+      "bytes": 19599,
+      "sha256": "acbf8b1fe6e4b0942d63bc546afcf2817cbe298f364d47ebf3d1a8a847dae1dd"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 37532,
-      "sha256": "0bc4ea0e9cc7e87695c37c10d96e6cb0278a52e85f84165956a14498590d3ed9"
+      "bytes": 39378,
+      "sha256": "d78cb2889091d7afacd7d68fa7f5ac65a73339b287bff2a80571a3f5106a5c7e"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
