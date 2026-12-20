@@ -260,7 +260,7 @@
 
 .pqvDemoMenuPage:not([hidden]) {display:grid;gap:3px}
 .pqvDemoMenuPage button {border-radius:7px;padding:0 8px}
-.pqvDemoMenuPage button[aria-controls=pqvDemoOptions] {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pqvDemoMenuPage button[aria-controls=pqvDemoOptions]::after {margin-inline-start:auto}
 .pqvDemoMenuPage button[aria-controls=pqvDemoOptions]::after {content:"";width:5px;height:5px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 
 .pqvQuickPeriodic {
@@ -278,7 +278,7 @@
 .pqvQuickPeriodic button:disabled {opacity:.48;cursor:not-allowed}
 .pqvQuickPeriodic svg {width:19px;height:19px;flex:none}
 
-.pqvViewportPanel.pqvExportMenu {box-sizing:border-box;width:228px;max-width:calc(100% - 18px);display:grid;gap:2px;padding:7px}
+.pqvViewportPanel.pqvExportMenu {box-sizing:border-box;width:268px;max-width:calc(100% - 18px);display:grid;gap:2px;padding:7px}
 .pqvViewportPanel.pqvExportMenu[hidden] {display:none}
 .pqvExportMenuTitle {font-size:.83em;color:#536781;font-weight:700;padding:2px 7px 3px}
 .pqvExportMenuRow {display:flex;align-items:center;gap:3px;min-width:0}
@@ -287,15 +287,23 @@
 .pqvExportMenu .pqvExportMenuMain:hover:not(:disabled) {background:#e8eff9}
 .pqvExportMenu .pqvExportMenuMain:disabled {opacity:.55}
 .pqvExportMenuMain svg {flex:none;color:#395982;width:17px;height:17px}
-.pqvExportMenuBadge {margin-left:auto;padding:2px 4px;border-radius:4px;background:#e8eef7;color:#3d5676;font-size:.76em;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
 .pqvExportMenu .pqvExportMenuScale {box-sizing:border-box;min-height:27px;display:block;padding:0 2px;margin:0 2px 0 0;width:auto;font:inherit;font-size:.86em;color:#233e62;border-color:#d5e0ef;border-radius:6px;background:#fff}
-.pqvExportMenu .pqvExportMenuGear {position:relative;box-sizing:border-box;width:30px;height:30px;flex:none;display:grid;place-items:center;border:0;background:transparent;border-radius:7px;color:#395982;padding:0}
-.pqvExportMenuGear::before {content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24px;height:24px;box-sizing:border-box;border:1px solid #d5e0ef;border-radius:6px;background:#f9fbff;pointer-events:none}
-.pqvExportMenu .pqvExportMenuGear:hover {background:transparent}
-.pqvExportMenuGear:hover::before {background:#e8eff9;border-color:#b6cbe4}
-.pqvExportMenuGear svg {position:relative;display:block;width:17px;height:17px}
+
+.pqvViewportPanel.pqvCompactMenu {box-sizing:border-box;width:225px;max-width:calc(100% - 18px);gap:3px;padding:7px}
+.pqvViewportPanel.pqvViewQuickMenu {width:252px}
+.pqvCompactMenu .pqvQuickMenuRow {display:flex;align-items:center;gap:8px;min-height:31px;border-radius:7px;padding:4px 7px;font-weight:600}
+.pqvQuickMenuRow svg,.pqvGizmoSettings label svg {flex:none;width:17px;height:17px;color:var(--pqv-q-blue)}
+.pqvGizmoSettings {grid-template-columns:minmax(0,1fr) auto auto;gap:3px 7px;padding:5px 6px 0}
+.pqvGizmoSettings label {display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;margin:0}
+.pqvGizmoSettings #plotGizmoAuto {padding:0 5px;border:1px solid var(--pqv-q-line);font-size:.88em}
+.pqvGizmoSettings input {grid-column:1/-1;min-height:24px}
+.pqvExportMenu .pqvExportMenuFormat {box-sizing:border-box;width:46%;min-width:0;min-height:29px;padding:0 3px;color:inherit;background:white;border:1px solid var(--pqv-q-line);border-radius:6px;font:inherit;font-size:.88em}
+.pqvExportMenuStructure .pqvExportMenuMain svg:last-child {margin-inline-start:auto;width:14px}
+.pqvExportMenuStatus {padding:1px 6px 3px;color:#536781;font-size:.82em;line-height:1.35}
 @media (pointer:coarse) and (hover:none) {
-  .pqvViewportPanel.pqvExportMenu {width:222px}
-  .pqvExportMenu :is(.pqvExportMenuMain,.pqvExportMenuGear,.pqvExportMenuScale) {min-height:44px}
-  .pqvExportMenu :is(.pqvExportMenuGear,.pqvExportMenuScale) {min-width:44px}
+  .pqvCompactMenu .pqvQuickMenuRow,.pqvGizmoSettings #plotGizmoAuto,.pqvGizmoSettings input,
+  .pqvExportMenu :is(.pqvExportMenuMain,.pqvExportMenuFormat,.pqvExportMenuScale) {min-height:44px}
+  .pqvExportMenu :is(.pqvExportMenuFormat,.pqvExportMenuScale) {font-size:16px}
+  .pqvExportMenu .pqvExportMenuScale {min-width:44px}
 }
+.pqvShortcutsRows .pqvShortcutHint {grid-column:1/-1;font-weight:600;padding-top:4px}

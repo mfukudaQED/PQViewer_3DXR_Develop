@@ -124,12 +124,13 @@
   dock.insertBefore(openMenu,group);
   dock.insertBefore(viewMenu,group);
   dock.insertBefore(more,group);
-  function menuAction(panel,label,action) {
+  function menuAction(panel,label,action,icon) {
     const item = document.createElement("button");
     item.type = "button";
-    item.textContent = label;
+    decorateQuickRow(item,label,icon);
     item.onclick = () => { action(); show(null,true); };
     panel.append(item);
+    return item;
   }
   const labelModes = [
     ["none", "Off", ''],
@@ -152,26 +153,43 @@
     labelPanel.append(choice);
   }
 
-  const openPanel = panel(openMenu,"Open","pqvActionMenu");
+  const quickIcon = paths => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+  const exportIcon = quickIcon;
+  function addQuickHeading(parent,label){
+    const el=document.createElement("div");
+    el.className="pqvExportMenuTitle";
+    el.textContent=label;
+    parent.append(el);
+  }
+  function decorateQuickRow(button,label,icon){
+    button.className="pqvQuickMenuRow";
+    if(icon)button.insertAdjacentHTML("afterbegin",icon);
+    const caption=document.createElement("span");
+    caption.textContent=label;
+    button.append(caption);
+  }
+  const openPanel = panel(openMenu,"Open","pqvActionMenu pqvCompactMenu");
   const openOptions = document.createElement("div");
   const demoOptions = document.createElement("div");
   openOptions.className = demoOptions.className = "pqvDemoMenuPage";
   demoOptions.id = "pqvDemoOptions";
   demoOptions.hidden = true;
   openPanel.append(openOptions,demoOptions);
-  menuAction(openOptions,"Open files",() => $("fpOpenFilesBtn").click());
+  addQuickHeading(openOptions,"Open");
+  menuAction(openOptions,"Open files",() => $("fpOpenFilesBtn").click(),plotQuickIcon("open"));
+  const play=quickIcon('<path d="m9 5 11 7-11 7z" stroke-linejoin="round"/>');
   const demoEntry = document.createElement("button");
   demoEntry.type = "button";
-  demoEntry.textContent = "Demo";
+  decorateQuickRow(demoEntry,"Demo",play);
   demoEntry.setAttribute("aria-controls",demoOptions.id);
   demoEntry.setAttribute("aria-expanded","false");
   const back = document.createElement("button");
   back.type = "button";
-  back.textContent = "‹ Back";
+  decorateQuickRow(back,"Back",quickIcon('<path d="m14 6-6 6 6 6"/>'));
   openOptions.append(demoEntry);
   demoOptions.append(back);
-  menuAction(demoOptions,"Original demo",() => $("demoBtn").click());
-  menuAction(demoOptions,"Polyhedra · SrTiO₃",() => loadPolyhedraDemo());
+  menuAction(demoOptions,"Original demo",() => $("demoBtn").click(),play);
+  menuAction(demoOptions,"Polyhedra · SrTiO₃",() => loadPolyhedraDemo(),icons.cell);
   function showDemoOptions(show, focus = false){
     demoOptions.hidden = !show;
     openOptions.hidden = show;
@@ -188,17 +206,17 @@
     showDemoOptions(false,true);
   });
 
-  const viewPanel = panel(viewMenu,"View","pqvActionMenu");
-  menuAction(viewPanel,"Fit view",() => $("fitView").click());
-  menuAction(viewPanel,"Reset camera",() => $("resetCamera").click());
+  const viewPanel = panel(viewMenu,"View","pqvActionMenu pqvCompactMenu pqvViewQuickMenu");
+  addQuickHeading(viewPanel,"View");
+  menuAction(viewPanel,"Fit view",() => $("fitView").click(),quickIcon('<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="1.5"/>'));
+  menuAction(viewPanel,"Reset camera",() => $("resetCamera").click(),quickIcon('<path d="M5.5 8a8 8 0 1 1-1 7M12 9v6m-3-3h6"/><path d="M4 3.8 9 9H4z" fill="currentColor" stroke="none"/>'));
   const gizmoSettings = document.createElement("div");
   gizmoSettings.className = "pqvGizmoSettings";
-  gizmoSettings.innerHTML = '<label for="plotGizmoSize">Gizmo size</label><output id="plotGizmoSizeValue" for="plotGizmoSize"></output><input id="plotGizmoSize" type="range" min="56" max="112" step="1"><button type="button" id="plotGizmoAuto">Auto</button>';
+  gizmoSettings.innerHTML = '<label for="plotGizmoSize">'+quickIcon('<path d="M12 12V4m0 8-7 4m7-4 7 4"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/>')+'<span>Gizmo size</span></label><output id="plotGizmoSizeValue" for="plotGizmoSize"></output><button type="button" id="plotGizmoAuto">Auto</button><input id="plotGizmoSize" type="range" min="56" max="112" step="1">';
   viewPanel.append(gizmoSettings);
   window.pqvBindPlotGizmoSize();
 
   const exportPanel = panel(exportMenu,"Export","pqvActionMenu pqvExportMenu");
-  const exportIcon = paths => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
   const exportHeading = document.createElement("div");
   exportHeading.className="pqvExportMenuTitle";
   exportHeading.textContent="Export";
@@ -228,40 +246,35 @@
   exportRow("Config",exportIcon('<path d="M6 4v16M12 4v16M18 4v16M3.8 9h4.4m1.6 6h4.4m1.6-7h4.4"/>'),"exportCfg");
   const [structureRow,structureAction]=exportRow("Structure",icons.atoms,"pqvStructureExportDownload");
   structureRow.classList.add("pqvExportMenuStructure");
-  const badge=document.createElement("span");
-  badge.className="pqvExportMenuBadge";
-  badge.setAttribute("aria-hidden","true");
-  structureAction.append(badge);
-  const exportOptions=document.createElement("button");
-  exportOptions.type="button";
-  exportOptions.className="pqvExportMenuGear";
-  exportOptions.title="Structure export options";
-  exportOptions.setAttribute("aria-label",exportOptions.title);
-  exportOptions.innerHTML=exportIcon('<path d="M10.5 3.5h3l.6 2.1a7 7 0 0 1 1.5.9l2.1-.6 1.5 2.6-1.5 1.6a7 7 0 0 1 0 1.8l1.5 1.6-1.5 2.6-2.1-.6a7 7 0 0 1-1.5.9l-.6 2.1h-3l-.6-2.1a7 7 0 0 1-1.5-.9l-2.1.6-1.5-2.6 1.5-1.6a7 7 0 0 1 0-1.8L4.8 8.5l1.5-2.6 2.1.6a7 7 0 0 1 1.5-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="2.2"/>');
-  structureRow.append(exportOptions);
-  exportOptions.onclick=()=>{
-    show(null);
-    const root=$("controlPanel");
-    if(!root.open)$("pqcaControlPanelToggle").click();
-    root.querySelector('[data-nav-key="file-data"]')?.click();
-    const tab=root.querySelector('.pqDetailStrip[data-layout="file-data"] [data-section="Export"]');
-    if(tab)tab.click();else{
-      const fold=$("pqvStructureExportFold");
-      fold?.closest(".grp.grpCollapsed")?.querySelector(".grpToggle")?.click();
-      if(fold){fold.open=true;fold.scrollIntoView({block:"nearest"});}
-    }
-    $("pqvStructureExportFormat")?.focus({preventScroll:true});
-  };
-  function syncExportBadge(){
+  const formatSource=$("pqvStructureExportFormat");
+  const format=formatSource.cloneNode(true);
+  format.id="pqvQuickStructureFormat";
+  format.className="pqvExportMenuFormat";
+  format.setAttribute("aria-label","Structure file format");
+  const glyph=quickIcon('<path d="M12 4v10m-4-4 4 4 4-4M5 16v3h14v-3"/>');
+  structureAction.insertAdjacentHTML("beforeend",glyph);
+  structureRow.append(format);
+  const exportStatus=document.createElement("div");
+  exportStatus.className="pqvExportMenuStatus";
+  exportStatus.id="pqvQuickStructureStatus";
+  exportStatus.setAttribute("role","status");
+  structureAction.setAttribute("aria-describedby",exportStatus.id);
+  exportPanel.append(exportStatus);
+  format.addEventListener("change",()=>{
+    formatSource.value=format.value;
+    formatSource.dispatchEvent(new Event("change",{bubbles:true}));
+  });
+  function syncQuickExport(){
     const source=$("pqvStructureExportDownload");
-    const label=source?.textContent.replace(/^Download /,"")||"XYZ";
-    badge.textContent=label;
-    structureAction.setAttribute("aria-label","Download structure · "+label);
-    structureAction.disabled=source?.disabled??true;
-    structureAction.title=source?.disabled?$("pqvStructureExportStatus")?.textContent||"":"";
+    const note=$("pqvStructureExportStatus");
+    format.value=formatSource.value;
+    structureAction.disabled=source.disabled;
+    structureAction.setAttribute("aria-label",source.textContent+" structure");
+    exportStatus.textContent=note.hidden?"":note.textContent;
+    exportStatus.hidden=!exportStatus.textContent;
   }
-  window.addEventListener("pqv-structure-export-sync",syncExportBadge);
-  syncExportBadge();
+  window.addEventListener("pqv-structure-export-sync",syncQuickExport);
+  syncQuickExport();
   $("plotActionSources").hidden = true;
 
   const titleDock = $("pqcaPanelToggleDock");
