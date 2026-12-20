@@ -120,7 +120,7 @@
 .pqvQuickRange:has(input:disabled) {opacity:.48}
 .pqvReplicationStepper {display:inline-flex;align-items:center;gap:3px}
 .pqvReplicationStepper button {width:30px;height:30px;padding:0}
-.pqvModeHasGlyph svg {width:17px;height:17px;display:block}
+.pqvModeHasGlyph svg {width:25px;height:25px;display:block}
 @media(pointer:coarse) {
   #plotQuickButtons button,.pqvReplicationStepper button {width:44px;height:44px}
   .pqvViewportPanel {--pqv-control:44px}
