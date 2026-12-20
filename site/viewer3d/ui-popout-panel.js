@@ -27,8 +27,8 @@ const periodicRules=Object.freeze({addBoundaryAtoms:"boolean",bondComplete:"bool
 const periodicDisplayRules=Object.freeze({repX:{type:"integer",minimum:1,maximum:8},repY:{type:"integer",minimum:1,maximum:8},repZ:{type:"integer",minimum:1,maximum:8},repOrigin:{type:"string",enum:["zero","centered"]},bondFactor:{type:"number"}});
 const periodicValue=(id,value)=>periodicRules[id]==="boolean"?typeof value==="boolean":periodicRules[id]==="number"&&Number.isFinite(value);
 // Fixed UI routes reuse registered operations; no arbitrary child-supplied DOM IDs.
-const ioSettings=Object.freeze({spgSymprec:"number",spgAngleTol:"number",cifOccMode:["all","threshold","maxLabel"],cifOccThreshold:"number",cifDisorderMode:["all","major","group1"],pqcaOpenmxFixX:"boolean",pqcaOpenmxFixY:"boolean",pqcaOpenmxFixZ:"boolean"});
-const ioButtons=Object.freeze({exportXYZBtn:"xyz",exportCIFBtn:"cif",exportKeymapBtn:"keymap",pqcaOpenmxGenerateBtn:"openmxGenerate",pqcaOpenmxDownloadBtn:"openmxDownload",fpClearListBtn:"clearTrackedFiles"});
+const ioSettings=Object.freeze({pqvStructureExportFormat:["xyz","extxyz","cif","openmx","vasp","qe","optimade"],spgSymprec:"number",spgAngleTol:"number",cifOccMode:["all","threshold","maxLabel"],cifOccThreshold:"number",cifDisorderMode:["all","major","group1"],pqcaOpenmxFixX:"boolean",pqcaOpenmxFixY:"boolean",pqcaOpenmxFixZ:"boolean"});
+const ioButtons=Object.freeze({pqvStructureExportDownload:"structureExport",exportXYZBtn:"xyz",exportCIFBtn:"cif",exportKeymapBtn:"keymap",pqcaOpenmxGenerateBtn:"openmxGenerate",pqcaOpenmxDownloadBtn:"openmxDownload",fpClearListBtn:"clearTrackedFiles"});
 const ioValue=(id,v)=>ioSettings[id]==="number"?Number.isFinite(v):ioSettings[id]==="boolean"?typeof v==="boolean":ioSettings[id].includes(v);
 // Closed setting family shared by parent and child; no arbitrary DOM event forwarding.
 function structureCropSetting(id){return /^pqvCrop(?:(?:Atoms|Bonds)(?:Enable|UseCommon|Coord|[XYZ](?:Min|Max)(?:Slider)?)|UseCommon|Coord|[XYZ](?:Min|Max)(?:Slider)?)$/.test(id);}
@@ -1171,6 +1171,10 @@ export function openLegacyPanel({local=window,kind,srcPanel,features,owner,copyS
         const original=originals.get(key(el));
         if(!el.dataset.pqcaSettingDraft&&original){el.value=original.value;el.disabled=original.disabled;el.dataset.pqcaRevision=rev;}
       }
+    }
+    for(const id of ["pqvStructureExportCount","pqvStructureExportStatus","pqvStructureExportDownload"]){
+      const a=srcPanel.querySelector("#"+id),b=state.clone?.querySelector("#"+id);
+      if(a&&b){if(a.textContent!==b.textContent)b.textContent=a.textContent;b.hidden=a.hidden;if(id==="pqvStructureExportDownload")b.disabled=a.disabled;}
     }
     for(const id of ["pqcaMdPlayPause","pqcaMdFrame"]){
       const a=srcPanel.querySelector("#"+id),b=state.clone?.querySelector("#"+id);

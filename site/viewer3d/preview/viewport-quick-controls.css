@@ -277,3 +277,7 @@
 .pqvQuickPeriodic button:hover:not(:disabled) {box-shadow:inset 0 0 0 1px var(--pqv-q-blue)}
 .pqvQuickPeriodic button:disabled {opacity:.48;cursor:not-allowed}
 .pqvQuickPeriodic svg {width:19px;height:19px;flex:none}
+
+.pqvQuickStructureExports {display:grid;gap:4px;width:100%;border-top:1px solid var(--pqv-ui-line,#d9deed);padding-top:4px}
+.pqvQuickStructureExports button {width:100%;text-align:left;white-space:normal}
+@media (pointer:coarse) and (hover:none) {.pqvQuickStructureExports button {min-height:44px}}

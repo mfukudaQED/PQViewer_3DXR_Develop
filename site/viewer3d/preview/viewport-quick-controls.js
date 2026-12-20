@@ -82,6 +82,7 @@
       updateCreateState();
     }
     if (trigger === openMenu) showDemoOptions(false);
+    if (trigger === exportMenu) window.pqvStructureExport?.sync();
     if (trigger === help) populateLegend();
     sync();
     position();
@@ -200,6 +201,30 @@
   exportPanel.append($("pngScale").closest("label"));
   menuAction(exportPanel,"Export PNG",() => $("exportPNG").click());
   menuAction(exportPanel,"Export config",() => $("exportCfg").click());
+  const structureActions=document.createElement("div");
+  structureActions.className="pqvQuickStructureExports";
+  exportPanel.append(structureActions);
+  menuAction(structureActions,"Download structure · XYZ",() => $("pqvStructureExportDownload").click());
+  menuAction(structureActions,"Structure export options…",() => {
+    const root=$("controlPanel");
+    if(!root.open)$("pqcaControlPanelToggle").click();
+    root.querySelector('[data-nav-key="file-data"]')?.click();
+    const tab=root.querySelector('.pqDetailStrip[data-layout="file-data"] [data-section="Export"]');
+    if(tab)tab.click();else{
+      const fold=$("pqvStructureExportFold");
+      fold?.closest(".grp.grpCollapsed")?.querySelector(".grpToggle")?.click();
+      if(fold){fold.open=true;fold.scrollIntoView({block:"nearest"});}
+    }
+    requestAnimationFrame(()=> $("pqvStructureExportFormat").focus({preventScroll:true}));
+  });
+  window.addEventListener("pqv-structure-export-sync",()=>{
+    const source=$("pqvStructureExportDownload");
+    const label=source?.textContent.replace(/^Download /,"")||"XYZ";
+    const item=structureActions.firstElementChild;
+    item.textContent="Download structure · "+label;
+    item.disabled=source?.disabled??true;
+    item.title=source?.disabled?$("pqvStructureExportStatus")?.textContent||"":"";
+  });
   $("plotActionSources").hidden = true;
 
   const titleDock = $("pqcaPanelToggleDock");

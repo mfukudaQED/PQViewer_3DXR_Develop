@@ -846,7 +846,7 @@ function filterParameters(root,descriptors,state,required=()=>false,desired){
 }
 // Usage lives with each plugin; its original details remain available for search and All.
 const pluginUsage={
-  "file-data":"Load a structure or a saved scene, choose CIF import options if needed, then export coordinates or the current view from Files.",
+  "file-data":"Load a structure or saved scene from Files, adjust import options in CIF, or download committed geometry or the current view from Export.",
   "blender-export":"Export for Blender saves supported geometry and the current camera as a local Blender scene JSON file. Import that file in Blender using the PQViewer import script.",
   appearance:"Choose a renderer, adjust scene visibility, then tune the color theme, fonts, color scales and section markers.",
   "atoms-bonds":"Adjust atom and bond representation, radii and colors. Choose periodic bond completion and labels as needed.",
@@ -1556,8 +1556,8 @@ function fileDataLayout(root, enabled, previous) {
   if(!body.hasAttribute("data-pqv-file-layout")){
     const open=find(picker,"fpOpenFilesBtn"),reload=find(picker,"fpReloadFilesBtn"),clear=find(picker,"fpClearListBtn");
     const heading=picker.querySelector(":scope > b"),xyz=find(body,"exportXYZBtn"),cif=find(body,"exportCIFBtn");
-    const help=body.querySelector('[data-help="exportCIF"]'),copy=find(body,"copyXYZBtn"),view=find(body,"exportSceneBtn");
-    if(![list,status,open,reload,clear,heading,xyz,cif,help,copy,view].every(Boolean))return null;
+    const help=body.querySelector('[data-help="exportCIF"]');
+    if(![list,status,open,reload,clear,heading,xyz,cif,help].every(Boolean))return null;
     const make=(tag,cls,text="")=>{
       const el=doc.createElement(tag);el.className=cls;el.dataset.pqvFileAdded="1";el.textContent=text;return el;
     };
@@ -1583,14 +1583,6 @@ function fileDataLayout(root, enabled, previous) {
     relocate(status,picker);
     picker.append(make("p","pqvFileSourceNote"));
 
-    const output=make("div","pqvFileSection"),out=make("div","pqvFileActions");
-    body.append(output);output.append(make("b","pqvFileCaption","Export current structure"),out);
-    relocate(xyz,out);label(xyz,"XYZ");relocate(cif,out);label(cif,"CIF");
-    relocate(copy,out);label(copy,"Copy XYZ");relocate(help,out,"help");
-
-    const saved=make("div","pqvFileSection pqvFileSplit"),saveText=make("div","pqvFileOverview");
-    saveText.append(make("b","pqvFileCaption","Save view"),make("span","pqvFileNote","Keep the source files separately."));
-    body.append(saved);saved.append(saveText);relocate(view,saved);
     body.dataset.pqvFileLayout="1";
   }
   if(!list)return null;
@@ -2651,7 +2643,22 @@ function mountNavigator(root,top,state){
   #controlPanel #pqvIsoCbBox:has(#pqvIsoCbCmap option[value="viridis"]:checked){--swatch:linear-gradient(90deg,#440154,#21918c 65%,#fde725)}
   #controlPanel #pqvIsoCbBox:has(#pqvIsoCbCmap option[value="turbo"]:checked){--swatch:linear-gradient(90deg,#23171b,#456bdf,#28bbec,#32f298,#a4fc3c,#faba39,#ed500e,#a91501,#900d00)}
   #controlPanel.pqIsoFocus #pqvIsoCbBox .subTitle:after{content:"Color scale";font-size:calc(var(--uiFontSize,14px) * 0.92857143)}
-  /* File / Data only: the existing tab and help chrome are deliberately untouched. */
+  /* File / Data */
+  #controlPanel.pqModern [data-pqv-file-layout] :is(#exportXYZBtn,#exportCIFBtn,[data-help="exportCIF"]){display:none!important}
+  #controlPanel.pqNavActive #pqvStructureExportFold.pqNavFlat > summary{display:none!important}
+  #controlPanel #pqvStructureExportFold .pqvStructureExport{box-sizing:border-box;display:grid;gap:.55em;padding:.8em 1em;min-width:0}
+  #controlPanel .pqvExportHeading{display:flex;align-items:center;justify-content:space-between;gap:.55em}
+  #controlPanel .pqvExportOptions{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:.45em .35em;min-width:0}
+  #controlPanel .pqvExportOptions>label{margin:0;padding:0}
+  #controlPanel .pqvExportOptions>select{width:100%;min-width:0;margin:0}
+  #controlPanel .pqvExportActions{grid-column:2;display:flex;flex-wrap:wrap;gap:.4em;min-width:0}
+  #controlPanel .pqvStructureExport :is(button,select){box-sizing:border-box;min-height:var(--pqv-inspector-row,2em);max-width:100%;font-size:calc(var(--uiFontSize,14px)*.92857143);border-radius:7px}
+  #controlPanel #pqvStructureExportDownload{font-weight:650}
+  #controlPanel .pqvExportView{border-top:1px solid var(--pqv-ui-line,var(--line,#ded7ea));padding-top:.65em;margin-top:.15em}
+  #controlPanel .pqvExportNote,#controlPanel #pqvStructureExportCount{font-size:.88em;color:var(--pqv-ui-muted,#4d465b);overflow-wrap:anywhere;line-height:1.35}
+  #controlPanel .pqvExportNote{margin:0}
+  #controlPanel .pqvExportView .pqvExportNote{margin-top:.25em}
+  #controlPanel .pqvExportNote[hidden]{display:none}
   #controlPanel.panel.pqModern.pqNavActive .grp .foldTab.pqNavFlat:has(>.foldTabBody[data-pqv-file-layout])>summary{display:none!important}
   #controlPanel.panel .foldTabBody[data-pqv-file-layout]{
     box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;
@@ -5435,7 +5442,7 @@ function mountNavigator(root,top,state){
   }
   // Group existing controls without moving them or changing their event owners.
   const layouts={
-    "file-data":{"Load":"Files","CIF":"CIF","Status":"Status"},
+    "file-data":{"Load":"Files","CIF":"CIF","Export":"Export","Status":"Status"},
     appearance:{Renderer:"Render","Scene visibility":"Scene",Colors:"Colors",Fonts:"Fonts","3D colorbars":"Scales","Section markers":"Markers","UI Theme":"Theme"},
     "atoms-bonds":{Atoms:"Atoms","Atom appearance":"Style",Bonds:"Bonds","Periodic bond":"Bonds","Bond length":"Bonds",Labels:"Labels"},
     polyhedra:{Coordination:"Geometry","Polyhedra network":"Network",Advanced:"Lighting"},
