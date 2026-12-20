@@ -988,6 +988,10 @@ function polyhedraInspectorLayout(root, active, state){
   move(buildStatus,dialog);move(statsStatus,dialog);
   trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
   close.onclick=()=>dialog.close();
+  dialog.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    event.preventDefault();event.stopPropagation();dialog.close();
+  });
   dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   const writeCount=()=>{
     const n=Number(/^Polyhedra: (\d+) built/.exec(buildStatus.textContent)?.[1]||0);
