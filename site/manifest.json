@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-quick-menus-20261221-01",
+  "candidateId": "develop-quick-menu-corrections-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1237,8 +1237,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 860089,
-      "sha256": "ce362f5a3d06535709c213d58b26a15d8b0b049a90032eedebce7f7e01a800a4"
+      "bytes": 860182,
+      "sha256": "cea0fec34cdc945b1e26c4f328296e8058359ab8c668099477af913e29962e3d"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1312,8 +1312,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 37301,
-      "sha256": "6f0997df6349be9b683ff6fa8ea3052d320ccde1625d4389fe42a62c87137e0f"
+      "bytes": 37532,
+      "sha256": "0bc4ea0e9cc7e87695c37c10d96e6cb0278a52e85f84165956a14498590d3ed9"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",

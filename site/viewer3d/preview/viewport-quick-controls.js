@@ -188,7 +188,7 @@
   decorateQuickRow(back,"Back",quickIcon('<path d="m14 6-6 6 6 6"/>'));
   openOptions.append(demoEntry);
   demoOptions.append(back);
-  menuAction(demoOptions,"Original demo",() => $("demoBtn").click(),play);
+  menuAction(demoOptions,"Molecule",() => $("demoBtn").click(),icons.atoms);
   menuAction(demoOptions,"Polyhedra · SrTiO₃",() => loadPolyhedraDemo(),icons.cell);
   function showDemoOptions(show, focus = false){
     demoOptions.hidden = !show;
@@ -209,7 +209,7 @@
   const viewPanel = panel(viewMenu,"View","pqvActionMenu pqvCompactMenu pqvViewQuickMenu");
   addQuickHeading(viewPanel,"View");
   menuAction(viewPanel,"Fit view",() => $("fitView").click(),quickIcon('<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="1.5"/>'));
-  menuAction(viewPanel,"Reset camera",() => $("resetCamera").click(),quickIcon('<path d="M5.5 8a8 8 0 1 1-1 7M12 9v6m-3-3h6"/><path d="M4 3.8 9 9H4z" fill="currentColor" stroke="none"/>'));
+  menuAction(viewPanel,"Reset camera",() => $("resetCamera").click(),'<svg viewBox="0 0 48 48" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 23h7l3-4h12l3 4h5v17H9z"/><circle cx="24" cy="31.5" r="4.5"/><path d="M38 15A17 17 0 0 0 13 12"/><path d="M8 17 11 7 18 14z" fill="currentColor" stroke="none"/></svg>');
   const gizmoSettings = document.createElement("div");
   gizmoSettings.className = "pqvGizmoSettings";
   gizmoSettings.innerHTML = '<label for="plotGizmoSize">'+quickIcon('<path d="M12 12V4m0 8-7 4m7-4 7 4"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/>')+'<span>Gizmo size</span></label><output id="plotGizmoSizeValue" for="plotGizmoSize"></output><button type="button" id="plotGizmoAuto">Auto</button><input id="plotGizmoSize" type="range" min="56" max="112" step="1">';
