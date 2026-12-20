@@ -238,3 +238,22 @@
   #main.overlayPanels #controlPanel:not([open]),
   #main.overlayPanels #selectionPanel:not([open]) {pointer-events:none}
 }
+
+/* Small, direct label choices use the same plot popover and touch target sizing. */
+.pqvLabelPanel {
+  width:min(212px,calc(100% - 16px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+}
+.pqvLabelPanel button {
+  display:grid;justify-items:center;align-content:center;gap:2px;min-height:var(--pqv-control);
+  padding:3px 1px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;
+  font-size:.78em;cursor:pointer;
+}
+.pqvLabelPanel button:hover,.pqvLabelPanel button[aria-pressed=true] {background:var(--pqv-q-tint);color:var(--pqv-q-blue)}
+.pqvLabelPanel svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.pqvLabelPanel svg text {stroke:none;fill:currentColor;text-anchor:middle;font-weight:700}
+.pqvAtomsPanel {width:min(248px,calc(100% - 16px))}
+.pqvQuickFactorLabel {grid-column:1;grid-row:3;align-self:center;padding:0 5px;white-space:nowrap}
+.pqvAtomsPanel [data-control=bondFactor] {grid-row:3}
+.pqvAtomsPanel [data-control=showPolyhedra] {grid-row:4}
+.pqvQuickToggle:has(input:disabled) {opacity:.48}
+.pqvQuickToggle input:disabled {cursor:not-allowed}

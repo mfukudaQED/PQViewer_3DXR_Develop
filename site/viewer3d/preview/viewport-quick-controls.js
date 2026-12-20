@@ -45,6 +45,7 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 11.2a8.9 8.9 0 1 0-14.9 6.6L4.3 21l4.8-1.75a8.9 8.9 0 0 0 11.8-8.05Z"/><g transform="translate(-.16 -.44)"><circle cx="13.17" cy="8" r=".96" fill="currentColor" stroke="none"/><path d="M10.85 10.82h1.84l-1.36 4.45q-.16.65.62.4l.96-.41" stroke-width="1.24"/></g></svg>');
   dock.append(group,help);
 
+  const labelTrigger = $("plotAtomLabelBtn");
   const sections = new Map();
   const toggles = new Map();
   const ranges = new Map();
@@ -128,6 +129,27 @@
     item.onclick = () => { action(); show(null,true); };
     panel.append(item);
   }
+  const labelModes = [
+    ["none", "Off", ''],
+    ["symbol", "Element", '<text x="12" y="16" font-size="12">C</text>'],
+    ["number", "Number", '<text x="12" y="16" font-size="12">2</text>'],
+    ["both", "Both", '']
+  ];
+  const labelPanel = panel(labelTrigger,"Atom labels","pqvLabelPanel");
+  const labelChoices = new Map();
+  for (const [mode,caption,content] of labelModes) {
+    const icon = mode === "both" ? plotQuickIcon("labelC2") :
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/>' +
+      (mode === "none" ? '<path d="M6 18 18 6"/>' : content) + '</svg>';
+    const choice = button("pqvLabel-"+mode,caption,icon);
+    const text = document.createElement("span");
+    text.textContent = caption;
+    choice.append(text);
+    choice.onclick = () => { setAtomLabelQuickMode(mode); show(null,true); };
+    labelChoices.set(mode,choice);
+    labelPanel.append(choice);
+  }
+
   const openPanel = panel(openMenu,"Open","pqvActionMenu");
   menuAction(openPanel,"Open files",() => $("fpOpenFilesBtn").click());
   menuAction(openPanel,"Demo",() => $("demoBtn").click());
@@ -239,7 +261,7 @@
     if (window.pqvQuickCreateSupercell?.(repDraft.map(e => repValue(e.value)))) show(null,true);
   };
 
-  function toggle(p,id,label) {
+  function toggle(p,id,label,apply = value => display(id,value)) {
     const row = document.createElement("label");
     row.className = "pqvQuickToggle";
     const caption = document.createElement("span");
@@ -247,15 +269,17 @@
     const input = document.createElement("input");
     input.type = "checkbox";
     input.setAttribute("role","switch");
-    input.onchange = () => { display(id,input.checked); sync(); };
+    input.onchange = () => { apply(input.checked); sync(); };
+    row.dataset.control = id;
     row.append(input,caption);
     p.append(row);
     toggles.set(id,input);
   }
 
-  function range(p, id, label, max, step, multiplier, unit, optional) {
+  function range(p, id, label, max, step, multiplier, unit, optional, commitOnly = false) {
     const row = document.createElement("div");
     row.className = "pqvQuickRange";
+    row.dataset.control = id;
     const entry = document.createElement("label");
     entry.className = "pqvQuickNumber";
     const number = document.createElement("input");
@@ -276,10 +300,22 @@
     row.append(slider,entry);
     p.append(row);
     const commit = n => {
-      if (Number.isFinite(n)) display(id,n / multiplier);
+      if (Number.isFinite(n) && n >= 0) display(id,n / multiplier);
       sync();
     };
-    slider.oninput = () => commit(slider.valueAsNumber);
+    if (commitOnly) {
+      const output = () => {
+        number.value = slider.valueAsNumber.toFixed(decimals);
+        slider.style.setProperty("--pqv-fill",(100 * slider.valueAsNumber / Number(slider.max)) + "%");
+      };
+      let editing = false;
+      slider.addEventListener("pointerdown", () => { editing = true; });
+      slider.addEventListener("pointercancel", () => { editing = false; sync(); });
+      slider.addEventListener("lostpointercapture", () => { editing = false; });
+      slider.oninput = output;
+      slider.onchange = () => { editing = false; commit(slider.valueAsNumber); };
+      slider.isQuickDraft = () => editing;
+    } else slider.oninput = () => commit(slider.valueAsNumber);
     number.onchange = () => commit(number.valueAsNumber);
     number.onkeydown = e => { if (e.key === "Enter") number.blur(); };
     ranges.set(id,{row, number, slider, max, multiplier, decimals, optional});
@@ -289,6 +325,14 @@
   range(aPanel,"atomScale","Atom scale",2,.05,1,"×","showAtoms");
   toggle(aPanel,"showBonds","Bonds");
   range(aPanel,"bondWorldRadius","Bond radius",.30,.01,1,"Å","showBonds");
+  const factorLabel = document.createElement("label");
+  factorLabel.className = "pqvQuickFactorLabel";
+  factorLabel.htmlFor = "pqvQuickRange-bondFactor";
+  factorLabel.textContent = "Bond factor";
+  aPanel.append(factorLabel);
+  range(aPanel,"bondFactor","Bond factor",3,.05,1,"×","showBonds",true);
+  toggle(aPanel,"showPolyhedra","Polyhedra",value =>
+    window.pqcaLocalPolySettings?.("polyhedra.setting.showPolyhedra",{value}));
   range(panel(opacity,"Opacity","pqvOpacityPanel"),"structureOpacity","Opacity",100,1,100,"%");
 
   const helpPanel = panel(help,"Toolbar icons","pqvViewportLegend");
@@ -396,19 +440,31 @@
   function sync() {
     const c = window.PQCA?.LegacyBridge?.getState()?.config;
     if (c) {
-      for (const [id,e] of toggles) e.checked = Boolean(c[id]);
+      for (const [id,e] of toggles) {
+        if (id === "showPolyhedra") {
+          e.disabled = !polyhedraEnabled();
+          e.checked = !e.disabled && Boolean(pqvPolyEnsureState().config.enabled);
+          e.closest("label").title = e.disabled ? "Enable the Polyhedra plugin first" : "";
+        } else e.checked = Boolean(c[id]);
+      }
       for (const [id,r] of ranges) {
+        if (r.slider.isQuickDraft?.()) continue;
         const value = Number(c[id]) * r.multiplier;
         if (!Number.isFinite(value)) continue;
         const max = Math.max(r.max, value);
         r.row.hidden = id === "bondWorldRadius" && c.bondStyle === "line";
         r.slider.disabled = r.number.disabled = Boolean(r.optional && !c[r.optional]);
         if (r.slider.max !== String(max)) r.slider.max = String(max);
-        if (r.number.max !== String(max)) r.number.max = String(max);
+        if (id === "bondFactor") r.number.removeAttribute("max");
+        else if (r.number.max !== String(max)) r.number.max = String(max);
         r.slider.value = String(value);
         if (document.activeElement !== r.number) r.number.value = value.toFixed(r.decimals);
         r.slider.style.setProperty("--pqv-fill",(100 * value / max) + "%");
       }
+    }
+    if (open === labelTrigger) {
+      const selected = currentAtomLabelQuickMode();
+      for (const [mode,choice] of labelChoices) choice.setAttribute("aria-pressed",String(mode === selected));
     }
     bz.setAttribute("aria-pressed",String(bzShown()));
     bz.setAttribute("aria-busy",String(Boolean(pending)));

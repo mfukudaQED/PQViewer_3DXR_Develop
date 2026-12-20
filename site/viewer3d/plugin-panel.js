@@ -5295,13 +5295,13 @@ function mountNavigator(root,top,state){
     };parent.append(b);return b;
   }
   const press=(b,on)=>b.setAttribute("aria-pressed",String(on));
-  let namesOpen=false,mouseInside=false;
+  let namesOpen=false;
   function syncRailNames(){
-    rail.toggleAttribute("data-show-names",namesOpen||mouseInside);
+    rail.toggleAttribute("data-show-names",namesOpen);
     press(namesButton,namesOpen);
   }
   function closeRailNames(){
-    namesOpen=mouseInside=false;
+    namesOpen=false;
     syncRailNames();
   }
   const namesButton=add(rail,"Plugin names",()=>{
@@ -5314,22 +5314,13 @@ function mountNavigator(root,top,state){
     const text=doc.createElement("span");
     text.setAttribute("aria-hidden","true");
     text.textContent=label;
-    button.removeAttribute("title");
+    button.title=label;
     button.innerHTML=svg(icon);
     button.append(text);
   }
   railIcon(namesButton,"menu","Plugin names");
-  rail.addEventListener("pointerenter",e=>{
-    if(e.pointerType==="mouse"){mouseInside=true;syncRailNames();}
-  });
-  rail.addEventListener("pointerleave",e=>{
-    if(e.pointerType==="mouse"){mouseInside=false;syncRailNames();}
-  });
-  rail.addEventListener("pointerdown",e=>{
-    if(e.pointerType!=="mouse"&&mouseInside){mouseInside=false;syncRailNames();}
-  });
   rail.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&(namesOpen||mouseInside)){
+    if(e.key==="Escape"&&(namesOpen)){
       closeRailNames();e.stopPropagation();
     }
   });
@@ -6757,7 +6748,7 @@ function mountNavigator(root,top,state){
     if(!modern||!enabled)layers.hidden=true;
     press(scene,!layers.hidden);
     scene.setAttribute("aria-expanded",String(!layers.hidden));
-    if(!modern)namesOpen=mouseInside=false;
+    if(!modern)namesOpen=false;
     rail.hidden=!modern;
     syncRailNames();
     root.classList.toggle("pqNavPresent",modern);

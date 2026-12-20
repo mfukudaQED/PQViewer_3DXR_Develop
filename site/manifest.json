@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-20261220-01",
+  "candidateId": "develop-20261220-02",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1217,13 +1217,13 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "sha256": "04b1901122ea8eb4201b0ca71b442c542bea5dfd2ebcddc9313510eca7924ff4",
-      "bytes": 467665
+      "sha256": "a1f8ddeb008c24a789393bd0008da39a38d22de802a763b7300d20825e223d79",
+      "bytes": 467219
     },
     {
       "path": "viewer3d/preview/index.html",
-      "sha256": "2904da8c75720dd2e0dadb79dbce23d58b1ade8bebb804f8ac1aef23548f07d1",
-      "bytes": 849940
+      "sha256": "d4b8059037821ff6323f2abccc589dd9456f7c6f25bead987887ab631a0a055a",
+      "bytes": 849638
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1292,13 +1292,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "sha256": "4f8664e9dc88a3eaf9f5fe53d42d4740c7c20ccff33f31454484484f70051fd3",
-      "bytes": 14351
+      "sha256": "dbf2b1e663f0879365c102c54870eb3bbb2641996c775d554dd7bd168ba8f82c",
+      "bytes": 15504
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "sha256": "0c0fadb6638e4a850047a8cd629cf9edaebd7f9d3ff6245e01b00db953366d73",
-      "bytes": 26901
+      "sha256": "bba521daac921a7714c07bbe2b14ad0eb373e98df38aaf7bea2bf962578c4944",
+      "bytes": 29682
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
