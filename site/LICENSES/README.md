@@ -4,6 +4,7 @@
 - [Apache-2.0](Apache-2.0.txt), [Moyo MIT](Moyo-MIT-upstream.txt),
   [serde_core MIT](serde_core-1.0.228-MIT.txt) and
   [known Rust crate notices](Rust-beta-supplement.md): Moyo WASM.
+- [Jost OFL](Jost-OFL.txt): startup-card title font.
 - [Hugeicons MIT](Hugeicons-MIT.txt): command-style toggle glyph.
 - [DejaVu Fonts](DejaVu-Fonts.txt): derived label atlas.
 - [Fredoka OFL](../viewer3d/legacy/assets/licenses/Fredoka-OFL.txt),

@@ -10,6 +10,13 @@ plugin manifests and catalog generator must accompany the distribution.
 The Speck engine and its embedded gl-matrix are not part of this candidate;
 the retained project-owned bridge has external transfer disabled.
 
+## Jost startup-card title font
+
+The title uses the Bold (700) instance of [Jost](https://github.com/indestructible-type/Jost),
+from the [Google Fonts distribution](https://github.com/google/fonts/tree/main/ofl/jost).
+The bundled WOFF contains only the title glyphs and is supplied under the
+SIL Open Font License 1.1 ([license text](LICENSES/Jost-OFL.txt)).
+
 ## Hugeicons command-style glyph
 
 The command-name/icon switch uses a modified Stroke Rounded

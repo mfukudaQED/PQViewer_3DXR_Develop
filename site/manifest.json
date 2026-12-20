@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-field-extension-cleanup-20261221-01",
+  "candidateId": "develop-startup-card-status-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -36,14 +36,19 @@
       "sha256": "1658d8213209df7b9b86dfc05d724ede48d00dbc27abc15976ec7adec9601cde"
     },
     {
+      "path": "LICENSES/Jost-OFL.txt",
+      "bytes": 4383,
+      "sha256": "82b806b20fb9d8f2c64669c12a44efb87d27971e743f38a78365e83641626dd2"
+    },
+    {
       "path": "LICENSES/Moyo-MIT-upstream.txt",
       "bytes": 1072,
       "sha256": "01602b7eaa471fd55484376bd5ac48cbd0b5ea7972fdc349365ca72967873ea4"
     },
     {
       "path": "LICENSES/README.md",
-      "bytes": 1098,
-      "sha256": "7d6421afc7a9cc877ef9573b820a441ddde74c44ef3b0745d425ec9637fb2395"
+      "bytes": 1151,
+      "sha256": "b15d1112aa4a623cae71f39ab347ddd42f01bd7a7435ef3a2812b9636cde5d9f"
     },
     {
       "path": "LICENSES/Rust-beta-supplement.md",
@@ -67,8 +72,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 12446,
-      "sha256": "f5ad45ac3bcade550646736d166a88d02217f3714b516310aa6275a4d2401cff"
+      "bytes": 12806,
+      "sha256": "c4e30ed3033c061e4245336b48e1ecf5040a7121a021dc311ca933af54b9d312"
     },
     {
       "path": "docs/guides/automation.ja.md",
@@ -1242,8 +1247,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 861101,
-      "sha256": "c167fe8c45ae3bfe320d895ea490cc32cf0169eeb79779bb4c25a9d8bd834a92"
+      "bytes": 862857,
+      "sha256": "f83a0afea9b8c076987da81a89f51c22c76a8791ddb97e161924a5deb57dc06e"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1291,9 +1296,19 @@
       "sha256": "a0524c0e598b43ece76ece0bd9ed86671377cf0ddfed5d938cfdb23ef5fb1eff"
     },
     {
+      "path": "viewer3d/preview/pqviewer-jost-bold.woff",
+      "bytes": 2280,
+      "sha256": "3a8401e12889dfd20976667e8d6c174c1d8a12a3c5d893688d6f0e9515e3485c"
+    },
+    {
+      "path": "viewer3d/preview/pqviewer-logo.svg",
+      "bytes": 4361,
+      "sha256": "87b5e8e84de70ee3cc08f6b883747ccc629cfb2a889ce9673a988b1b833e1e1d"
+    },
+    {
       "path": "viewer3d/preview/pqviewer_features_connected_v2.js",
-      "bytes": 352736,
-      "sha256": "ad9cf5a3dd57f0e0d57ead5b1a5ed7dabe38fa6d9a5d3b3a8fa8b4178920297c"
+      "bytes": 352915,
+      "sha256": "7f5ab748ad78349596a19169becb853553522680443ea1a652e63a5c78fa19a0"
     },
     {
       "path": "viewer3d/preview/selected-color.js",
@@ -1309,6 +1324,16 @@
       "path": "viewer3d/preview/speck_bridge.js",
       "bytes": 21995,
       "sha256": "c701faf6d0122ebca540e319b26a6f039f98a08795f20a150912aaa9a04cb656"
+    },
+    {
+      "path": "viewer3d/preview/startup-welcome.css",
+      "bytes": 5275,
+      "sha256": "6c642bb094a3eca934dbe41f3020202d539d3259f33e04e9324aefada330d319"
+    },
+    {
+      "path": "viewer3d/preview/startup-welcome.js",
+      "bytes": 4757,
+      "sha256": "a278140bf2e7918648ca97d04d1e4c581f5304051e425063bb780aa712f8be1f"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
