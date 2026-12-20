@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Automation delegates to the existing Main owner; it never owns scene data.
 import {validate} from "./host.js";
+import {describeFormats} from "./structure-io.js";
 
 const safeIds=new Set(["structure.load","camera.fit","camera.align","quick.cell","quick.projection","quick.label","selection.clear","builder.add","builder.replace","builder.delete","builder.move","builder.duplicateOffset","coordinate.xyz","coordinate.fractional","history.undo","history.redo","polyhedra.build","polyhedra.clear"]);
 const empty={type:"object",properties:{},required:[],additionalProperties:false};
@@ -12,7 +13,12 @@ const sliceArgs={volumeIndex:{type:"integer",minimum:0},fieldIndex:{type:"intege
 const bool3={type:"array",minItems:3,maxItems:3,items:{type:"boolean"}};
 const positive={type:"number",minimum:1e-30,maximum:1e10};
 const topologyArgs={sourceKind:{type:"string",enum:["cube","field"]},sourceIndex:{type:"integer",minimum:0},unit:{type:"string",enum:["e/angstrom^3","e/bohr^3"]},periodic:bool3,duplicate:bool3,compare:{type:"boolean"},render:{type:"boolean"},minDensity:positive,gradientTolerance:positive,eigenTolerance:positive,mergeRadius:positive,captureRadius:{type:"number",minimum:0,maximum:20},matchRadius:{type:"number",minimum:1e-6,maximum:20},pathStep:positive,pathCapture:positive,pathMaxSteps:{type:"integer",minimum:1,maximum:20000},maxCandidates:{type:"integer",minimum:1,maximum:1000000},seeds:{type:"array",maxItems:64,items:vec},direction:{type:"string",enum:["up","down"]}};
+const structureWriters=describeFormats().filter(f=>f.write).map(f=>f.id);
 const analysis=[
+  {id:"formats.list",title:"List scientific structure format capabilities and limits",effect:"read",inputSchema:empty},
+  {id:"structure.inspect",title:"Inspect committed scientific structure and optionally paged base atoms",effect:"read",inputSchema:{...object({offset:{type:"integer",minimum:0},limit:{type:"integer",minimum:0,maximum:256}}),required:[]}},
+  {id:"structure.snapshot",title:"Create a versioned scientific structure snapshot JSON",effect:"export",inputSchema:empty},
+  {id:"structure.export",title:"Export committed scientific geometry to a selected format",effect:"export",inputSchema:{...object({formatId:{type:"string",enum:structureWriters},pbc:bool3,useViewerCell:{type:"boolean"},coordinateUnit:{type:"string",enum:["direct","cartesian","crystal","angstrom","bohr","ANG","AU","FRAC"]},cellUnit:{type:"string",enum:["ANG","AU"]}}),required:["formatId"]}},
   {id:"reciprocal.control",title:"Generate reciprocal space",effect:"scene-write",inputSchema:actionSchema(["generate","generate2","generate3"])},
   {id:"unfolding.control",title:"Find unfolding references",effect:"scene-write",inputSchema:actionSchema(["find"])},
   {id:"symmetry.analyze",title:"Analyze symmetry",effect:"read",inputSchema:empty},
@@ -40,7 +46,7 @@ export function createAutomation({owner,inspectScene,runAnalysis,pluginCommands=
   // Keep only the most recent artifact of each supported scientific output kind.
   const artifacts=new Map();
   function publish(kind,mimeType,data,metadata={}){
-    if(typeof data!=="string"||data.length>32*1024*1024||!["slice","figure","sliceFigure","lagrange","baderTopology","baderCriticalPoints","baderPaths","baderComparison"].includes(kind))throw Error("Artifact budget exceeded");
+    if(typeof data!=="string"||data.length>32*1024*1024||!["slice","figure","sliceFigure","lagrange","baderTopology","baderCriticalPoints","baderPaths","baderComparison","structureSnapshot",...structureWriters.map(id=>"structure-"+id)].includes(kind))throw Error("Artifact budget exceeded");
     const entry={id:kind+"-"+(++serial),kind,mimeType,...copy(metadata)};
     artifacts.set(kind,{entry,data});return copy(entry);
   }

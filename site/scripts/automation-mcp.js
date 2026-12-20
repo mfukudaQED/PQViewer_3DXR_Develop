@@ -24,6 +24,8 @@ const definitions=[
   {name:"list_commands",description:"List available commands for the isolated PQViewer session.",inputSchema:object({})},
   {name:"describe_command",description:"Get the schema of a command.",inputSchema:object({id:{type:"string"}})},
   {name:"inspect_workspace",description:"Read the current scientific structure and revision.",inputSchema:object({})},
+  {name:"list_structure_formats",description:"Read supported scientific structure formats and limits.",inputSchema:object({})},
+  {name:"inspect_structure",description:"Read the current committed scientific structure summary and optional page of base sites (0–256).",inputSchema:{...object({offset:{type:"integer",minimum:0},limit:{type:"integer",minimum:0,maximum:256}}),required:[]}},
   {name:"plan_workflow",description:"Validate a recipe without executing it.",inputSchema:object({recipe})},
   {name:"get_task_status",description:"Inspect current workflow activity.",inputSchema:object({})},
   {name:"list_artifacts",description:"List latest local scientific output metadata.",inputSchema:object({})},
@@ -50,6 +52,12 @@ server.setRequestHandler(CallToolRequestSchema,async req=>{
       case "list_commands": result=await b.call("list");break;
       case "describe_command": result=await b.call("describe",a.id);break;
       case "inspect_workspace": result=await b.call("inspect");break;
+      case "list_structure_formats":
+      case "inspect_structure": {
+        const id=name==="list_structure_formats"?"formats.list":"structure.inspect";
+        const prepared=await b.call("plan",{schemaVersion:1,steps:[{command:id,args:a}]});
+        result=await b.call("execute",id,a,prepared.ownerRevision);break;
+      }
       case "plan_workflow": result=await b.call("plan",a.recipe);break;
       case "get_task_status": result=await b.call("status");break;
       case "list_artifacts": result=await b.call("listArtifacts");break;

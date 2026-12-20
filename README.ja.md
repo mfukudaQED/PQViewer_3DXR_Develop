@@ -174,3 +174,7 @@ GitHub Pagesへ配信する場合は独立した公開配布物を用い、**Set
 ## パネル操作性の改善
 
 Searchは初期状態で右上の虫眼鏡のみ表示。Navigatorは初期状態で機能名付き、Basic/Advanced/Expertはタイトル横に小型表示。Helpは利用者向けの英語に整理し、ドラッグ移動と操作中の表示維持に対応。Selection Panelの外観をControl Panelと統一。Appearance / Rendering → UI Theme → Legacyで両パネルの旧折り畳み型デザインへ切替可能。現行8配色を維持する。起動時は初期化前のパネル表示を抑止する。科学データ・シーン表示設定には影響しない。GA4/GTMなし。モバイル・XR実機は未確認。
+
+## 科学構造データ入出力 — Develop (IO-S7)
+
+XYZ/ExtXYZ、CIF、OpenMX、VASP、Quantum ESPRESSO、順序付きOPTIMADE構造等の12読込形式と7書出形式に対応。対応する大容量計算出力はローカルFile/Blobから読み込めます。File / Data、ドラッグ＆ドロップを利用してください。ローカルCLI/MCPでは形式一覧、構造検査、版付きJSON snapshot、構造書出が可能。実stdio通信を確認済みですが、PagesはMCPサーバーではありません。幾何中心の交換を対象とし、計算再開用全データ、外部DB自動検索、OPTIMADE混合占有、snapshot逆読込には未対応です。詳細は自動化ガイドを参照してください。

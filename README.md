@@ -103,7 +103,7 @@ Use browser commands and JSON recipes to describe supported operations: load dat
 | **CLI + recipes** | Repeat supported tasks in isolated local Chromium sessions without an AI client |
 | **MCP** | Let a compatible local AI client discover operations, inspect state, plan recipes and retrieve results |
 
-For the optional MCP adapter, install the MCP SDK (`@modelcontextprotocol/sdk`) in addition to the CLI dependencies and configure the compatible MCP host to run `node scripts/automation-mcp.js` in the distributed package directory. The adapter uses local stdio. It defaults to read/plan; execution requires starting it with `--allow-write` and approval in the host. End-to-end SDK/host interoperability has not been verified. The hosted Pages application is not an MCP endpoint and the adapter does not operate an existing browser tab.
+For the optional MCP adapter, install the MCP SDK (`@modelcontextprotocol/sdk`) in addition to the CLI dependencies and configure the compatible MCP host to run `node scripts/automation-mcp.js` in the distributed package directory. The adapter uses local stdio. It defaults to read/plan; execution requires starting it with `--allow-write` and approval in the host. Local SDK stdio transport has been verified; autonomous LLM host operation remains unverified. The hosted Pages application is not an MCP endpoint and the adapter does not operate an existing browser tab.
 
 [Automation guide](site/docs/guides/automation.ja.md) · [Six scientific recipe templates](site/docs/guides/recipes/usage.ja.md)
 
@@ -174,3 +174,7 @@ The collapsible Navigator and tabbed settings organize the existing controls. Sc
 ## Panel usability refinement
 
 Search now starts as a magnifying-glass button in the Control Panel header. Navigator labels are expanded initially, and the compact Basic/Advanced/Expert selector sits beside the title. Contextual Help uses user-facing English, can be dragged and remains open while panel controls are operated. The Selection Panel uses the same modern presentation. Choose Appearance / Rendering → UI Theme → Legacy to restore the inherited folding panel design in both panels; the eight modern palettes remain available. The startup panel is hidden until presentation is ready. These preferences are independent of scientific data and scene settings. This test preview does not include GA4/GTM; physical mobile and XR devices remain unverified.
+
+## Scientific structure I/O — Develop (IO-S7)
+
+Supports 12 structure readers including XYZ/ExtXYZ, CIF, OpenMX, VASP, Quantum ESPRESSO, and ordered OPTIMADE resources, with seven geometry writers. Large supported calculation outputs can be read through the local File/Blob path. Use File / Data or drag and drop; local CLI/MCP support format discovery, paged structure inspection, versioned JSON snapshots and geometry export. MCP stdio was tested; the hosted page is not an MCP endpoint. Geometry-only exchange, not full calculation restart or automatic database queries. Disordered OPTIMADE entries and native snapshot re-import are not supported. See the automation guide.

@@ -50,7 +50,9 @@ try{
     result=await browser.call("run",input,plan.ownerRevision);
     if(outputDir){
       for(const meta of await browser.call("listArtifacts")){
-        const a=await browser.call("getArtifact",meta.id),name=a.id+(a.mimeType==="image/png"?".png":a.mimeType==="text/csv"?".csv":".json");
+        const a=await browser.call("getArtifact",meta.id),structure=a.kind==="structureSnapshot"||a.kind.startsWith("structure-");
+        const name=structure?a.name:a.id+(a.mimeType==="image/png"?".png":a.mimeType==="text/csv"?".csv":".json");
+        if(typeof name!=="string"||name==="."||name===".."||! /^[A-Za-z0-9_.-]+$/.test(name))throw Error("Invalid artifact filename");
         const path=resolve(outputDir,name);
         await writeFile(path,a.encoding==="base64"?Buffer.from(a.data,"base64"):a.data,{flag:"wx"});
         (result.artifacts??=[]).push({...meta,path});

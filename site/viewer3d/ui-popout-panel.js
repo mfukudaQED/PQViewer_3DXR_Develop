@@ -2,6 +2,7 @@
 // Only reviewed operations enter the registry; the unreviewed UI is not released.
 import {createPopoutHost,createPopoutClient,newPopoutToken} from "./ui-popout-channel.js";
 import {setControlSearchOpen,syncGlyphAppearance,glyphSamplingCommand} from "./plugin-panel.js";
+import {structureFormatIds} from "../src/core/structure-io.js";
 const mdSceneDisplay=new Set(["display.showStructure","display.showAxes"]);
 const displayRules=Object.freeze({
   showAtoms:"boolean",showBonds:"boolean",showCell:"boolean",showAtomLabels:"boolean",
@@ -561,7 +562,7 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
     else if(id.startsWith("quick."))props={value:id==="quick.cell"?bool:{type:"string",enum:id==="quick.projection"?["orthographic","perspective"]:["none","symbol","number","both"]}};
     else if(id==="selection.canvasPick"||id==="selection.canvasRect")props={points:{type:"array",minItems:id==="selection.canvasPick"?2:4,maxItems:id==="selection.canvasPick"?2:4,items:num},mode:{type:"string",enum:["replace","add","toggle"]}};
     else if(id==="camera.align")props={direction:vec,up:vec};
-    else if(id==="structure.load")props={files:{type:"array",minItems:1,maxItems:4,items:{type:"object",properties:{name:{type:"string",maxLength:256},text:{type:"string",maxLength:262144},format:{type:"string",enum:["xyz","cif","openmx"]}},required:["name","text","format"],additionalProperties:false}}};
+    else if(id==="structure.load")props={files:{type:"array",minItems:1,maxItems:4,items:{type:"object",properties:{name:{type:"string",maxLength:256},text:{type:"string",maxLength:262144},format:{type:"string",enum:[...structureFormatIds]}},required:["name","text","format"],additionalProperties:false}}};
     else if(id==="atom.pick")props={key:str,range:bool};
     else if(id==="atom.visual")props={key:str,field:{type:"string",enum:Object.keys(visualFields)},value:{}};
     else if(["builder.add","builder.replace","builder.typedCommit"].includes(id))props={symbol:{type:"string",maxLength:2}};
@@ -684,16 +685,8 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
         }});
     }
     if(structureLoad)ops.set("structure.load",{validate:a=>exact(a,["files"])&&Array.isArray(a.files)&&a.files.length>=1&&a.files.length<=4&&
-      Array.from({length:a.files.length},(_,i)=>i).every(i=>own(a.files,i)&&exact(a.files[i],["name","text","format"])&&["xyz","cif","openmx"].includes(a.files[i].format)),
-      apply:a=>{
-        const s=getState(),previousKeys=new Set(atomRows());
-        atomTransaction(true,()=>{structureLoad.apply(a.files);structureId="legacy-panel-"+newPopoutToken();},()=>{
-          const c=s.config;
-          return s.atoms.length>0&&s.atoms.length*c.repX*c.repY*c.repZ<=2000&&s.atoms.every(a=>atomEditing.known(a.symbol)&&coordBound(a.position))&&
-            coordBound(s.origin)&&Array.isArray(s.cell)&&s.cell.length===3&&s.cell.every(coordBound)&&
-            atomRows().every(k=>!previousKeys.has(k));
-        });
-      }});
+      Array.from({length:a.files.length},(_,i)=>i).every(i=>own(a.files,i)&&exact(a.files[i],["name","text","format"])&&structureFormatIds.includes(a.files[i].format)),
+      apply:a=>commitStructureFiles(a.files)});
     if(canvasSelection)for(const [id,n] of [["canvasPick",2],["canvasRect",4]]){
       ops.set("selection."+id,{validate:a=>exact(a,["points","mode"])&&Array.isArray(a.points)&&a.points.length===n&&
         Array.from({length:n},(_,i)=>i).every(i=>own(a.points,i)&&Number.isFinite(a.points[i])&&Math.abs(a.points[i])<=1e5)&&["replace","add","toggle"].includes(a.mode),
@@ -721,8 +714,19 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
     return Object.freeze({readRevision,execute:(id,args,expected)=>commands.executeOwned(id,args,expected),
       subscribe:fn=>commands.subscribe(fn),list:()=>commands.list()});
   }
+  // Shared commit for the public text command and trusted local Blob input.
+  function commitStructureFiles(files){
+    const s=getState(),previousKeys=new Set(atomRows());let sourceRecord;
+    atomTransaction(true,()=>{sourceRecord=structureLoad.apply(files);structureId="legacy-panel-"+newPopoutToken();},()=>{
+      const c=s.config;
+      return s.atoms.length>0&&s.atoms.length*c.repX*c.repY*c.repZ<=2000&&s.atoms.every(a=>atomEditing.known(a.symbol)&&coordBound(a.position))&&
+        coordBound(s.origin)&&Array.isArray(s.cell)&&s.cell.length===3&&s.cell.every(coordBound)&&
+        atomRows().every(k=>!previousKeys.has(k));
+    });
+    structureLoad.committed?.(structureId,sourceRecord);
+  }
   // Read phase owns no committed model; reject any intervening legacy writer.
-  async function readStructureFiles(read){
+  async function readStructureFiles(read,local=false){
     if(!structureLoad||!registry||isBlocked())throw Error("Busy owner");
     reading=true;epoch++;
     try{
@@ -731,6 +735,11 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
       if(fatal||blocked()||Object.keys(expected).some(k=>expected[k]!==current[k]))throw Error("Stale structure read");
       reading=false;epoch++;
       if(!files.length)return null;
+      // Local results never traverse the public command schema or message transport.
+      if(local&&files.some(f=>f.result)){
+        if(files.length>4||files.some(f=>!structureFormatIds.includes(f.format)))throw Error("Invalid local structure batch");
+        commitStructureFiles(files);return {revision:readRevision()};
+      }
       return registry.executeOwned("structure.load",{files},readRevision());
     }finally{if(reading){reading=false;epoch++;}}
   }
