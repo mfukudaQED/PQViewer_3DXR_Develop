@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-tight-tool-names-20261221-01",
+  "candidateId": "develop-tool-names-36px-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1312,8 +1312,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19625,
-      "sha256": "d86660eb63a7745733e9d4f514654793607f85c5a0b2fb3bae58e14967dbd50b"
+      "bytes": 19547,
+      "sha256": "daaceb2b0d99fe92c0bd99264755e33b7d9897d4e80f4cb70318767d82ce082c"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
