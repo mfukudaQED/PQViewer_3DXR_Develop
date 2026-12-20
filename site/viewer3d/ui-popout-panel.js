@@ -889,7 +889,7 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
       else if(kind==="reorder"){if(!stackSame(atomRows().slice().sort(),keys.slice().sort()))return false;}
       else if(kind==="interfaceAppend"||kind==="preparedAppend"){const now=atomRows();if(now.length<keys.length||(kind==="interfaceAppend"&&now.length===keys.length)||!stackSame(now.slice(0,keys.length),keys)||JSON.stringify(s.atoms.slice(0,keys.length))!==JSON.stringify(before.atoms))return false;}
       else if(kind==="interfaceReplace"||kind==="preparedReplace"){if(!s.atoms.length||atomRows().some(k=>keys.includes(k)))return false;}
-      else if(kind==="demo"||kind==="polyhedraDemo"){if(s.atoms.length!==(kind==="demo"?7:12)||atomRows().some(k=>keys.includes(k)))return false;}
+      else if(kind==="demo"||kind==="polyhedraDemo"){if(s.atoms.length!==(kind==="demo"?7:40)||atomRows().some(k=>keys.includes(k)))return false;}
       else if(kind!=="supercell"&&!stackSame(atomRows(),keys))return false;
       if(kind==="groupStyle"&&JSON.stringify(s.atoms)!==JSON.stringify(before.atoms))return false;
       return true;

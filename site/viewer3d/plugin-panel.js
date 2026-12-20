@@ -5319,6 +5319,11 @@ function mountNavigator(root,top,state){
     button.append(text);
   }
   railIcon(namesButton,"menu","Plugin names");
+  const dismissRailNames = event => {
+    if(!rail.isConnected){doc.removeEventListener("click",dismissRailNames,true);return;}
+    if(namesOpen&&!event.composedPath().includes(rail))closeRailNames();
+  };
+  doc.addEventListener("click",dismissRailNames,true);
   rail.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&(namesOpen)){
       closeRailNames();e.stopPropagation();

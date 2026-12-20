@@ -54,7 +54,7 @@
 .plotBox .actionButtons {top:46px}
 .pqvViewportLegendList button {
   display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:9px;
-  width:100%;min-height:30px;padding:2px 4px;border:0;border-radius:6px;
+  width:100%;min-height:25px;padding:0 4px;border:0;border-radius:6px;
   background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;
 }
 .pqvViewportLegendList button:not(:disabled):hover {background:var(--pqv-q-tint)}
@@ -62,7 +62,7 @@
 @media (pointer:coarse) {
   .pqvViewportLegendList button {min-height:44px}
 }
-.pqvViewportLegendIcon {display:grid;place-items:center;width:24px;height:24px}
+.pqvViewportLegendIcon {display:grid;place-items:center;width:24px;height:21px}
 .pqvViewportLegendIcon svg {display:block;width:19px;height:19px}
 .pqvViewportLegendLegacy :is(path,line,polyline,polygon,rect,circle) {
   fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
@@ -257,3 +257,8 @@
 .pqvAtomsPanel [data-control=showPolyhedra] {grid-row:4}
 .pqvQuickToggle:has(input:disabled) {opacity:.48}
 .pqvQuickToggle input:disabled {cursor:not-allowed}
+
+.pqvDemoMenuPage:not([hidden]) {display:grid;gap:3px}
+.pqvDemoMenuPage button {border-radius:7px;padding:0 8px}
+.pqvDemoMenuPage button[aria-controls=pqvDemoOptions] {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pqvDemoMenuPage button[aria-controls=pqvDemoOptions]::after {content:"";width:5px;height:5px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}

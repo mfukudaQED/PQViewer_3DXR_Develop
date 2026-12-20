@@ -81,6 +81,7 @@
       repDraft.forEach((input,i) => input.value = String(c?.[repIds[i]] ?? $(repIds[i]).value));
       updateCreateState();
     }
+    if (trigger === openMenu) showDemoOptions(false);
     if (trigger === help) populateLegend();
     sync();
     position();
@@ -151,9 +152,40 @@
   }
 
   const openPanel = panel(openMenu,"Open","pqvActionMenu");
-  menuAction(openPanel,"Open files",() => $("fpOpenFilesBtn").click());
-  menuAction(openPanel,"Demo",() => $("demoBtn").click());
-  menuAction(openPanel,"Polyhedra demo",() => loadPolyhedraDemo());
+  const openOptions = document.createElement("div");
+  const demoOptions = document.createElement("div");
+  openOptions.className = demoOptions.className = "pqvDemoMenuPage";
+  demoOptions.id = "pqvDemoOptions";
+  demoOptions.hidden = true;
+  openPanel.append(openOptions,demoOptions);
+  menuAction(openOptions,"Open files",() => $("fpOpenFilesBtn").click());
+  const demoEntry = document.createElement("button");
+  demoEntry.type = "button";
+  demoEntry.textContent = "Demo";
+  demoEntry.setAttribute("aria-controls",demoOptions.id);
+  demoEntry.setAttribute("aria-expanded","false");
+  const back = document.createElement("button");
+  back.type = "button";
+  back.textContent = "‹ Back";
+  openOptions.append(demoEntry);
+  demoOptions.append(back);
+  menuAction(demoOptions,"Original demo",() => $("demoBtn").click());
+  menuAction(demoOptions,"Polyhedra · SrTiO₃",() => loadPolyhedraDemo());
+  function showDemoOptions(show, focus = false){
+    demoOptions.hidden = !show;
+    openOptions.hidden = show;
+    demoEntry.setAttribute("aria-expanded",String(show));
+    position();
+    if(focus)(show ? back : demoEntry).focus({preventScroll:true});
+  }
+  demoEntry.onclick = () => showDemoOptions(true,true);
+  back.onclick = () => showDemoOptions(false,true);
+  openPanel.addEventListener("keydown",event => {
+    if(event.key !== "Escape" || demoOptions.hidden)return;
+    event.preventDefault();
+    event.stopPropagation();
+    showDemoOptions(false,true);
+  });
 
   const viewPanel = panel(viewMenu,"View","pqvActionMenu");
   menuAction(viewPanel,"Fit view",() => $("fitView").click());
@@ -554,6 +586,7 @@
     if(overflowOpen && !dock.contains(e.target) && !(open&&sections.get(open).contains(e.target)))setOverflow(false);
   },true);
   document.addEventListener("keydown",e => {
+    if (e.key === "Escape" && open === openMenu && !demoOptions.hidden && demoOptions.contains(e.target)) return;
     if (e.key === "Escape" && open && (sections.get(open).contains(e.target) || dock.contains(e.target))) {
       e.preventDefault();
       e.stopPropagation();
