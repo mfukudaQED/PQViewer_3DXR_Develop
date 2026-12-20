@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-export-polyhedra-cif-20261221-01",
+  "candidateId": "develop-tight-tool-names-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1312,8 +1312,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19557,
-      "sha256": "4b76cdfe1068832f811563727c3f8c3bd93986ceb3c2a0597b43015c68b26c47"
+      "bytes": 19625,
+      "sha256": "d86660eb63a7745733e9d4f514654793607f85c5a0b2fb3bae58e14967dbd50b"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",

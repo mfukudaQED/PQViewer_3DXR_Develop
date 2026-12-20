@@ -48,19 +48,20 @@
 }
 .pqvOpacityPanel {width:min(172px,calc(100% - 16px))}
 .pqvViewportLegend {width:min(220px,calc(100% - 16px));padding:6px 10px}
-.pqvViewportLegendList {list-style:none;margin:2px 0 0;padding:0}
+.pqvViewportLegendList {display:grid;gap:0;list-style:none;margin:2px 0 0;padding:0}
+.pqvViewportLegendList > li {margin:0;padding:0}
 /* The removed hint no longer reserves the upper-left corner. */
 .plotBox .modeButtons {top:10px}
 .plotBox .actionButtons {top:46px}
 .pqvViewportLegendList button {
   display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:9px;
-  width:100%;min-height:25px;padding:0 4px;border:0;border-radius:6px;
+  width:100%;min-height:22px;padding:0 4px;border:0;border-radius:6px;
   background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;
 }
 .pqvViewportLegendList button:not(:disabled):hover {background:var(--pqv-q-tint)}
 .pqvViewportLegendList button:disabled {opacity:.5;cursor:not-allowed}
 @media (pointer:coarse) {
-  .pqvViewportLegendList button {min-height:44px}
+  .pqvViewportLegendList button {min-height:32px}
 }
 .pqvViewportLegendIcon {display:grid;place-items:center;width:24px;height:21px}
 .pqvViewportLegendIcon svg {display:block;width:19px;height:19px}
