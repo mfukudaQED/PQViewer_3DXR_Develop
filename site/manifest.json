@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-polyhedra-quick-opacity-20261221-01",
+  "candidateId": "develop-polyhedra-outside-atoms-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1247,8 +1247,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 873653,
-      "sha256": "86b2154cc087eead517e009ae39a1027627e3331555eb3d74fdba022da157f9b"
+      "bytes": 877137,
+      "sha256": "984a5cfc855e2233d722ac8277fa8f58ddfab471c5cc480e08b55db319888d08"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1272,8 +1272,8 @@
     },
     {
       "path": "viewer3d/preview/polyhedra-rules.js",
-      "bytes": 23951,
-      "sha256": "114c1cb664d04d1ec45cc77dc89ad2a5595c38691a532734329b3b2d36adda5a"
+      "bytes": 24068,
+      "sha256": "934be2ecf4a7242c3faa2fecc687b3ceb2b06966ed9f08cf11782ede9b9659ff"
     },
     {
       "path": "viewer3d/preview/pqca_interface_builder.js",
@@ -1347,13 +1347,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19671,
-      "sha256": "7b58eb8cc1a7a32056e466a8458ae15bc91b7e962a8503574fa4aeffd9926bbd"
+      "bytes": 19814,
+      "sha256": "5e637acebfeb645c9fbc7f2d4ea83d5d4a13d2270e5b81cbad242eeec5d2a0c3"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 40041,
-      "sha256": "051963c203b19fc91e626af32d2ba82a4317bbaa97506ae575f0c53608b25490"
+      "bytes": 40566,
+      "sha256": "97049f21b6a89d69434edd6d49e439f7347c9a7cffbaf910844bc38455e672a8"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",

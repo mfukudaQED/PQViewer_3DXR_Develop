@@ -190,3 +190,5 @@ XYZ/ExtXYZ、CIF、OpenMX、VASP、Quantum ESPRESSO、順序付きOPTIMADE構造
 ### 配位多面体を自動表示
 
 対応する構造ファイルを開いて **Polyhedra** をオンにするか **Build polyhedra** を押します。Rules モードは構造に合う手動・取込ルールを優先し、なければ座標の原子間距離から第1配位殻を推定します。VESTA の既定値を同梱した機能ではありません。非共面の配位子が4個以上ない場合や配位殻が明瞭でない場合は描画されません。確認できた周期軸でのみ周期像を使います。必要なら手動ルールで調整できます。
+
+**Atom/Bonds → Periodic → Polyhedra atoms** は、描画中の配位多面体の頂点のうち、格子外の原子だけを球で補います。既存の **Add boundary atoms**・**Bond complete** とは独立です。**Dim added atoms** は表示専用の周期像だけに効き、元の原子・格子・構造ファイル出力は変わりません。

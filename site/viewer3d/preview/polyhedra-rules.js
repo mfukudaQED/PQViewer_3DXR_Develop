@@ -1,12 +1,12 @@
 (() => {
 "use strict";
 const eps=1e-8, axes=[0,1,2];
-const defaults=()=>({mode:"unit",outside:"complete",bounds:[[0,1],[0,1],[0,1]],rows:[],vertices:true,centers:false,bonds:false});
+const defaults=()=>({mode:"unit",outside:"complete",bounds:[[0,1],[0,1],[0,1]],rows:[],vertices:true,centers:false,bonds:false,outsideAtoms:false});
 const copy=x=>JSON.parse(JSON.stringify(x));
 function checked(value){
  const x=typeof value==="string"?JSON.parse(value):value;
  const d=defaults();
- if(!x||Object.keys(x).length!==Object.keys(d).length||Object.keys(d).some(k=>!Object.hasOwn(x,k))||
+ if(!x||Object.keys(x).some(k=>!Object.hasOwn(d,k))||Object.keys(d).some(k=>k!=="outsideAtoms"&&!Object.hasOwn(x,k))||(Object.hasOwn(x,"outsideAtoms")&&typeof x.outsideAtoms!=="boolean")||
     !["unit","custom"].includes(x.mode)||!["inside","complete"].includes(x.outside)||
     !["vertices","centers","bonds"].every(k=>typeof x[k]==="boolean")||
     !Array.isArray(x.bounds)||x.bounds.length!==3||
@@ -23,7 +23,7 @@ function checked(value){
      typeof r.polyhedron!=="boolean"||typeof r.enabled!=="boolean")throw Error("Invalid center, ligand, or distance range.");
   ids.add(r.id);
  }
- return copy(x);
+ return copy({...d,...x});
 }
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);

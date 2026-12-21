@@ -466,6 +466,12 @@
     periodicButtons.set(id,control);
     periodic.append(control);
   }
+  toggle(periodic,"polyOutsideAtoms","Polyhedra atoms",value =>
+    window.pqcaLocalPolySettings?.("polyhedra.setting.polyRuleDisplay",{value:"outsideAtoms:"+(value?1:0)}));
+  toggle(periodic,"dimAddedPeriodicAtoms","Dim added atoms",value => {
+    const input=$("dimAddedPeriodicAtoms");
+    if(input&&input.checked!==value)input.click();
+  });
   aPanel.append(periodic);
   const opacityPanel = panel(opacity,"Opacity","pqvOpacityPanel");
   const opacityRange = (id,caption,commitOnly=false) => {
@@ -607,6 +613,9 @@
           e.disabled = !polyhedraEnabled();
           e.checked = !e.disabled && Boolean(pqvPolyEnsureState().config.enabled);
           e.closest("label").title = e.disabled ? "Enable the Polyhedra plugin first" : "";
+        } else if(id==="polyOutsideAtoms") {
+          e.disabled = !polyhedraEnabled();
+          e.checked = !e.disabled && !!pqvPolyEnsureState().config.ruleSet?.outsideAtoms;
         } else e.checked = Boolean(c[id]);
       }
       for (const [id,r] of ranges) {

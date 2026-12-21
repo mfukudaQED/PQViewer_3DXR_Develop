@@ -52,3 +52,9 @@ a.equal(one.centers[0].ligands.length,4);
 a.equal(one.centers[0].ligands.every(x=>x.shift.join()==="0,0,0"),true);
 a.equal(solve({...box,atoms:molecule.slice(0,4),hasCell:false,pbc:[false,false,false]},defaults(),{automatic:true}).centers.length,0);
 console.log("PASS: automatic periodic SrTiO3, finite CH4 first shell, and incomplete shell.");
+
+const oldDisplay=defaults();delete oldDisplay.outsideAtoms;
+a.equal(checked(oldDisplay).outsideAtoms,false);
+a.equal(checked({...defaults(),outsideAtoms:true}).outsideAtoms,true);
+a.throws(()=>checked({...defaults(),outsideAtoms:"yes"}),/Invalid/);
+console.log("PASS: optional display-only ligand visibility with legacy rules.");
