@@ -22,7 +22,7 @@ jobs:
 
           root = Path("site")
           raw = (root / "manifest.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == "472f4be921edaf336c2c122bf7a4821ea773d8a38fda19b9bb22cbfc6a39101b"
+          assert hashlib.sha256(raw).hexdigest() == "532c9fa4ab5d1ceaa627043ebe92aba3c8057c2137ba7f95e364efccdccde325"
           data = json.loads(raw)
           assert data["schemaVersion"] == 1
           assert data["candidateId"] == "develop-polyhedra-object-finishes-20261221-01"

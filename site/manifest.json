@@ -1287,8 +1287,8 @@
     },
     {
       "path": "viewer3d/preview/pqca_objects.js",
-      "bytes": 125067,
-      "sha256": "9435558bc8a243a54d20e99bd922a809e043693c53ab7cd3b0039203e47f1664"
+      "bytes": 125136,
+      "sha256": "9c70aa525f4463cfa626a79ed6f13376534a4e85e31d1a2c9cd85116964f14ab"
     },
     {
       "path": "viewer3d/preview/pqca_openmx_md_animation.js",
