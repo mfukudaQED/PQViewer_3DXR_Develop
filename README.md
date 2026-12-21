@@ -17,7 +17,7 @@ Rather than treating visualization as the final step of a calculation, PQViewer 
 | ![Seven-layer zirconium diboride slab in PQViewer](docs/images/pqviewer-zrb2.webp) | ![Monolayer h-BN with its Brillouin zone and high-symmetry k-path](docs/images/pqviewer-bz.webp) |
 | Seven-layer bulk-truncated slab, before relaxation. | 2D Brillouin zone of the displayed 5 × 5 input cell. |
 
-*Actual PQViewer displays.*
+*Screenshots from the current Develop interface. Both structures are idealized illustrations.*
 
 ## Design philosophy
 
@@ -60,7 +60,7 @@ Load scalar Cube and supported scalar, vector, and tensor FieldCube data from sc
 
 ![Positive and negative isosurfaces from a synthetic scalar field](docs/images/pqviewer-signed-isosurfaces.webp)
 
-*A recipe produced the signed isosurfaces above from a synthetic scalar Cube. The field is illustrative, not a DFT result.*
+*Positive and negative isosurfaces at ±0.32 from a synthetic scalar Cube, shown in the current Isosurface panel. The field is illustrative, not a DFT result.*
 
 ### Analyze structures and fields
 
