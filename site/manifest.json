@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-zoom-resolution-20261221-01",
+  "candidateId": "develop-polyhedra-center-style-20261222-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1262,8 +1262,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 890683,
-      "sha256": "37bd333102abf727f75bc3f7bddb933ef201bf56f3c42fc5129836cbc118aacf"
+      "bytes": 891068,
+      "sha256": "61cc063f6febdbd5b9a72114dbbcf09a6f7658be47325d0c1271fb09d3e2889c"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
