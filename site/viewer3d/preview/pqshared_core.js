@@ -124,7 +124,7 @@ function exportPolyhedraOBJ(){
     if(typeof pqvPolySyncDerived==='function')pqvPolySyncDerived();
     const P=pqvPolyEnsureState();if(!P.meshes.length||typeof pqvPolyMeshKey==='function'&&P.derivedKey!==pqvPolyMeshKey()){msg('No current polyhedra to export. Build polyhedra first.');return;}
     const lines=['# PQViewer polyhedra OBJ','# Polyhedra are viewer config/analysis data and are not written to CIF/XYZ.'];let vi=1;
-    for(const m of P.meshes){lines.push(`o polyhedron_center_${m.centerAtomIndex+1}_${m.centerSymbol}`);for(const p of m.points)lines.push(`v ${p[0].toFixed(8)} ${p[1].toFixed(8)} ${p[2].toFixed(8)}`);for(const f of m.faces){const ids=f.indices.map(i=>vi+i).join(' ');lines.push(`f ${ids}`);}vi+=m.points.length;}
+    for(const m of P.meshes){lines.push(`o polyhedron_center_${m.centerAtomIndex+1}_${m.centerSymbol}${P.config.mode==='rules'?'_'+m.centerRep.join('_'):''}`);for(const p of m.points)lines.push(`v ${p[0].toFixed(8)} ${p[1].toFixed(8)} ${p[2].toFixed(8)}`);for(const f of m.faces){const ids=f.indices.map(i=>vi+i).join(' ');lines.push(`f ${ids}`);}vi+=m.points.length;}
     downloadBlob('pqviewer_polyhedra.obj',new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));
   }
 
@@ -132,6 +132,7 @@ function exportPolyhedraStatsCSV(){
     if(typeof pqvPolyPreviewActive==='function'&&pqvPolyPreviewActive()){msg('Finish structure editing first.');return;}
     if(typeof pqvPolySyncDerived==='function')pqvPolySyncDerived();
     const P=pqvPolyEnsureState();if(!P.meshes.length||typeof pqvPolyMeshKey==='function'&&P.derivedKey!==pqvPolyMeshKey()){msg('No current polyhedra statistics to export.');return;}
+    if(P.config.mode==='rules'){downloadBlob('pqviewer_polyhedra_coordination.csv',new Blob([PQVPolyRules.csv(P.meshes)],{type:'text/csv'}));return;}
     const head=['center_index','symbol','group_id','coordination_number','mean_bond_A','distortion_index','volume_A3','surface_area_A2','angle_count','angle_mean_deg','angle_min_deg','angle_max_deg','angle_std_deg'];
     const rows=[head.join(',')];
     for(const m of P.meshes){const s=m.stats;rows.push([m.centerAtomIndex+1,m.centerSymbol,m.groupId||'',s.coordinationNumber,s.meanBondLength,s.distortionIndex,s.volume,s.area,s.angleCount,s.angleMean,s.angleMin,s.angleMax,s.angleStd].map(x=>Number.isFinite(x)?String(x):`"${String(x).replace(/"/g,'""')}"`).join(','));}

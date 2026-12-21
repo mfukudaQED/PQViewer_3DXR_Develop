@@ -851,7 +851,7 @@ const pluginUsage={
   appearance:"Choose a renderer, adjust scene visibility, then tune the color theme, fonts, color scales and section markers.",
   "atoms-bonds":"Adjust atom and bond representation, radii and colors. Choose periodic bond completion and labels as needed.",
   materials:"Choose the material and adjust shading parameters for the active representation.",
-  polyhedra:"Choose coordination centers and neighbors, set the coordination criteria, then enable polyhedra. Network and Lighting provide additional controls.",
+  polyhedra:"In Rules, add center–ligand pairs with distance ranges, choose Boundary, then build. Complete ligands adds only the neighbors needed by centers inside the boundary. Display markers do not change the structure. Simple retains the original coordination controls and Network.",
   neighborGraphPanel:"Choose neighbors and the distance criteria, then enable the neighbor graph. Inspect connectivity before changing the criteria.",
   supercell:"Use Repeat to display periodic replicas. Create supercell as structure explicitly builds an enlarged structure. Matrix accepts a 3 × 3 integer transformation; Display controls cell and periodic isosurface visibility.",
   md:"Load an OpenMX MD trajectory, choose the frame or playback controls, then adjust display and the physical quantities to visualize.",
@@ -971,7 +971,7 @@ function polyhedraInspectorLayout(root, active, state){
     tag(section,cls);label(section.querySelector(":scope > .subTitle"),text);
   });
   tag(lighting,"pqvPolyLighting");
-  move(result,criteria.parentNode,criteria);
+  move(result,criteria.parentNode,control("pqvRulesBox")||criteria);
   const buildStatus=control("polyhedraStatus"), statsStatus=control("polyhedraAnalysisStatus");
   const summary=row(result,"0 polyhedra","pqvPolyResultSummary",statsStatus);
   const count=summary.firstElementChild;

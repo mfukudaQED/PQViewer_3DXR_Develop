@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-pastel-spinel-20261221-02",
+  "candidateId": "develop-polyhedra-rules-20261221-02",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1242,13 +1242,13 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 471184,
-      "sha256": "73677b5844989165476b80640af4288dfd92cb450b97a849426309f3c3544310"
+      "bytes": 471336,
+      "sha256": "091d664dd41af056fd3d7a10426b07865478b8eb95ee1e2686600efa2c4579be"
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 864102,
-      "sha256": "d03303a50e5895cc890f7d46a5c93863da101a2a94f19b2b6b3de2443db8a6d1"
+      "bytes": 871140,
+      "sha256": "54ec3016ddf3d43f55e073f3bc427a143308bc657d92b5ee61d0d53ed197da40"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1264,6 +1264,16 @@
       "path": "viewer3d/preview/panel-selection.html",
       "bytes": 961,
       "sha256": "f9eafd1ca8212e8e4b27398d880c51fa77d5d99f4ad919298ebcf52477377364"
+    },
+    {
+      "path": "viewer3d/preview/polyhedra-rules.css",
+      "bytes": 4902,
+      "sha256": "0b7531c5dfb5333dc72ae8f63cb34d9b2bb6ee3d2e13fd8c1599d12d2c2ea02d"
+    },
+    {
+      "path": "viewer3d/preview/polyhedra-rules.js",
+      "bytes": 17175,
+      "sha256": "d2c6bf99861be86b1cce249d34d12cb1da70986a4028c3705bfed9bb21c2066d"
     },
     {
       "path": "viewer3d/preview/pqca_interface_builder.js",
@@ -1287,8 +1297,8 @@
     },
     {
       "path": "viewer3d/preview/pqshared_core.js",
-      "bytes": 31847,
-      "sha256": "0bf6f66ee169b4e8d6efc92f02b047dec963eb62d5936194fa880556a5a6fe2a"
+      "bytes": 32052,
+      "sha256": "4534a179a2c22224759f15f83ea75203d1a63e1456fc2350e8abdf97629279d5"
     },
     {
       "path": "viewer3d/preview/pqspglib_adapter_analyzer.js",
