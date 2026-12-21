@@ -5000,9 +5000,9 @@ function mountNavigator(root,top,state){
     grid-column:1/-1;
   }
   #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(select){
-    display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:center;gap:.4em;margin:0;
+    display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:.4em;margin:0;
   }
-  #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label>select{width:100%;margin:0}
+  #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label>select{width:100%;margin:0;padding-inline-start:.35em}
   #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(input[type=checkbox]){
     justify-content:flex-start;align-items:center;margin:0;min-block-size:var(--pqv-material-row);
   }
@@ -5023,7 +5023,7 @@ function mountNavigator(root,top,state){
       --pqv-material-row:max(44px,2.15em);row-gap:2px;
     }
     #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(select){
-      grid-template-columns:4.8em minmax(0,1fr);
+      grid-template-columns:3.2em minmax(0,1fr);
     }
     #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(input[type=range]){
       padding-block:0!important;margin:0!important;min-block-size:var(--pqv-material-row);
