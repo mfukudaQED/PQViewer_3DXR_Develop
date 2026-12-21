@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-compact-import-header-20261221-01",
+  "candidateId": "develop-mobile-single-header-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1327,8 +1327,8 @@
     },
     {
       "path": "viewer3d/preview/startup-welcome.css",
-      "bytes": 7380,
-      "sha256": "e3dc3c93a6c176bd4bb76d92cd533cedad19124f82320bfe42481afc8e9f116e"
+      "bytes": 8087,
+      "sha256": "901ec935de1212355de27db0617d28940d2e036ba4479c3de7e55260b6ebe7b0"
     },
     {
       "path": "viewer3d/preview/startup-welcome.js",

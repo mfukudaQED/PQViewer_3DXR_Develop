@@ -97,15 +97,33 @@
   .pqvWelcome.is-compact .pqvWelcomeActions button {min-height:44px}
 }
 
-/* On phones, keep the utility dock inside the plot's top-right corner.
-   Offset the default plot overlays so their hit areas cannot overlap it. */
+/* Share the compact title strip with the five existing viewport buttons. */
 @media (max-width:600px) {
-  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) #pqcaPanelToggleDock {
-    top:calc(max(8px,env(safe-area-inset-top)) + 50px);
+  body:has(#topChrome.has-compact-welcome) {
+    --pqv-compact-dock-button:clamp(32px,9vw,36px);
+    --pqv-compact-dock-gap:3px;
+    --pqv-compact-dock-width:calc(5 * var(--pqv-compact-dock-button) + 4 * var(--pqv-compact-dock-gap));
   }
-  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .modeButtons {top:42px}
-  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .actionButtons {top:78px}
-  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .viewGizmo {top:42px}
+  #topChrome.has-compact-welcome {max-width:calc(100% - var(--pqv-compact-dock-width) - 5px)}
+  .pqvWelcome.is-compact #pqvWelcomeTitle {display:none}
+  .pqvWelcome.is-compact .pqvWelcomeBrand > div {display:none}
+  .pqvWelcome.is-compact .pqvWelcomeCard {gap:3px;padding:0 3px}
+  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) #pqcaPanelToggleDock {
+    --pqv-phone-dock-button:var(--pqv-compact-dock-button);
+    gap:var(--pqv-compact-dock-gap);
+    top:calc(max(8px,env(safe-area-inset-top)) + (46px - var(--pqv-compact-dock-button)) / 2);
+  }
+  @container (max-width:170px) {
+    .pqvWelcome.is-compact .pqvWelcomeBrand {display:none}
+    .pqvWelcome.is-compact .pqvWelcomeCard {grid-template-columns:minmax(0,1fr);padding-inline:0}
+    .pqvWelcome.is-compact .pqvWelcomeActions {justify-content:center}
+  }
+}
+@media (max-width:350px) {
+  body:has(#topChrome.has-compact-welcome) {
+    --pqv-compact-dock-button:30px;
+    --pqv-compact-dock-gap:2px;
+  }
 }
 @media (min-width:601px) {
   #topChrome.has-compact-welcome {max-width:calc(100% - 224px)}
