@@ -483,7 +483,7 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
   // Only fixed legacy camera callbacks are accepted; no external command bypass.
   function previewCamera(kind,values){
     if(!cameraView?.preview||fatal||active||reading||!cameraView.previewAllowed(kind))throw Error("Camera preview unavailable");
-    const counts={drag:2,zoom:2,wheel:2,gizmoWheel:2,viewAngle:1,viewCancel:0,spin:1};
+    const counts={drag:2,zoom:2,wheel:2,gizmoWheel:2,viewAngle:1,viewCancel:0,spin:1,supercellFit:0};
     if(!own(counts,kind)||!Array.isArray(values)||values.length!==counts[kind]||Array.from({length:values.length},(_,i)=>i).some(i=>!own(values,i)||!Number.isFinite(values[i])||Math.abs(values[i])>1e5))throw Error("Invalid camera preview");
     if((kind==="wheel"||kind==="gizmoWheel")&&values[1]!==0&&values[1]!==1)throw Error("Invalid wheel modifier");
     const s=getState(),before=structuredClone(s.camera),scale=s.config.orthoScale,quality=s.config._cameraInteractionActive,undo=s.undoStack.slice(),redo=s.redoStack.slice(),view=s.viewRotate;
