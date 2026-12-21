@@ -77,8 +77,7 @@
       b.setAttribute("aria-expanded",String(b === trigger));
     }
     if (trigger === cell) {
-      const c = window.PQCA?.LegacyBridge?.getState()?.config;
-      repDraft.forEach((input,i) => input.value = String(c?.[repIds[i]] ?? $(repIds[i]).value));
+      syncRepDraft();
       updateCreateState();
     }
     if (trigger === openMenu) showDemoOptions(false);
@@ -334,10 +333,16 @@
     input.value = "1";
     const minus = button("", "Decrease " + axes[i], "−");
     const plus = button("", "Increase " + axes[i], "+");
-    minus.onclick = () => { input.value = String(repValue(input.value, -1)); updateCreateState(); };
-    plus.onclick = () => { input.value = String(repValue(input.value, 1)); updateCreateState(); };
-    input.oninput = updateCreateState;
-    input.onchange = () => { input.value = String(repValue(input.value)); updateCreateState(); };
+    const step = delta => {
+      const value = /^[1-8]$/.test(input.value) ? input.value : readRepDims()[i];
+      syncRepDraft();
+      input.value = String(repValue(value, delta));
+      applyRepPreview();
+    };
+    minus.onclick = () => step(-1);
+    plus.onclick = () => step(1);
+    input.oninput = applyRepPreview;
+    input.onblur = () => { syncRepDraft(); updateCreateState(); };
     row.append(label,minus,input,plus);
     cPanel.append(row);
     return input;
@@ -347,27 +352,37 @@
   create.className = "pqvQuickCreate";
   create.textContent = "Create";
   create.title = "Create a larger editable structure";
-  const preview = document.createElement("button");
-  preview.type = "button";
-  preview.className = "pqvQuickPreview";
-  preview.textContent = "Display";
-  preview.title = "Display periodic copies and their unit cells without changing the structure";
   const actions = document.createElement("div");
   actions.className = "pqvQuickCellActions";
-  actions.append(preview,create);
+  actions.append(create);
   cPanel.append(actions);
   function repValue(value, delta = 0) {
     return Math.max(1, Math.min(8, (Math.trunc(Number(value)) || 1) + delta));
   }
-  function updateCreateState() {
-    const dims = repDraft.map(e => repValue(e.value));
-    create.disabled = dims.every(n => n === 1);
+  function readRepDims() {
+    const c = window.PQCA?.LegacyBridge?.getState()?.config;
+    return repIds.map(id => repValue(c?.[id] ?? $(id)?.value));
   }
-  preview.onclick = () => {
-    if (window.pqvQuickDisplaySupercell?.(repDraft.map(e => repValue(e.value)))) show(null,true);
-  };
+  function syncRepDraft() {
+    const dims = readRepDims();
+    repDraft.forEach((input,i) => { input.value = String(dims[i]); });
+  }
+  function validRepDraft() {
+    return repDraft.every(e => /^[1-8]$/.test(e.value));
+  }
+  function updateCreateState() {
+    create.disabled = !validRepDraft() || repDraft.every(e => e.value === "1");
+  }
+  function applyRepPreview() {
+    if (validRepDraft()) {
+      const dims = repDraft.map(e => Number(e.value));
+      const prior = readRepDims();
+      if (dims.some((n,i) => n !== prior[i]) && !window.pqvQuickDisplaySupercell?.(dims)) syncRepDraft();
+    }
+    updateCreateState();
+  }
   create.onclick = () => {
-    if (window.pqvQuickCreateSupercell?.(repDraft.map(e => repValue(e.value)))) show(null,true);
+    if (validRepDraft() && window.pqvQuickCreateSupercell?.(repDraft.map(e => Number(e.value)))) show(null,true);
   };
 
   function toggle(p,id,label,apply = value => display(id,value)) {

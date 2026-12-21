@@ -77,12 +77,11 @@
 }
 .pqvQuickStep button,.pqvReplicationStepper button {font-size:19px}
 .pqvQuickStep input {background:white;color:#233a54}
-.pqvQuickCellActions {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px}
-.pqvQuickPreview,.pqvQuickCreate {
+.pqvQuickCellActions {display:grid;margin-top:2px}
+.pqvQuickCreate {
   border:0;border-radius:7px;height:var(--pqv-control);padding:0;
   background:var(--pqv-q-blue);color:white;font-weight:700;
 }
-.pqvQuickPreview {background:var(--pqv-q-tint);color:var(--pqv-q-blue)}
 .pqvQuickCreate:disabled {opacity:.5}
 .pqvQuickToggle {grid-column:1;display:grid;align-items:center;position:relative;min-height:var(--pqv-control)}
 .pqvQuickToggle input {

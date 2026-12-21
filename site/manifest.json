@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-quick-access-20261221-01",
+  "candidateId": "develop-supercell-live-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1367,13 +1367,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19814,
-      "sha256": "5e637acebfeb645c9fbc7f2d4ea83d5d4a13d2270e5b81cbad242eeec5d2a0c3"
+      "bytes": 19687,
+      "sha256": "07193f69db6fb8346271080a53fb0ce5f7b2cca4c0369b866f2bd08b6a42814f"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 40411,
-      "sha256": "bb5c279f8012d4a2f386183102b8b53888cd7d15a9fc5a8ca32d8cad04105f00"
+      "bytes": 40599,
+      "sha256": "9dd5725e3e39ce4a7b2658d89f61350ba4f6b8e312d3cd555d3bd3fde1938ea3"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
