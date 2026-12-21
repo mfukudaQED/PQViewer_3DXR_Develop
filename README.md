@@ -12,10 +12,10 @@ PQViewer 3DXR brings **structure building, scientific visualization, numerical a
 
 Rather than treating visualization as the final step of a calculation, PQViewer connects the model, physical quantities, and scientific operations so that researchers can explore them interactively, extend the workspace with plugins, and reproduce supported workflows through commands and recipes.
 
-| Real space — ZrB₂(0001) | Reciprocal space — monolayer h-BN |
+| Real space — MgAl₂O₄ spinel | Reciprocal space — monolayer h-BN |
 | :---: | :---: |
-| ![Seven-layer zirconium diboride slab in PQViewer](docs/images/pqviewer-zrb2.webp) | ![Monolayer h-BN with its Brillouin zone and high-symmetry k-path](docs/images/pqviewer-bz.webp) |
-| Seven-layer bulk-truncated slab, before relaxation. | 2D Brillouin zone of the displayed 5 × 5 input cell. |
+| ![Pastel coordination polyhedra in magnesium aluminate spinel](docs/images/pqviewer-spinel.webp) | ![Monolayer h-BN with its Brillouin zone and high-symmetry k-path](docs/images/pqviewer-bz.webp) |
+| Idealized normal spinel: lavender MgO₄ tetrahedra and mint AlO₆ octahedra. Open → Demo → Polyhedra · MgAl₂O₄. | 2D Brillouin zone of the displayed 5 × 5 input cell. |
 
 *Screenshots from the current Develop interface. Both structures are idealized illustrations.*
 

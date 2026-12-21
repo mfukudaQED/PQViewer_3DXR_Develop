@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-mobile-single-header-20261221-01",
+  "candidateId": "develop-pastel-spinel-20261221-02",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1247,8 +1247,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 863020,
-      "sha256": "1ffbe29ed9a9a0b7f5926f445ee59796f71b999235caf09ec80493b1cf747961"
+      "bytes": 864102,
+      "sha256": "d03303a50e5895cc890f7d46a5c93863da101a2a94f19b2b6b3de2443db8a6d1"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1342,8 +1342,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 39373,
-      "sha256": "157ba9539044f7d1b3cb8c157d48e8e9675c1753fc83ecb2aa84882d9b17adaa"
+      "bytes": 39376,
+      "sha256": "7bd06ff856fd9d1907d7d98389e5dbc58bfade06320c7eb5bbfc6c746a13087c"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
