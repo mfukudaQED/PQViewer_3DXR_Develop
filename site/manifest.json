@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-startup-toolbar-20261221-01",
+  "candidateId": "develop-plugin-launcher-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -816,11 +816,6 @@
       "sha256": "dad1bfae05efde1aef96a9601c369e8192d872b3c1e0c85ae060f3ec05a12e3b"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax-package.json",
-      "bytes": 2772,
-      "sha256": "ed0d39986b7fe0653b75dfa97caa57f57fc6bc2f32d26318543927cf53aaca92"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/a11y/complexity.js",
       "bytes": 18034,
       "sha256": "cc05edc9c9ead1b972410d0e7c1b8611c565a87fe513822bce94268954d03463"
@@ -841,14 +836,14 @@
       "sha256": "a41dc487037b75d6dae75677e36fe2f03d1d2684f232d96f0422a11b35051660"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax/es5/input/mml.js",
-      "bytes": 14583,
-      "sha256": "65c93277d980860f34341112c59520b9d2745cd46280d9c2fe036718b826624d"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/input/mml/entities.js",
       "bytes": 51126,
       "sha256": "90ef0fcf002a37cb6cb3d1f1148cea4bfcbe77f9b298262b260c872a066ef974"
+    },
+    {
+      "path": "viewer3d/legacy/assets/mathjax/es5/input/mml.js",
+      "bytes": 14583,
+      "sha256": "65c93277d980860f34341112c59520b9d2745cd46280d9c2fe036718b826624d"
     },
     {
       "path": "viewer3d/legacy/assets/mathjax/es5/input/tex/extensions/action.js",
@@ -991,11 +986,6 @@
       "sha256": "fdaface3c13d4f2a9e3013bf986fca04d63175c69eec99b17705f006a6528dc7"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml.js",
-      "bytes": 221887,
-      "sha256": "287022a5672cb02108104df6a0c4d1ae219cc9d9e53e06ccb8c023c47ff867ce"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml/fonts/tex.js",
       "bytes": 104800,
       "sha256": "b525b71e41a7fdb124ef6a2b44d5250cb7fc2f56d7e73494ad03d090d0e4f28a"
@@ -1111,6 +1101,11 @@
       "sha256": "481e39042508ae313a60618af1e37146ab93e9324c98e4c78b8f17fe55d41e0b"
     },
     {
+      "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml.js",
+      "bytes": 221887,
+      "sha256": "287022a5672cb02108104df6a0c4d1ae219cc9d9e53e06ccb8c023c47ff867ce"
+    },
+    {
       "path": "viewer3d/legacy/assets/mathjax/es5/sre/mathmaps/base.json",
       "bytes": 115025,
       "sha256": "83311887b069476a6a4d0c6afe7f8e55075c85b44b029588739c0d835fc912b8"
@@ -1181,6 +1176,11 @@
       "sha256": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882"
     },
     {
+      "path": "viewer3d/legacy/assets/mathjax-package.json",
+      "bytes": 2772,
+      "sha256": "ed0d39986b7fe0653b75dfa97caa57f57fc6bc2f32d26318543927cf53aaca92"
+    },
+    {
       "path": "viewer3d/legacy/pqca_label_atlas_phase3.js",
       "bytes": 6761,
       "sha256": "190df343274e4a4b08abe37f842dd870bca8221b9af3d365ba602b58868a532d"
@@ -1241,14 +1241,24 @@
       "sha256": "fd91ead3218c6bdb86f7df79f8d6acb8dfa5f94f7745f88bf8fb8914fdb0dd51"
     },
     {
+      "path": "viewer3d/plugin-launcher.css",
+      "bytes": 6407,
+      "sha256": "4e7557140f6faea6e02a21ffffaa1a486e1c6670ad66531f24cca879242ed20b"
+    },
+    {
+      "path": "viewer3d/plugin-launcher.js",
+      "bytes": 12927,
+      "sha256": "a6f0021919d2bc270604a58bf429d280b0d0a0b8d09468f334c34ac13bbb2880"
+    },
+    {
       "path": "viewer3d/plugin-navigator.css",
       "bytes": 209449,
       "sha256": "03b38a5f5f9019d24799930ca2fa83f68926332008ee9f39636cd4261dec6702"
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 264105,
-      "sha256": "f2da8eff3cded55e2aaf08745255f43900a758b8b6770e5847f48c29472ba895"
+      "bytes": 267251,
+      "sha256": "1a086a4f05d1979013875c5ed12115aa5cecf98b0fe546b010f6e88d22bbcd3a"
     },
     {
       "path": "viewer3d/preview/index.html",

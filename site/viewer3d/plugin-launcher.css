@@ -1,0 +1,114 @@
+/* Launcher styles are scoped to the compact panel and its editor dialog. */
+#controlPanel.pqLauncherShowing>:is(.grp,.pqIsoActions){display:none!important}
+#controlPanel.pqLauncherShowing .pqNavRail{top:0}
+#controlPanel .pqLauncherInline{
+  margin-inline:52px 3px;
+  min-inline-size:0;
+  padding:5px 6px 8px;
+  border:1px solid var(--line,#d6d7e9);
+  border-radius:12px;
+  background:var(--pqv-theme-panel,#fcfcff);
+}
+.pqLauncher,.pqLauncherInline{
+  --launch-ink:#27283e;
+  --launch-soft:#f2f0fa;
+  --launch-edge:#dedced;
+  --launch-accent:#50408c;
+  --launch-panel:#fcfcff;
+  box-sizing:border-box;
+  color:var(--launch-ink);
+  font:var(--uiFontSize,14px)/1.35 Inter,system-ui,sans-serif;
+}
+.pqLauncher{
+  inline-size:min(568px,calc(100% - 20px));
+  max-block-size:calc(100dvh - 24px);
+  padding:0;
+  background:var(--pqv-theme-panel,var(--launch-panel));
+  border:1px solid var(--launch-edge);
+  border-radius:16px;
+  box-shadow:0 12px 44px #26213b36;
+}
+.pqLauncher::backdrop{background:#24223648}
+.pqLauncher [hidden]{display:none!important}
+:is(.pqLauncher,.pqLauncherInline)>header{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;min-inline-size:0;
+}
+.pqLauncher>header{padding:11px 13px;border-bottom:1px solid var(--launch-edge)}
+.pqLauncherInline>header{margin-bottom:6px}
+:is(.pqLauncher,.pqLauncherInline) h2{font-size:.94em;margin:0;font-weight:750}
+.pqLauncherButtons{display:flex;align-items:center;gap:3px;flex:none}
+.pqLauncher button,#controlPanel .pqLauncherInline button{
+  box-sizing:border-box; min-block-size:2.25em; font:650 .83em/1.2 Inter,system-ui,sans-serif;
+  color:var(--launch-ink); background:var(--launch-panel); border:1px solid var(--launch-edge);
+  border-radius:7px;padding:4px 8px;cursor:pointer;box-shadow:none;
+}
+#controlPanel .pqLauncherInline header button{padding-inline:4px;min-height:2em}
+.pqLauncher button:hover:not(:disabled),#controlPanel .pqLauncherInline button:hover{background:var(--launch-soft)}
+.pqLauncher button:disabled{opacity:.43;cursor:default}
+:is(.pqLauncher,.pqLauncherInline) button:focus-visible,.pqLauncher input:focus-visible{outline:2px solid var(--launch-accent);outline-offset:2px}
+.pqLauncherGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;min-inline-size:0}
+.pqLauncher .pqLauncherTile,#controlPanel .pqLauncherInline .pqLauncherTile{
+  display:grid;justify-items:center;align-content:start;gap:4px;
+  min-inline-size:0;min-block-size:calc(39px + 2.8em);
+  text-align:center;border-color:transparent;background:transparent;padding:4px 1px 2px;
+}
+.pqLauncherTile[draggable=true]{cursor:grab;position:relative}
+.pqLauncherFace{
+  inline-size:min(100%,42px);aspect-ratio:1;display:grid;place-items:center;
+  background:#edf0ff;color:#45539b;border:1px solid #dce2fa;border-radius:26%;
+}
+.pqLauncherFace[data-l-tone=green]{background:#ebf5f3;border-color:#d8ebe6;color:#28695f}
+.pqLauncherFace[data-l-tone=violet]{background:#f0ecf8;border-color:#e7dff3;color:#694d92}
+.pqLauncherFace svg{width:60%;height:60%;max-width:25px;max-height:25px;display:block;pointer-events:none}
+.pqLauncherLabel{
+  display:-webkit-box; -webkit-line-clamp:2;-webkit-box-orient:vertical;
+  inline-size:100%;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;
+}
+.pqLauncherTile[aria-pressed=true] .pqLauncherFace{outline:2px solid var(--launch-accent);outline-offset:2px}
+.pqLauncher [data-l-view=edit]{padding:10px 12px 0}
+.pqLauncherColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pqLauncherColumns>section{
+  min-inline-size:0;min-block-size:90px;max-block-size:min(55dvh,390px);overflow:auto;
+  padding:9px;background:var(--launch-soft);border-radius:10px;scrollbar-width:thin;overscroll-behavior:contain;
+}
+.pqLauncherColumns h3{margin:0 0 7px;font-size:.88em}
+.pqLauncherColumns input{
+  box-sizing:border-box;inline-size:100%;min-inline-size:0;min-block-size:2.2em;
+  padding:4px 7px;border:1px solid var(--launch-edge);border-radius:6px;
+  background:var(--launch-panel);color:var(--launch-ink);font:.83em Inter,system-ui,sans-serif;
+}
+.pqLauncherCategory{
+  display:flex;align-items:center;gap:6px;margin:8px 0 1px;font-size:.77em;
+  font-weight:700;color:#575273;
+}
+.pqLauncherCategory::after{content:"";height:1px;flex:1;background:var(--launch-edge)}
+.pqLauncherEmpty{grid-column:1/-1;font-size:.84em;margin:8px 4px}
+.pqLauncherTabs{display:none}
+.pqLauncherMove{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-block-size:2em;margin:4px 0}
+.pqLauncherMove button{display:none}
+.pqLauncher[data-l-selected=available] [data-l-action=add],
+.pqLauncher[data-l-selected=mine] :is([data-l-action=earlier],[data-l-action=later],[data-l-action=remove]){display:block}
+.pqLauncher [data-l-hint]{font-size:.76em;color:#5a5271;margin:7px 0 0}
+.pqLauncher [data-l-status]{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
+.pqLauncher footer{display:flex;justify-content:flex-end;gap:5px;border-top:1px solid var(--launch-edge);padding:9px 0 10px}
+.pqLauncher [data-l-action=reset]{margin-inline-end:auto;border-color:transparent}
+.pqLauncher [data-l-action=done]{background:var(--launch-accent);color:#fff;border-color:var(--launch-accent)}
+.pqLauncher [data-l-action=done]:hover{background:#3d326f}
+.pqLauncher [data-l-drop=list]{outline:2px dashed var(--launch-accent);outline-offset:-2px}
+.pqLauncher [data-l-drop=before]::before,.pqLauncher [data-l-drop=after]::after{
+  content:"";position:absolute;inset-block:4px;inline-size:2px;background:var(--launch-accent);border-radius:2px;
+}
+.pqLauncher [data-l-drop=before]::before{inset-inline-start:0}
+.pqLauncher [data-l-drop=after]::after{inset-inline-end:0}
+@media(max-width:560px){
+  .pqLauncher{inline-size:min(360px,calc(100% - 18px))}
+  .pqLauncherTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;background:var(--launch-soft);border-radius:8px;margin-bottom:7px}
+  .pqLauncherTabs button[aria-pressed=false]{background:transparent;border-color:transparent}
+  .pqLauncherColumns{grid-template-columns:1fr}
+  .pqLauncherColumns[data-l-active=available]>[data-l-list=mine],
+  .pqLauncherColumns[data-l-active=mine]>[data-l-list=available],.pqLauncherColumns h3{display:none}
+  .pqLauncher [data-l-hint]{display:none}
+}
+@media (pointer:coarse){
+  .pqLauncher button,#controlPanel .pqLauncherInline header button{min-block-size:44px}
+}

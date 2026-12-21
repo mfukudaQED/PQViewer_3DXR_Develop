@@ -1,4 +1,5 @@
 // Plugin presentation and enable preferences; lifecycle is delegated to Main.
+import {mountPluginLauncher} from "./plugin-launcher.js";
 import {sliceParameterSchemas} from "../plugins/slice/parameters.js";
 const levels=["basic","advanced","expert"];
 const states=new WeakMap();
@@ -2411,7 +2412,7 @@ function mountNavigator(root,top,state){
   if(!initialHost)top.append(host);
   const navStyle=ensureNavigatorStyles(doc);
   const [rail,layers]=host.querySelectorAll(".pqNavRail,.pqNavLayers");
-  let current="",signature="";
+  let current="",signature="",launcher=null;
   const svg=pluginSvg;
   const title=root.querySelector(":scope > summary b");
   if(title&&!title.querySelector("svg"))title.insertAdjacentHTML("afterbegin",svg("atom"));
@@ -2474,6 +2475,7 @@ function mountNavigator(root,top,state){
     clearSearchReveal(root,state);
   }
   const scene=add(rail,"Scene Layers",()=>{
+    launcher?.dismiss();
     closeRailNames();
     clearSearch();
     layers.hidden=!layers.hidden;
@@ -2481,6 +2483,59 @@ function mountNavigator(root,top,state){
   });
   scene.setAttribute("aria-controls",layers.id);
   railIcon(scene,"layers","Scene Layers");
+  let launcherButton=null;
+  if(doc===document){
+    launcherButton=add(rail,"Plugin launcher",()=>{closeRailNames();});
+    const gridIcon=managerGlyph('<rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>');
+    railIcon(launcherButton,"panel","Plugin launcher");launcherButton.firstElementChild.outerHTML=gridIcon;
+    const subpanels=[
+      ["isosurface","Isosurface","field","Isosurface","pqviewerShowIso","layers"],
+      ["slice","Slice","field","Slice","pqvSlicePanel","layers"],
+      ["field-glyphs","Field Glyphs","field","Field glyphs","pqviewerShowField","vector"],
+      ["lagrange","Lagrange","field","Lagrange","lagrangeSurfaceTab","layers"],
+      ["bader","Bader Analysis","field","Bader","baderAnalysisTab","rcp"]
+    ];
+    const routes=new Map();
+    launcher=mountPluginLauncher(doc,host,launcherButton,{
+      entries(){
+        routes.clear();
+        const buttons=[...rail.querySelectorAll("[data-nav-key]")];
+        const entries=[];
+        const labels={appearance:"Appearance",supercell:"Supercell",reciprocal:"BZ / k-path",symmetry:"Symmetry"};
+        for(const b of buttons){
+          const id=b.dataset.navKey;
+          routes.set(id,()=>b.click());
+          entries.push({id,name:labels[id]??b.title,fullName:b.title,group:externalManifests.has(id)?"User Plugins":functionalSections.get(id)||"Other Tools",icon:b.querySelector("svg")?.cloneNode(true)});
+        }
+        for(const [id,name,parent,tab,control,mark] of subpanels){
+          const b=buttons.find(btn=>btn.dataset.navKey===parent);
+          const target=find(root,control),group=target?.closest(".grp"),grid=group?.querySelector(":scope > .grid");
+          if(!b||!grid||target.closest("."+filtered)||childByKey.has(id)&&!effective(state,id))continue;
+          routes.set(id,()=>{
+            b.click();
+            const section=tabStates.get(grid)?.strip;
+            const tabButton=[...(section?.children??[])].find(btn=>btn.dataset.section===tab&&!btn.hidden);
+            tabButton?.click();
+          });
+          const face=doc.createElement("span");face.innerHTML=svg(mark);
+          entries.push({id,name,group:"Spatial Fields",icon:face.firstElementChild});
+        }
+        return entries;
+      },
+      open(id){
+        routes.get(id)?.();
+        rail.querySelector('[data-nav-key][aria-pressed=true]')?.focus({preventScroll:true});
+      },
+      visibility(on){
+        if(on){clearSearch();layers.hidden=true;}
+        root.classList.toggle("pqLauncherShowing",on);
+        press(launcherButton,on);
+        refresh();root.scrollTop=0;
+      }
+    });
+    root.addEventListener("toggle",()=>{if(!root.open)launcher.dismiss();});
+  }
+
   function thumbnail(id){
     const colors={showAtoms:"#eb5261",showBonds:"#70849e",pqviewerShowIsoPositive:find(root,"pqviewerIsoPositiveColor")?.value,pqviewerShowIsoNegative:find(root,"pqviewerIsoNegativeColor")?.value};
     const tint=/^#[a-f0-9]{6}$/i.test(colors[id])?colors[id]:id.includes("Negative")?"#11b9bb":"#8b48ef";
@@ -3736,7 +3791,7 @@ function mountNavigator(root,top,state){
     }
 
     root.style.setProperty("--pqBodyHeight",Math.max(0,root.clientHeight-top.offsetHeight-footer.offsetHeight-parseFloat(top.style.getPropertyValue("--pqvControlTopInset")||36)-22)+"px");
-    const navHeight=Math.max(84,root.clientHeight-(layers.hidden?top.offsetHeight:0)-footer.offsetHeight-parseFloat(top.style.getPropertyValue("--pqvControlTopInset")||36)-10);
+    const navHeight=Math.max(84,root.clientHeight-(layers.hidden&&!root.classList.contains("pqLauncherShowing")?top.offsetHeight:0)-footer.offsetHeight-parseFloat(top.style.getPropertyValue("--pqvControlTopInset")||36)-10);
     rail.style.maxHeight=navHeight+"px";
     layers.style.maxHeight=navHeight+"px";
   }
@@ -3844,6 +3899,7 @@ function mountNavigator(root,top,state){
   let jumpTimer;
   state.searchJump=entry=>{
     if(!entry.group?.isConnected||entry.group.hidden||entry.group.classList.contains(filtered))return;
+    launcher?.dismiss();
     if(state.searchReveal){
       state.searchReveal.classList.remove("pqvSearchTarget");state.searchReveal=null;
     }
@@ -3893,7 +3949,7 @@ function mountNavigator(root,top,state){
     if(!modern||!enabled)layers.hidden=true;
     press(scene,!layers.hidden);
     scene.setAttribute("aria-expanded",String(!layers.hidden));
-    if(!modern)namesOpen=false;
+    if(!modern){namesOpen=false;launcher?.dismiss();}
     rail.hidden=!modern;
     syncRailNames();
     root.classList.toggle("pqNavPresent",modern);
@@ -3906,10 +3962,11 @@ function mountNavigator(root,top,state){
       g.toggleAttribute("data-pqv-file-sizing",enabled&&current==="file-data"&&key(g)==="file-data");
     }
     if(signature!==JSON.stringify(keys)){
-      signature=JSON.stringify(keys);rail.replaceChildren(namesButton,scene);
+      signature=JSON.stringify(keys);rail.replaceChildren(namesButton,scene,...(launcherButton?[launcherButton]:[]));
       for(const k of keys){
         const name=parents.find(p=>p[0]===k)?.[1]||titleOf(available.find(g=>key(g)===k))||k;
         const b=add(rail,name,()=>{
+          launcher?.dismiss();
           closeRailNames();
           clearSearch();
           layers.hidden=true;
@@ -3967,9 +4024,10 @@ function mountNavigator(root,top,state){
       const heading=appearanceActive?"Colors":"Colors / theme";
       if(headingText.textContent!==heading)headingText.textContent=heading;
     }
+    launcher?.refresh();
     sync();size();
     const selectedButton=rail.querySelector('[data-nav-key][aria-pressed=true]');
-    if(selectedButton&&selectedButton.offsetTop+selectedButton.offsetHeight>rail.scrollTop+rail.clientHeight)rail.scrollTop=Math.max(0,selectedButton.offsetTop-40*Math.floor(rail.clientHeight/80)-4);
+    if(!root.classList.contains("pqLauncherShowing")&&selectedButton&&selectedButton.offsetTop+selectedButton.offsetHeight>rail.scrollTop+rail.clientHeight)rail.scrollTop=Math.max(0,selectedButton.offsetTop-40*Math.floor(rail.clientHeight/80)-4);
   }
   state.navigatorRefresh=refresh;
   root.addEventListener("pqv-glyph-appearance-sync",()=>syncGlyphAppearance(root));
