@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-camera-edge-batch-20261221-01",
+  "candidateId": "develop-orbit-resolution-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1262,8 +1262,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 889836,
-      "sha256": "0efeb1d2f5a7b7f63bf993fd366fe05ef2e24759b7cf96a8512df306e3401344"
+      "bytes": 890239,
+      "sha256": "20cc2aa76e50aa30922f5bafc367bb328700df4122cb137cf7a32d3ad78ae18a"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
