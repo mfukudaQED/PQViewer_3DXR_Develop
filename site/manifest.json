@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-polyhedra-vesta-settings-20261221-02",
+  "candidateId": "develop-polyhedra-default-label-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1272,8 +1272,8 @@
     },
     {
       "path": "viewer3d/preview/polyhedra-rules.js",
-      "bytes": 21096,
-      "sha256": "ee340e181b346a18fca731c3b290b577f475c336ebb9f764ad0d0a5f0e8eed7b"
+      "bytes": 21101,
+      "sha256": "63851787f0f318ee76f311a6cb08b233f35b992c5980dd0fb7f9f757026d344f"
     },
     {
       "path": "viewer3d/preview/pqca_interface_builder.js",

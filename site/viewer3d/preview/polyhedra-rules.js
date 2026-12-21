@@ -91,21 +91,21 @@ function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},inpu
 const vestaKey="pqv.polyhedra.vesta-style.v1";
 const elementToken=/^[A-Z][a-z]{0,2}$/;
 function parseVestaStyle(raw){
- if(typeof raw!=="string"||raw.length>524288)throw Error("VESTA settings file is too large.");
+ if(typeof raw!=="string"||raw.length>524288)throw Error("Default settings file is too large.");
  const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/), start=lines.findIndex(line=>line.trim()==="SBOND");
- if(start<0)throw Error("No SBOND table. Choose VESTA style.ini or style/default.ini.");
+ if(start<0)throw Error("No SBOND table. Choose style.ini or style/default.ini.");
  const out=[];let end=false;
  for(let i=start+1;i<lines.length;i++){
   const line=lines[i].trim();if(!line)continue;
   const p=line.split(/\s+/);
   if(/^0(?:\s+0)*$/.test(line)){end=true;break;}
-  if(p.length!==10||!/^[1-9]\d*$/.test(p[0])||!p.slice(5).every(s=>/^[0-9]+$/.test(s)))throw Error("Unsupported VESTA SBOND row "+(i+1)+".");
+  if(p.length!==10||!/^[1-9]\d*$/.test(p[0])||!p.slice(5).every(s=>/^[0-9]+$/.test(s)))throw Error("Unsupported SBOND row "+(i+1)+".");
   const [center,ligand]=p.slice(1,3), min=Number(p[3]), max=Number(p[4]);
-  if(!p.slice(3,5).every(x=>/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(x))||!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<min||max<=0||max>100)throw Error("Invalid distance on VESTA row "+(i+1)+".");
+  if(!p.slice(3,5).every(x=>/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(x))||!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<min||max<=0||max>100)throw Error("Invalid distance on SBOND row "+(i+1)+".");
   out.push({center,ligand,min,max,directional:p[5]==="0"&&p[6]==="1",polyhedron:p[7]==="1"});
-  if(out.length>4096)throw Error("Too many VESTA rows.");
+  if(out.length>4096)throw Error("Too many SBOND rows.");
  }
- if(!end||!out.length)throw Error("Missing or empty VESTA SBOND table.");
+ if(!end||!out.length)throw Error("Missing or empty SBOND table.");
  return out;
 }
 function matchVestaStyle(profile,symbols){
@@ -127,7 +127,7 @@ function mount(root,callbacks){
  for(const x of ["Center","Ligand","Range (Å)",""])hr.append(e("th",x,{scope:"col"}));
  const thead=e("thead");thead.append(hr);table.append(thead,list);
  const block=e("div",null,{class:"pqvRulesHeader"}),add=btn("+ Add rule","Add rule");block.append(e("strong","Rules"),add);
- const styleFile=e("input",null,{type:"file",accept:".ini,text/plain",hidden:true}), loadStyle=btn("VESTA settings…"), source=e("div",null,{role:"status",class:"pqvRulesState"});
+ const styleFile=e("input",null,{type:"file",accept:".ini,text/plain",hidden:true}), loadStyle=btn("Default…"), source=e("div",null,{role:"status",class:"pqvRulesState"});
  let profile=null, sourceName="";
  try{
   const saved=JSON.parse(doc.defaultView.localStorage.getItem(vestaKey)||"null");
@@ -138,7 +138,7 @@ function mount(root,callbacks){
   const file=styleFile.files[0];styleFile.value="";
   if(!file)return;
   try{
-   if(file.size>524288)throw Error("VESTA settings file is too large.");
+   if(file.size>524288)throw Error("Default settings file is too large.");
    const data=await file.text(), entries=parseVestaStyle(data);
    profile=entries;sourceName=file.name;render();
    try{doc.defaultView.localStorage.setItem(vestaKey,JSON.stringify({data,name:sourceName}));}
@@ -208,7 +208,7 @@ function mount(root,callbacks){
   for(const [i,p] of boxes.entries())for(const [j,n] of p.entries())if(doc.activeElement!==n)n.value=draft.bounds[i][j];
   for(const k of Object.keys(toggles))toggles[k].checked=draft[k];
   for(const k of Object.keys(faceFlags))faceFlags[k].checked=!!c[k];
-  label.textContent=changed()?(callbacks.built()?"Unapplied rules · showing the last build":"Unapplied rules"):draft.rows.length?"":"Add a rule, then build polyhedra.";
+  label.textContent=changed()?(callbacks.built()?"Unapplied rules · showing the last build":"Unapplied rules"):draft.rows.length?"":"Choose Default… or add a rule, then build polyhedra.";
  }
  function changed(){return JSON.stringify(draft)!==baseline;}
  function open(i,from){
@@ -249,7 +249,7 @@ function mount(root,callbacks){
    try{
     const fromProfile=useProfile();
     const proposed=fromProfile?matchVestaStyle(profile,callbacks.symbols()).rows:[];
-    if(!proposed.length&&(fromProfile||!draft.rows.length))throw Error(profile?"No matching VESTA polyhedra rules. Add a rule or choose another profile.":"Add a rule or load VESTA settings first.");
+    if(!proposed.length&&(fromProfile||!draft.rows.length))throw Error(profile?"No matching default rules. Add a rule or choose another settings file.":"Choose Default… to load rules, or add a rule.");
     const cfg=checked(proposed.length?{...draft,rows:proposed}:draft);
     if(!callbacks.apply(cfg))throw Error("Rules were not applied. Check the status.");render();
    }
