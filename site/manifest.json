@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-polyhedra-default-label-20261221-01",
+  "candidateId": "develop-polyhedra-object-finishes-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -107,8 +107,8 @@
     },
     {
       "path": "docs/guides/materials.ja.md",
-      "bytes": 1745,
-      "sha256": "a9f833137b784a8761adc411a9a274a61165e4358d0eff3c1adec3a2096d3344"
+      "bytes": 1972,
+      "sha256": "2929b5b104736c8d8029c57927631d4eae40168ce73d04a700bd8fef6488512b"
     },
     {
       "path": "docs/guides/recipes/density.json",
@@ -187,8 +187,8 @@
     },
     {
       "path": "plugins/blender-export/overlays.js",
-      "bytes": 6817,
-      "sha256": "788fe5bf16bc1000169fb44d85ac14fa921d36041e67b732263ed45a6d76762d"
+      "bytes": 6986,
+      "sha256": "5a3a34bc7367fa81258b44f5d53c84a161976f02c7ea5858a666f54a9fd8e49e"
     },
     {
       "path": "plugins/blender-export/plugin.json",
@@ -302,8 +302,8 @@
     },
     {
       "path": "plugins/materials/index.js",
-      "bytes": 6804,
-      "sha256": "26624865aeecc7c9a4767cff9b15b5dfa6528445f2fa2aa267fc27f22bc59bca"
+      "bytes": 7046,
+      "sha256": "ea970710e2cf5bd8f215768606eaf1d63d8c003c8bba4425c1ed4f1bee6ea0a2"
     },
     {
       "path": "plugins/materials/plugin.json",
@@ -1232,8 +1232,8 @@
     },
     {
       "path": "viewer3d/materials-renderer.js",
-      "bytes": 3784,
-      "sha256": "93e9f2e248c777cfec965fa6bc4ec41529ad45de52dfe6029939c36a23e27c0a"
+      "bytes": 5214,
+      "sha256": "bcf0d27ee6bce0b4dff9f80d0ac70f1d97078707b52a704919de4e436bfe60d6"
     },
     {
       "path": "viewer3d/plugin-field-access.js",
@@ -1242,13 +1242,13 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 471336,
-      "sha256": "091d664dd41af056fd3d7a10426b07865478b8eb95ee1e2686600efa2c4579be"
+      "bytes": 472455,
+      "sha256": "84348e6f824dd63bc942f31ddea18546a45f7337ac435ef57dee9ba43453522b"
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 871140,
-      "sha256": "54ec3016ddf3d43f55e073f3bc427a143308bc657d92b5ee61d0d53ed197da40"
+      "bytes": 871484,
+      "sha256": "bdc9df007c441511591c25cd3a6fd12ceb33405b2b32879956819efd3c42b48b"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1287,8 +1287,8 @@
     },
     {
       "path": "viewer3d/preview/pqca_objects.js",
-      "bytes": 118684,
-      "sha256": "ab43db9cd2c30f831b0c458eee5941648801c32bde326c94b8eed2abad0888c9"
+      "bytes": 125067,
+      "sha256": "9435558bc8a243a54d20e99bd922a809e043693c53ab7cd3b0039203e47f1664"
     },
     {
       "path": "viewer3d/preview/pqca_openmx_md_animation.js",
@@ -1362,8 +1362,8 @@
     },
     {
       "path": "viewer3d/ui-popout-panel.js",
-      "bytes": 158073,
-      "sha256": "a3df56c20eeff805054b0e98cc70c0609034571f7a8a271593a08f02a2376372"
+      "bytes": 159156,
+      "sha256": "292b23cb1f6200b403ef2cc5c1f20caa61c373745acd35b27c05e3eb0dce507d"
     },
     {
       "path": "viewer3d/ui-popout-slice-binding.js",

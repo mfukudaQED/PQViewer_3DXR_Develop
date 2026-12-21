@@ -182,3 +182,7 @@ Supports 12 structure readers including XYZ/ExtXYZ, CIF, OpenMX, VASP, Quantum E
 ### Using VESTA coordination settings
 
 In **Polyhedra → Geometry → Rules**, choose **Default…** and select your VESTA `style/default.ini` or `style.ini`. The file is read in your browser and saved locally for that browser/site, not uploaded or bundled. With an empty rule list, **Build polyhedra** uses matching directional, polyhedron-enabled element pairs and their min/max distances. Rules generated from the profile are matched again on Build; editing a rule keeps the current list as manual rules, which are not replaced. This does not import rendering styles, site-label rules, or recursive bond completion.
+
+### Materials and object transforms
+
+**Materials → Polyhedra** sets the finish of coordination polyhedron faces only. Existing center colors are retained unless Override color is on. **Objects → Transform** supports a uniform multiplier (slider or numeric input) alongside XYZ scale. Apply Transform commits the multiplier around the active object’s origin. Below it, **Material** adjusts that object’s finish without changing its color or opacity. Blender scene export includes supported finish parameters.

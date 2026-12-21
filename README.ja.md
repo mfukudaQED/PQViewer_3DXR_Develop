@@ -182,3 +182,7 @@ XYZ/ExtXYZ、CIF、OpenMX、VASP、Quantum ESPRESSO、順序付きOPTIMADE構造
 ### VESTA の配位設定を使う
 
 **Polyhedra → Geometry → Rules** の **Default…** から、手元の VESTA の `style/default.ini` または `style.ini` を選びます。設定はこのブラウザー・サイト内に保存され、アップロードや配布物への同梱は行いません。ルールが空のとき、**Build polyhedra** は対象構造に含まれる元素ペアのうち、方向付き・多面体有効の設定に記録された最小・最大距離を使います。自動ルールは Build ごとに現在の構造と再照合します。行を編集すると現在の一覧は手動ルールになり、上書きされません。表示スタイル、サイトラベル指定、再帰的な結合補完は読み込みません。
+
+### 多面体の材質とオブジェクトの倍率
+
+**Materials → Polyhedra** は配位多面体の面だけに質感を適用します。Override color がオフなら中心元素ごとの色を維持します。**Objects → Transform** の一括倍率はスライダーと数値欄が連動し、Apply transform で選択中のオブジェクトの原点を中心に XYZ 倍率に反映します。下の **Material** は色・透明度を変えず質感を調整します。対応する質感は Blender のシーン出力にも含まれます。
