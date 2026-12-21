@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-r1-r5-20261221-01",
+  "candidateId": "develop-modern-ui-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1241,19 +1241,29 @@
       "sha256": "fd91ead3218c6bdb86f7df79f8d6acb8dfa5f94f7745f88bf8fb8914fdb0dd51"
     },
     {
+      "path": "viewer3d/plugin-navigator.css",
+      "bytes": 209449,
+      "sha256": "03b38a5f5f9019d24799930ca2fa83f68926332008ee9f39636cd4261dec6702"
+    },
+    {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 472477,
-      "sha256": "86c387cb803faccdb882e91fe946a223f3ade96955085c75ba98d49fd95f5f21"
+      "bytes": 264105,
+      "sha256": "f2da8eff3cded55e2aaf08745255f43900a758b8b6770e5847f48c29472ba895"
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 881796,
-      "sha256": "8c6eee814ca8640aaf923b7709fc1039806dca52d006b47d67d342c8e18dfb57"
+      "bytes": 881925,
+      "sha256": "7ebde0a695a73352e14b855453e849ee3d42a554135476f2aba7dee9d68dda4e"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
       "bytes": 6146,
       "sha256": "5192931127f1e8d8d8df2eebedf27c4e0c309337a335e9857b6db3586b059d89"
+    },
+    {
+      "path": "viewer3d/preview/panel-bootstrap.js",
+      "bytes": 2242,
+      "sha256": "087bee283fcdfbd1b2d1bf2ad5a085264d81f0d350fb5cfa711122f74fa649e3"
     },
     {
       "path": "viewer3d/preview/panel-control.html",
