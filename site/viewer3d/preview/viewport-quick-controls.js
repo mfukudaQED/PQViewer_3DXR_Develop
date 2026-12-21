@@ -276,7 +276,7 @@
   }
   window.addEventListener("pqv-structure-export-sync",syncQuickExport);
   syncQuickExport();
-  $("plotActionSources").hidden = true;
+  // Action sources are permanently non-rendered; move only visible controls into their final dock.
 
   const titleDock = $("pqcaPanelToggleDock");
   const maximize = $("toggleChromeBtn");

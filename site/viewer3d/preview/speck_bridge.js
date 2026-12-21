@@ -247,7 +247,7 @@
       </details>
       <span class="small" id="pqcaSpeckStatus" role="status">Ready</span>`;
     let row=$('pqcaSpeckBridgeControls');
-    if(!row){ row=document.createElement('div'); row.className='subgrp'; row.id='pqcaSpeckBridgeControls'; const anchor=$('exportSceneBtn'); const parent=anchor&&anchor.parentElement?anchor.parentElement:document.querySelector('.appToolbar'); if(parent) parent.appendChild(row); }
+    if(!row){ row=document.createElement('div'); row.className='subgrp'; row.id='pqcaSpeckBridgeControls'; const anchor=$('exportSceneBtn'); const parent=anchor&&anchor.parentElement?anchor.parentElement:$('plotActionSources'); if(parent) parent.appendChild(row); }
     row.innerHTML=html;
     $('sendToSpeckBtn').onclick=sendToSpeck; $('exportSpeckJsonBtn').onclick=exportJson; $('clearSpeckPendingBtn').onclick=clearPending; $('pingSpeckBtn').onclick=pingSpeck;
     ['X','Y','Z'].forEach(function(axis){ const src=$('rep'+axis), dst=$('pqcaSpeckRep'+axis); if(src&&dst) dst.value=src.value||'1'; });

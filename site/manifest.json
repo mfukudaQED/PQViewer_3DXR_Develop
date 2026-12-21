@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-modern-ui-20261221-01",
+  "candidateId": "develop-startup-toolbar-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1252,8 +1252,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 881925,
-      "sha256": "7ebde0a695a73352e14b855453e849ee3d42a554135476f2aba7dee9d68dda4e"
+      "bytes": 881805,
+      "sha256": "be4311f4ee4839c94817ccf09816d785c932d22ced76573037137d500caaa15c"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1342,8 +1342,8 @@
     },
     {
       "path": "viewer3d/preview/speck_bridge.js",
-      "bytes": 21995,
-      "sha256": "c701faf6d0122ebca540e319b26a6f039f98a08795f20a150912aaa9a04cb656"
+      "bytes": 21980,
+      "sha256": "8ae0d0723248894fa4c5bef630fa565d072eb2a61a9ed262dec0c04be0315b13"
     },
     {
       "path": "viewer3d/preview/startup-welcome.css",
@@ -1362,8 +1362,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 40351,
-      "sha256": "18c40567b24dcc8abd28183fd24b19a741339ee7d42e649cec231c3de9054e3e"
+      "bytes": 40411,
+      "sha256": "bb5c279f8012d4a2f386183102b8b53888cd7d15a9fc5a8ca32d8cad04105f00"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
