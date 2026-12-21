@@ -35,3 +35,20 @@ a.throws(()=>parseVestaStyle(fixture.replace("2.53721","2junk")),/Invalid distan
 a.throws(()=>parseVestaStyle(fixture.replace("0 0 0 0","")),/Missing/);
 a.throws(()=>parseVestaStyle("not a VESTA style"),/No SBOND/);
 console.log("PASS: VESTA settings parse, exact distances, structure filtering, malformed input.");
+
+const unit=[[7.8,0,0],[0,7.8,0],[0,0,7.8]], perovskite=[];
+for(let x=0;x<2;x++)for(let y=0;y<2;y++)for(let z=0;z<2;z++)
+ for(const [symbol,i,j,k] of [["Sr",0,0,0],["Ti",.5,.5,.5],["O",.5,.5,0],["O",.5,0,.5],["O",0,.5,.5]])
+  perovskite.push({symbol,position:[(x+i)*3.9,(y+j)*3.9,(z+k)*3.9]});
+const box={cell:unit,origin:[0,0,0],hasCell:true,pbc:[true,true,true],keys:[]};
+const inferred=solve({...box,atoms:perovskite},defaults(),{automatic:true});
+a.equal(inferred.centers.filter(x=>x.a.symbol==="Sr"&&x.ligands.length===12).length,27);
+a.equal(inferred.centers.filter(x=>x.a.symbol==="Ti"&&x.ligands.length===6).length,8);
+a.equal(inferred.centers.length,35);
+const molecule=[{symbol:"C",position:[0,0,0]},...[ [1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1] ].map(p=>({symbol:"H",position:p.map(x=>x*.629)}))];
+const one=solve({...box,atoms:molecule,hasCell:false,pbc:[false,false,false]},defaults(),{automatic:true});
+a.equal(one.centers.length,1);
+a.equal(one.centers[0].ligands.length,4);
+a.equal(one.centers[0].ligands.every(x=>x.shift.join()==="0,0,0"),true);
+a.equal(solve({...box,atoms:molecule.slice(0,4),hasCell:false,pbc:[false,false,false]},defaults(),{automatic:true}).centers.length,0);
+console.log("PASS: automatic periodic SrTiO3, finite CH4 first shell, and incomplete shell.");

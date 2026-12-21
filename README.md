@@ -186,3 +186,7 @@ In **Polyhedra → Geometry → Rules**, choose **Default…** and select your V
 ### Materials and object transforms
 
 **Materials → Polyhedra** sets the finish of coordination polyhedron faces only. Existing center colors are retained unless Override color is on. **Objects → Transform** supports a uniform multiplier (slider or numeric input) alongside XYZ scale. Apply Transform commits the multiplier around the active object’s origin. Below it, **Material** adjusts that object’s finish without changing its color or opacity. Blender scene export includes supported finish parameters.
+
+### Automatic coordination polyhedra
+
+Open any supported structure file, then turn on **Polyhedra** (in the Atoms / Bonds quick menu or the Polyhedra panel) or press **Build polyhedra**. Rules mode uses matching explicit or imported rules first; otherwise it estimates the first non-planar coordination shell from Cartesian distances. The result is an estimate, not VESTA’s lookup table. Structures without a clear shell of at least four non-coplanar neighbors can legitimately show no polyhedra. Periodic images are used only on verified periodic axes. Set explicit rules for ambiguous sites.

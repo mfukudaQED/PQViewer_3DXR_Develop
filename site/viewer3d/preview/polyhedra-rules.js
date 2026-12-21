@@ -27,9 +27,9 @@ function checked(value){
 }
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
-function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},input){
+function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},input,{automatic=false}={}){
  const cfg=checked(input), enabled=cfg.rows.filter(r=>r.enabled);
- if(!enabled.length)throw Error("Add at least one enabled coordination rule.");
+ if(!enabled.length&&!automatic)throw Error("Add at least one enabled coordination rule.");
  const elements=new Set(atoms.map(x=>x.symbol));
  for(const r of enabled)if(!elements.has(r.center)||!elements.has(r.ligand))
   throw Error("Rule elements are not present in the current structure: "+r.center+"–"+r.ligand+".");
@@ -56,6 +56,62 @@ function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},inpu
  const bySymbol=new Map();
  atoms.forEach((a,i)=>{if(acceptAtom&&!acceptAtom(a,i))return;if(!bySymbol.has(a.symbol))bySymbol.set(a.symbol,[]);bySymbol.get(a.symbol).push(i);});
  const centers=[], links=new Map();
+ if(automatic){
+  // Estimate only the first shell. No vendor tables or format-specific presets.
+  const radius=4.5, terminal=new Set(["H","D","O","F","Cl","Br","I","At","N","S","Se","Te"]);
+  const visible=[...bySymbol.values()].flat(), bins=new Map();
+  const bucket=position=>position.map(x=>Math.floor(x/radius));
+  const padding=inv?.map(r=>Math.hypot(...r)*radius);
+  for(const j of visible){
+   each(axes.map(k=>inv?range(bounds[k][0]-frac[j][k]-(cfg.outside==="inside"?0:padding[k]),bounds[k][1]-frac[j][k]+(cfg.outside==="inside"?0:padding[k]),k):[0,0]),t=>{
+    if(cfg.outside==="inside"&&!inside(j,t))return;
+    const b=image(j,t), k=bucket(b.position).join(",");
+    if(!bins.has(k))bins.set(k,[]);
+    bins.get(k).push(b);
+   });
+  }
+  let comparisons=2_000_000;
+  for(const i of visible){
+   const sym=atoms[i].symbol;
+   if(sym==="H"||sym==="D"||(acceptCenter&&!acceptCenter(atoms[i],i)))continue;
+   each(axes.map(k=>inv?range(bounds[k][0]-frac[i][k],bounds[k][1]-frac[i][k],k):[0,0]),t=>{
+    if(!inside(i,t))return;
+    const a=image(i,t), grid=bucket(a.position), nearest=[];
+    for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+     const near=bins.get([grid[0]+x,grid[1]+y,grid[2]+z].join(","));
+     if(!near)continue;
+     for(const b of near){
+      if(--comparisons<0)throw Error("Automatic coordination is too large. Narrow the drawing bounds.");
+      const distance=Math.hypot(...a.position.map((v,k)=>v-b.position[k]));
+      if(distance>eps&&distance<=radius+eps)nearest.push({b,distance});
+     }
+    }
+    nearest.sort((x,y)=>x.distance-y.distance||x.b.key.localeCompare(y.b.key));
+    if(!nearest.length)return;
+    const min=nearest[0].distance;
+    // Prevent a neighboring cation from making a terminal ligand look like a second center.
+    if(terminal.has(sym)&&nearest.some(({b,distance})=>!terminal.has(b.symbol)&&distance<=1.20*min))return;
+    const unlike=nearest.filter(({b,distance})=>b.symbol!==sym&&terminal.has(b.symbol)&&!["H","D"].includes(b.symbol)&&distance<=1.35*min);
+    const pool=terminal.has(sym)||!unlike.length?nearest:nearest.filter(({b})=>b.symbol!==sym&&terminal.has(b.symbol)&&!["H","D"].includes(b.symbol));
+    const shell=[pool[0]];
+    for(let j=1;j<pool.length;j++){
+     const previous=pool[j-1].distance, current=pool[j].distance;
+     if(current-previous>Math.max(.14,.10*previous)||current>1.35*pool[0].distance+eps)break;
+     shell.push(pool[j]);
+    }
+    if(shell.length<4||shell.length>24)return; // Not an unambiguous, small coordination cage.
+    const ligands=shell.map(({b,distance})=>({...b,distance}));
+    if(centers.length>=6000)throw Error("Too many automatic polyhedra. Narrow the drawing bounds.");
+    centers.push({a,ligands});
+    for(const {b} of shell){
+     const key=[a.key,b.key].sort().join("|");
+     if(!links.has(key))links.set(key,{a,b});
+    }
+   });
+  }
+  return {centers,links:[...links.values()],automatic:true};
+ }
+
  for(const [center,idx] of bySymbol){
   const rules=enabled.filter(r=>r.center===center);if(!rules.length)continue;
   for(const i of idx){
@@ -208,7 +264,7 @@ function mount(root,callbacks){
   for(const [i,p] of boxes.entries())for(const [j,n] of p.entries())if(doc.activeElement!==n)n.value=draft.bounds[i][j];
   for(const k of Object.keys(toggles))toggles[k].checked=draft[k];
   for(const k of Object.keys(faceFlags))faceFlags[k].checked=!!c[k];
-  label.textContent=changed()?(callbacks.built()?"Unapplied rules · showing the last build":"Unapplied rules"):draft.rows.length?"":"Choose Default… or add a rule, then build polyhedra.";
+  label.textContent=changed()?(callbacks.built()?"Unapplied rules · showing the last build":"Unapplied rules"):draft.rows.length?"":"Automatic coordination. Add a rule to specify exact distances.";
  }
  function changed(){return JSON.stringify(draft)!==baseline;}
  function open(i,from){
@@ -249,13 +305,13 @@ function mount(root,callbacks){
    try{
     const fromProfile=useProfile();
     const proposed=fromProfile?matchVestaStyle(profile,callbacks.symbols()).rows:[];
-    if(!proposed.length&&(fromProfile||!draft.rows.length))throw Error(profile?"No matching default rules. Add a rule or choose another settings file.":"Choose Default… to load rules, or add a rule.");
+
     const cfg=checked(proposed.length?{...draft,rows:proposed}:draft);
     if(!callbacks.apply(cfg))throw Error("Rules were not applied. Check the status.");render();
    }
   catch(err){label.textContent=err.message;}
  },true);
- const api={render,changed};widgets.set(root,api);render();return api;
+ const api={render,changed,defaultRows:symbols=>profile?matchVestaStyle(profile,symbols).rows:[]};widgets.set(root,api);render();return api;
 }
 const glStates=new WeakMap();
 function draw(gl,view,proj,scene,flags,px){
