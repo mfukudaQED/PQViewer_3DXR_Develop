@@ -5015,7 +5015,7 @@ function mountNavigator(root,top,state){
   #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(select){
     display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:.4em;margin:0;
   }
-  #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label>select{width:100%;margin:0;padding-inline-start:.35em}
+  #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label>select{width:100%;min-inline-size:6.2em;margin:0;padding-inline-start:.35em}
   #controlPanel.panel.pqNavActive #materialsGroup>.grid>.subgrp>label:has(input[type=checkbox]){
     justify-content:flex-start;align-items:center;margin:0;min-block-size:var(--pqv-material-row);
   }

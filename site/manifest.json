@@ -1242,8 +1242,8 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 472455,
-      "sha256": "84348e6f824dd63bc942f31ddea18546a45f7337ac435ef57dee9ba43453522b"
+      "bytes": 472477,
+      "sha256": "86c387cb803faccdb882e91fe946a223f3ade96955085c75ba98d49fd95f5f21"
     },
     {
       "path": "viewer3d/preview/index.html",
@@ -1287,8 +1287,8 @@
     },
     {
       "path": "viewer3d/preview/pqca_objects.js",
-      "bytes": 125136,
-      "sha256": "9c70aa525f4463cfa626a79ed6f13376534a4e85e31d1a2c9cd85116964f14ab"
+      "bytes": 125321,
+      "sha256": "3f12693eb29dc7d26a167f85a8f4d9d295c39e48be6c343015d51a3b476987ee"
     },
     {
       "path": "viewer3d/preview/pqca_openmx_md_animation.js",
