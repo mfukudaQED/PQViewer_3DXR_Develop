@@ -88,11 +88,16 @@ export function createMaterialsRenderer(gl, program, sources) {
     cache.set(key, result);
     return result;
   }
+  function prepareStyles(input) {
+    const data = Object.fromEntries(Object.keys(sources).map(key => [key, style(input[key])]));
+    // Validate and link every pass without changing current uniforms.
+    const passes = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value && prepare(key)]));
+    return {data, passes};
+  }
   return {
-    apply(input) {
-      const data = Object.fromEntries(Object.keys(sources).map(key => [key, style(input[key])]));
-      // Validate and link every pass before changing the existing uniforms.
-      const passes = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value && prepare(key)]));
+    prepare: prepareStyles,
+    apply(input) { return this.applyPrepared(prepareStyles(input)); },
+    applyPrepared({data, passes}) {
       const previous = gl.getParameter(gl.CURRENT_PROGRAM);
       try {
         for (const [key, pass] of Object.entries(passes)) {

@@ -5,7 +5,7 @@
   font-style: normal;
   font-display: swap;
 }
-#topChrome {padding-top:36px; width:min(100%,var(--plotW)); box-sizing:border-box; container-type:inline-size}
+#topChrome {padding-top:36px; width:min(100%,var(--pqvWelcomeWidth,72vw)); box-sizing:border-box; container-type:inline-size}
 #drop.pqvWelcome {padding:0; border:0; margin:0; text-align:start; background:transparent}
 #drop.pqvWelcome[hidden], .pqvWelcomeError[hidden] {display:none!important}
 #drop.pqvWelcome.drag {outline:2px dashed var(--pqv-ui-accent,#6638a0);outline-offset:-2px;border-radius:12px}

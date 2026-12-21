@@ -1,13 +1,13 @@
 (() => {
 "use strict";
 const eps=1e-8, axes=[0,1,2];
-const defaults=()=>({mode:"unit",outside:"complete",bounds:[[0,1],[0,1],[0,1]],rows:[],vertices:true,centers:false,bonds:false,outsideAtoms:false});
+const defaults=()=>({mode:"display",outside:"complete",bounds:[[0,1],[0,1],[0,1]],rows:[],vertices:true,centers:false,bonds:false,outsideAtoms:false});
 const copy=x=>JSON.parse(JSON.stringify(x));
 function checked(value){
  const x=typeof value==="string"?JSON.parse(value):value;
  const d=defaults();
  if(!x||Object.keys(x).some(k=>!Object.hasOwn(d,k))||Object.keys(d).some(k=>k!=="outsideAtoms"&&!Object.hasOwn(x,k))||(Object.hasOwn(x,"outsideAtoms")&&typeof x.outsideAtoms!=="boolean")||
-    !["unit","custom"].includes(x.mode)||!["inside","complete"].includes(x.outside)||
+    !["unit","display","custom"].includes(x.mode)||!["inside","complete"].includes(x.outside)||
     !["vertices","centers","bonds"].every(k=>typeof x[k]==="boolean")||
     !Array.isArray(x.bounds)||x.bounds.length!==3||
     !x.bounds.every(b=>Array.isArray(b)&&b.length===2&&b.every(z=>Number.isFinite(z)&&Math.abs(z)<=1e4)&&b[0]<=b[1])||
@@ -27,7 +27,7 @@ function checked(value){
 }
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
-function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},input,{automatic=false}={}){
+function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom,displayBounds=[[0,1],[0,1],[0,1]]},input,{automatic=false}={}){
  const cfg=checked(input), enabled=cfg.rows.filter(r=>r.enabled);
  if(!enabled.length&&!automatic)throw Error("Add at least one enabled coordination rule.");
  const elements=new Set(atoms.map(x=>x.symbol));
@@ -37,7 +37,8 @@ function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},inpu
  if(hasCell&&(!Number.isFinite(determinant)||Math.abs(determinant)<1e-10))throw Error("Invalid lattice for periodic coordination.");
  if(!hasCell&&cfg.mode==="custom")throw Error("Custom fractional bounds require a verified structure cell.");
  const inv=hasCell?[cross(B,C),cross(C,A),cross(A,B)].map(r=>r.map(z=>z/determinant)):null;
- const bounds=cfg.mode==="unit"?[[0,1],[0,1],[0,1]]:cfg.bounds;
+ const bounds=cfg.mode==="custom"?cfg.bounds:cfg.mode==="display"?displayBounds:[[0,1],[0,1],[0,1]];
+  if(!Array.isArray(bounds)||bounds.length!==3||!bounds.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)&&b[0]<=b[1]))throw Error("Invalid display bounds.");
  const frac=atoms.map(a=>inv?inv.map(r=>dot(r,a.position.map((v,i)=>v-origin[i]))):null);
  const inside=(j,t)=>!inv||bounds.every(([l,h],i)=>frac[j][i]+t[i]>=l-eps&&frac[j][i]+t[i]<=h+eps);
  const range=(lo,hi,k)=>!pbc[k]?[0,0]:[Math.ceil(lo-eps),Math.floor(hi+eps)];
@@ -98,6 +99,22 @@ function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},inpu
      const previous=pool[j-1].distance, current=pool[j].distance;
      if(current-previous>Math.max(.14,.10*previous)||current>1.35*pool[0].distance+eps)break;
      shell.push(pool[j]);
+    }
+    // Extend a flat or incomplete first shell by one nearby ligand group.
+    // Preserve distinct shells in already three-dimensional environments.
+    const rank3=items=>{
+     if(items.length<4)return false;
+     const p=items[0].b.position, rel=items.slice(1).map(x=>x.b.position.map((v,k)=>v-p[k]));
+     return rel.some((u,i)=>rel.slice(i+1).some((v,j)=>rel.slice(i+j+2).some(w=>Math.abs(dot(cross(u,v),w))>1e-8)));
+    };
+    if(shell.length>=3&&!rank3(shell)&&shell.length<pool.length){
+     const next=pool[shell.length], last=shell[shell.length-1].distance;
+     const species=new Set(shell.map(x=>x.b.symbol));
+     if(next.distance<=1.30*pool[0].distance+eps&&next.distance-last<=Math.max(.20,.22*last)&&species.has(next.b.symbol)){
+      const group=pool.slice(shell.length).filter(x=>x.distance<=next.distance+Math.max(.05,.03*next.distance)&&species.has(x.b.symbol));
+      const extended=[...shell,...group];
+      if(extended.length<=24&&rank3(extended))shell.push(...group);
+     }
     }
     if(shell.length<4||shell.length>24)return; // Not an unambiguous, small coordination cage.
     const ligands=shell.map(({b,distance})=>({...b,distance}));
@@ -202,7 +219,7 @@ function mount(root,callbacks){
   }catch(err){source.textContent=err.message;}
  };
  const bounds=e("details",null,{open:true,class:"pqvRulesBoundary"});bounds.append(e("summary","Boundary"));
- const unit=select([["unit","Unit cell"],["custom","Custom"]]),outside=select([["complete","Complete ligands"],["inside","Inside only"]]);
+ const unit=select([["display","Displayed supercell"],["unit","Unit cell"],["custom","Custom"]]),outside=select([["complete","Complete ligands"],["inside","Inside only"]]);
  const limits=e("div",null,{class:"pqvRulesAxes"});
  const boxes=axes.map((i)=>{
   const axis="xyz"[i], l=number(0,axis+" minimum"), h=number(1,axis+" maximum");

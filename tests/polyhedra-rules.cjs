@@ -52,6 +52,16 @@ a.equal(one.centers[0].ligands.length,4);
 a.equal(one.centers[0].ligands.every(x=>x.shift.join()==="0,0,0"),true);
 a.equal(solve({...box,atoms:molecule.slice(0,4),hasCell:false,pbc:[false,false,false]},defaults(),{automatic:true}).centers.length,0);
 console.log("PASS: automatic periodic SrTiO3, finite CH4 first shell, and incomplete shell.");
+const primitive=perovskite.slice(0,5);
+const small={...box,cell:[[3.9,0,0],[0,3.9,0],[0,0,3.9]],atoms:primitive,displayBounds:[[0,2],[0,2],[0,2]]};
+const expanded=solve(small,defaults(),{automatic:true});
+a.equal(expanded.centers.filter(x=>x.a.symbol==="Sr"&&x.ligands.length===12).length,27);
+a.equal(expanded.centers.filter(x=>x.a.symbol==="Ti"&&x.ligands.length===6).length,8);
+a.equal(solve(small,{...defaults(),mode:"unit"},{automatic:true}).centers.length,9);
+const distorted=[{symbol:"Ti",position:[0,0,0]},...[[2,0,0],[-2,0,0],[0,2,0],[0,-2,0],[0,0,2.3],[0,0,-2.3]].map(position=>({symbol:"O",position}))];
+const oct=solve({...box,atoms:distorted,hasCell:false,pbc:[false,false,false]},defaults(),{automatic:true});
+a.equal(oct.centers.find(x=>x.a.symbol==="Ti").ligands.length,6);
+console.log("PASS: displayed supercell bounds, explicit unit cell, distorted TiO6.");
 
 const oldDisplay=defaults();delete oldDisplay.outsideAtoms;
 a.equal(checked(oldDisplay).outsideAtoms,false);

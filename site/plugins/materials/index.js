@@ -11,6 +11,23 @@ const original = () => ({preset: "original", override: false, color: "#c3cbd6",
   roughness: 0.5, metallic: 0});
 const originalFinishes = () => ({atoms: original(), bonds: original(), polyhedra: original()});
 let saved = originalFinishes();
+const targets = ["atoms", "bonds", "polyhedra"];
+function checkedFinishes(value) {
+  if (!value || typeof value!=="object" || Array.isArray(value) ||
+      Object.keys(value).length!==targets.length || !targets.every(k=>Object.hasOwn(value,k))) throw Error("Invalid saved Materials");
+  const result={};
+  for (const key of targets) {
+    const v=value[key];
+    if (!v || typeof v!=="object" || Array.isArray(v) ||
+        Object.keys(v).length!==5 || !["preset","override","color","roughness","metallic"].every(k=>Object.hasOwn(v,k)) ||
+        !["original","matte","gloss","metal","custom"].includes(v.preset) || typeof v.override!=="boolean" ||
+        typeof v.color!=="string" || !/^#[0-9a-f]{6}$/i.test(v.color) ||
+        ![v.roughness,v.metallic].every(x=>Number.isFinite(x)&&x>=0&&x<=1)) throw Error("Invalid saved Material: "+key);
+    result[key]={...v};
+  }
+  return result;
+}
+const stylesOf = finishes => Object.fromEntries(targets.map(key=>[key,appearance(finishes[key])]));
 
 function appearance(value) {
   if (value.preset === "original") return null;
@@ -44,16 +61,13 @@ function mountEditor(ctx, root, bridge) {
     message.textContent = "";
     for (const update of sync) update();
     try {
-      const {atoms, bonds, polyhedra} = next;
-      const styles = {atoms: appearance(atoms), bonds: appearance(bonds), polyhedra: appearance(polyhedra)};
-      if (Object.values(styles).some(Boolean)) {
-        if (await bridge.apply(styles) === false) return;
-      } else bridge.clear();
+      const styles = stylesOf(next);
+      if (await bridge.apply(styles) === false) return;
       if (ticket === generation) saved = next;
     } catch (error) {
       if (ticket !== generation) return;
-      bridge.clear();
-      draft = saved = originalFinishes();
+      // Shader preparation is atomic; keep every previously committed finish.
+      draft = saved;
       for (const update of sync) update();
       message.textContent = "Materials unavailable: " + error.message;
     }
@@ -153,8 +167,23 @@ function mountEditor(ctx, root, bridge) {
   addTarget("polyhedra", "Polyhedra");
   grid.append(message);
   root.append(group);
+  const view = Object.freeze({
+    capture:()=>checkedFinishes(saved),
+    get pending(){return draft!==saved;},
+    async prepare(value){
+      if(draft!==saved)throw Error("Wait for Materials to finish");
+      const next=value===undefined?originalFinishes():checkedFinishes(value),ticket=generation;
+      const prepared=await bridge.prepareView(stylesOf(next));
+      return {valid:()=>window.pqvMaterialsView===view&&ticket===generation&&prepared.valid(),commit(){
+        if(window.pqvMaterialsView!==view||ticket!==generation||!prepared.valid())throw Error("Materials changed during View restore");
+        prepared.commit();generation++;draft=saved=next;for(const update of sync)update();
+      }};
+    }
+  });
+  window.pqvMaterialsView=view;
   ctx.resources.own(() => {
     generation++;
+    if(window.pqvMaterialsView===view)delete window.pqvMaterialsView;
     group.remove();
     bridge.clear();
   });

@@ -737,14 +737,8 @@
   new ResizeObserver(position).observe(plot);
   window.addEventListener("resize",position);
   window.pqvViewportQuickSync = scheduleSync;
-  // The toolbar mounts after the first fit; honor the final phone header height.
-  function fitPhonePlot(){
-    if(!pqvPhoneViewport() || S.config.plotManualSize)return;
-    fitPlotToViewport(false,false);
-    pqcaRequestRender();
-  }
-  new ResizeObserver(fitPhonePlot).observe($("topChrome"));
-  fitPhonePlot();
+  // The common fit transaction measures the final header after mounting.
+  pqvRequestLayoutFit();
   observeLayers();
   position();
 })();

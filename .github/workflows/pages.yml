@@ -22,10 +22,10 @@ jobs:
 
           root = Path("site")
           raw = (root / "manifest.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == "1d8591446f120c0f3c8d7aac544949d69b5b73b90225451656f4fe63838ae979"
+          assert hashlib.sha256(raw).hexdigest() == "2eb66eafe71f067ed9fc0fd13dd0cf82bddae19714df3e4e73e748a7c8c3f895"
           data = json.loads(raw)
           assert data["schemaVersion"] == 1
-          assert data["candidateId"] == "develop-polyhedra-outside-atoms-20261221-01"
+          assert data["candidateId"] == "develop-r1-r5-20261221-01"
           assert data["status"] == "TEST VERSION"
           assert data["deployAllowed"] is False
           assert data["candidateOnly"] is True

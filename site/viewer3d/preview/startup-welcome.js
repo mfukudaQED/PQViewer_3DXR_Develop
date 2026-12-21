@@ -107,11 +107,7 @@
     refit();
   });
   function refit() {
-    requestAnimationFrame(() => {
-      if (document.body.classList.contains("chromeHidden")) return;
-      if (typeof fitPlotToViewport === "function") fitPlotToViewport(false, false);
-      if (typeof pqcaRequestRender === "function") pqcaRequestRender();
-    });
+    if (typeof pqvRequestLayoutFit === "function") pqvRequestLayoutFit();
   }
   addEventListener("pqv:welcome-structure-loaded", () => {
     const alreadyCompact = drop.classList.contains("is-compact");
