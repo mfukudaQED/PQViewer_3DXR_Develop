@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-supercell-autofit-20261221-01",
+  "candidateId": "develop-bond-grid-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1262,8 +1262,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 884900,
-      "sha256": "eb142670ecebf930d7979621b56aa29906344d863cb9720bcf698306333456a1"
+      "bytes": 886697,
+      "sha256": "3c5b0af8e49910471012ff8b9db4c4f95ef7b7aac0373d9ef000ab2d882e2e49"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
