@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-polyhedra-grid-20261221-01",
+  "candidateId": "develop-camera-edge-batch-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1262,8 +1262,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 889310,
-      "sha256": "2af234a791a4cd4255ba1339dafb2af5df622ed87bba9aa3cf9c98ae17f72690"
+      "bytes": 889836,
+      "sha256": "0efeb1d2f5a7b7f63bf993fd366fe05ef2e24759b7cf96a8512df306e3401344"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
