@@ -63,11 +63,13 @@ function readObjects(runtime, enabled) {
   for (const object of runtime.state.items) {
     if (!object.visible) continue;
     const {id, name, type, transform, geometry: g, appearance} = object;
+    const finish = appearance.material ? {roughness: appearance.material.roughness,
+      metallic: appearance.material.metallic} : {};
     const meshEdges = (type === "plane" || type === "polyhedron") && (g.showEdges || g.showGrid);
     if (appearance.opacity <= 0 && !meshEdges) continue;
     const entry = {id, name: name || type, type, transform: {
       position: transform.position.slice(), rotation: transform.rotation.slice(), scale: transform.scale.slice()
-    }, ...style(appearance.color, appearance.opacity)};
+    }, ...style(appearance.color, appearance.opacity), ...finish};
     if (type === "sphere") entry.radii = [g.radius, g.radius, g.radius];
     else if (type === "ellipsoid") entry.radii = g.radii.slice();
     else if (type === "cylinder") entry.dimensions = [g.radius, g.length];
@@ -76,7 +78,7 @@ function readObjects(runtime, enabled) {
     else if (type === "plane" || type === "polyhedron") {
       const mesh = runtime.renderer.exportObjectGeometry(object);
       entry.vertices = group(mesh.vertices, 3);
-      entry.parts = g.showFaces === false || appearance.opacity <= 0 ? [] : [{triangles: group(mesh.indices, 3), ...style(appearance.color, appearance.opacity)}];
+      entry.parts = g.showFaces === false || appearance.opacity <= 0 ? [] : [{triangles: group(mesh.indices, 3), ...style(appearance.color, appearance.opacity), ...finish}];
       entry.singleSided = type === "plane" && !g.doubleSided;
       if (meshEdges && (g.edgeColor?.[3] ?? 1) > 0) {
         entry.edges = {indices: group(mesh.edges, 2), widthPx: g.edgeWidth || 1,
@@ -90,7 +92,7 @@ function readObjects(runtime, enabled) {
       entry.parts = ["positive", "negative"].flatMap(key => {
         const rgba = g[key + "Color"];
         return mesh[key].length && rgba[3] > 0 ? [{triangles: group(mesh[key], 3),
-          ...style(rgba, rgba[3] * appearance.opacity)}] : [];
+          ...style(rgba, rgba[3] * appearance.opacity), ...finish}] : [];
       });
       if (!entry.parts.length) continue;
     } else {

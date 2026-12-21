@@ -1035,6 +1035,9 @@ export function createPanelOwner({getState,snapshot,snapshotJSON=null,getControl
           if(!exact(a,["action","id","field","value"]))return false;
           const row=[...panel.querySelectorAll(".pqcaObjectRow")].find(x=>x.dataset.id===a.id);
           if(a.action==="select")return !!row&&a.field===null&&typeof a.value==="boolean";
+          if(a.action==="material")return !!row&&panel.querySelector("#pqcaObjTransformEditor")?.dataset.objectId===a.id&&
+            available("pqcaObjFinish")&&(a.field==="preset"?["original","matte","gloss","metal","custom"].includes(a.value):
+            ["roughness","metallic"].includes(a.field)&&Number.isFinite(a.value)&&a.value>=0&&a.value<=1);
           if(a.action==="property")return !!row&&Object.entries(objectRowFields).some(([cl,f])=>f===a.field&&row.querySelector("."+cl));
           if(["transform","reset","mesh","orbital"].includes(a.action))return !!row&&Object.entries(objectButtons).some(([id,v])=>a.action===v&&available(id))&&panel.querySelector("#pqcaObjTransformEditor")?.dataset.objectId===a.id;
           return a.id===null&&a.field===null&&(Object.entries(objectButtons).some(([id,v])=>a.action===v&&available(id))||Object.entries(objectClassButtons).some(([cl,v])=>a.action===v&&panel.querySelector("."+cl+":not(:disabled)")))&&(a.action==="add"?typeof a.value==="string"&&[...getControl("pqcaObjType").options].some(o=>o.value===a.value):a.value===null);
@@ -1415,7 +1418,14 @@ export function startLegacyPanelClient(local=window){
     if(!submit("panel.search",{query:el.value},root))delete root.dataset.pqcaSearchDraft;
   }
   function input(e){if(!e.isTrusted||!root.contains(e.target))return;
-    if(kind==="control"&&e.target.closest("#pqcaObjTransformEditor")){if(!root.dataset.pqcaObjectDraft){root.dataset.pqcaObjectDraft=root.dataset.pqcaRevision;}}
+    if(kind==="control"&&e.target.closest("#pqcaObjTransformEditor")){
+      const el=e.target, id=el.id.match(/^pqcaObj(Uniform|Roughness|Metallic)(Range|Value)$/);
+      if(id&&Number.isFinite(el.valueAsNumber)&&el.validity.valid){
+        const other=root.querySelector("#pqcaObj"+id[1]+(id[2]==="Range"?"Value":"Range"));
+        if(other)other.value=el.value;
+      }
+      if(!root.dataset.pqcaObjectDraft)root.dataset.pqcaObjectDraft=root.dataset.pqcaRevision;
+    }
     if(kind==="control"&&e.target.id==="controlSearchInput"){submitSearch();return;}
     if(kind==="selection"&&selectedColorFields.includes(e.target.id)){
       root.dataset.pqcaColorDraft="1";
@@ -1460,7 +1470,12 @@ export function startLegacyPanelClient(local=window){
     if(kind==="control"&&el.closest(".pqcaObjectRow")){
       const field=Object.keys(objectRowFields).find(cl=>el.classList.contains(cl));if(field)submit("objects.control",{action:"property",id:el.closest(".pqcaObjectRow").dataset.id,field:objectRowFields[field],value:controlSettingValue(el)},root);return;
     }
-    if(kind==="control"&&el.closest("#pqcaObjTransformEditor"))return;
+    if(kind==="control"&&el.closest("#pqcaObjTransformEditor")){
+      const editor=el.closest("#pqcaObjTransformEditor"), material=el.id.match(/^pqcaObj(Roughness|Metallic)(Range|Value)$/);
+      const field=el.id==="pqcaObjFinish"?"preset":material?.[1].toLowerCase();
+      if(field&&editor.dataset.objectId&&el.validity.valid)submit("objects.control",{action:"material",id:editor.dataset.objectId,field,value:controlSettingValue(el)},root);
+      return;
+    }
     if(kind==="control"&&structureCropSetting(el.id)){if(!beginAsync("crop.setting",{id:el.id,value:controlSettingValue(el)}))local.alert("Crop setting unavailable");return;}
     if(kind==="control"&&el.dataset.pqvUserSetting==="1"){if(!beginAsync("userPlugin.setting",{id:el.id,value:controlSettingValue(el)}))local.alert("Plugin setting unavailable");return;}
     if(kind==="control"&&baderFields.includes(el.id)){if(!beginAsync("bader.setting",{id:el.id,value:controlSettingValue(el)}))local.alert("Bader setting unavailable");return;}
@@ -1604,7 +1619,7 @@ export function startLegacyPanelClient(local=window){
           if(["transform","reset","mesh","orbital"].includes(action)){
             id=editor?.dataset.objectId;const group=action==="mesh"?editor?.querySelector(".pqcaPhase3Geometry"):action==="orbital"?editor?.querySelector(".pqcaPhase4Geometry"):editor;
             if(!group||!id)return;
-            if(action!=="reset")value=Object.fromEntries([...group.querySelectorAll("input[id],select[id]")].filter(el=>action!=="transform"||/^pqca(?:Pos|Rot|Scale|Geo)\d$/.test(el.id)).map(el=>[el.id,controlSettingValue(el)]));
+            if(action!=="reset")value=Object.fromEntries([...group.querySelectorAll("input[id],select[id]")].filter(el=>action!=="transform"||/^pqca(?:Pos|Rot|Scale|Geo)\d$|^pqcaObjUniformValue$/.test(el.id)).map(el=>[el.id,controlSettingValue(el)]));
             if(root.dataset.pqcaObjectDraft){if(queued.length>=32)return;const revision=JSON.parse(root.dataset.pqcaObjectDraft);queued.push({action:"objects.control",args:{action,id,field:null,value},revision});pump();return;}
           }
           submit("objects.control",{action,id,field:null,value},root);return;

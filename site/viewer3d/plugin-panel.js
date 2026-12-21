@@ -3490,6 +3490,19 @@ function mountNavigator(root,top,state){
   #controlPanel.panel.pqNavActive #pqcaObjectsPanel #pqcaObjTransformEditor {
     min-width:0;row-gap:6px;
   }
+   #pqcaObjectsPanel .pqObjScalar,#pqcaObjectsPanel .pqObjPreset {
+     display:grid;grid-template-columns:minmax(5.05em,max-content) minmax(0,1fr) minmax(0,5.25ch);
+     flex:1 0 100%;width:100%;gap:.45em;min-width:0;align-items:center;
+   }
+   #pqcaObjectsPanel .pqObjPreset {grid-template-columns:minmax(5.05em,max-content) minmax(0,1fr)}
+   #pqcaObjectsPanel .pqObjScalar>label,#pqcaObjectsPanel .pqObjPreset>label {margin:0!important;font-weight:600}
+   #pqcaObjectsPanel .pqObjScalar>input,#pqcaObjectsPanel .pqObjPreset>select {
+     min-width:0!important;max-width:100%;width:100%!important;margin:0!important;box-sizing:border-box;
+   }
+   #pqcaObjectsPanel .pqObjScalar>input[type=number] {appearance:textfield;text-align:right;font-variant-numeric:tabular-nums;padding-inline:.2em}
+   #pqcaObjectsPanel .pqObjScalar>input[type=number]::-webkit-inner-spin-button {appearance:none}
+   #pqcaObjectsPanel .pqObjScalar>input[type=range] {accent-color:var(--purple)}
+   #pqcaObjectsPanel .pqObjMaterial {flex:1 0 100%;min-width:0;width:100%;display:grid;gap:.45em;box-sizing:border-box}
   #controlPanel.panel.pqNavActive #pqcaObjectsPanel .pqObjEditorName {
     display:block!important;flex:1 0 100%;min-width:0;overflow-wrap:anywhere;color:var(--pqv-ui-muted,var(--ink));
   }
