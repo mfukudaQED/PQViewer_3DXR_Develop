@@ -46,7 +46,9 @@
   width:min(232px,calc(100% - 16px));display:grid;gap:2px 6px;
   grid-template-columns:auto minmax(0,1fr);
 }
-.pqvOpacityPanel {width:min(172px,calc(100% - 16px))}
+.pqvOpacityPanel {width:min(246px,calc(100% - 16px))}
+.pqvOpacityPanel .pqvQuickRange {grid-template-columns:5.8em minmax(0,1fr) auto}
+.pqvQuickOpacityLabel {white-space:nowrap}
 .pqvViewportLegend {width:min(220px,calc(100% - 16px));padding:6px 10px}
 .pqvViewportLegendList {display:grid;gap:0;list-style:none;margin:2px 0 0;padding:0}
 .pqvViewportLegendList > li {margin:0;padding:0}

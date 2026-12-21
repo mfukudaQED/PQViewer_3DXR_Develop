@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-auto-polyhedra-20261221-02",
+  "candidateId": "develop-polyhedra-quick-opacity-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1347,13 +1347,13 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
-      "bytes": 19547,
-      "sha256": "daaceb2b0d99fe92c0bd99264755e33b7d9897d4e80f4cb70318767d82ce082c"
+      "bytes": 19671,
+      "sha256": "7b58eb8cc1a7a32056e466a8458ae15bc91b7e962a8503574fa4aeffd9926bbd"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 39376,
-      "sha256": "7bd06ff856fd9d1907d7d98389e5dbc58bfade06320c7eb5bbfc6c746a13087c"
+      "bytes": 40041,
+      "sha256": "051963c203b19fc91e626af32d2ba82a4317bbaa97506ae575f0c53608b25490"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",

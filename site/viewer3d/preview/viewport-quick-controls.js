@@ -37,7 +37,7 @@
   const toolbarItems = [
     [$("plotAtomLabelBtn"), "Atom labels"], [cell, "Supercell"],
     [$("plotLatticeBtn"), "Lattice visibility"], [bz, "Brillouin zone (BZ)"],
-    [atoms, "Atom/Bonds"], [opacity, "Structure opacity"],
+    [atoms, "Atom/Bonds"], [opacity, "Opacity"],
     [$("plotProjectionBtn"), "Projection"], [$("plotAutoSpinBtn"), "Auto spin"],
     [$("plotMousePresetBtn"), "Mouse preset"]
   ];
@@ -108,6 +108,7 @@
   }
 
   function display(id, value) {
+    if (id === "polyOpacity") return window.pqcaLocalPolySettings?.("polyhedra.setting.polyOpacity",{value:Math.min(1,value)});
     const input = $(id);
     if (!input || !window.pqcaLocalDisplay) return false;
     if (input.type === "checkbox") input.checked = value;
@@ -427,6 +428,7 @@
     number.onchange = () => commit(number.valueAsNumber);
     number.onkeydown = e => { if (e.key === "Enter") number.blur(); };
     ranges.set(id,{row, number, slider, max, multiplier, decimals, optional});
+    return row;
   }
   const aPanel = panel(atoms,"Atom/Bonds","pqvAtomsPanel");
   toggle(aPanel,"showAtoms","Atoms");
@@ -465,7 +467,17 @@
     periodic.append(control);
   }
   aPanel.append(periodic);
-  range(panel(opacity,"Opacity","pqvOpacityPanel"),"structureOpacity","Opacity",100,1,100,"%");
+  const opacityPanel = panel(opacity,"Opacity","pqvOpacityPanel");
+  const opacityRange = (id,caption,commitOnly=false) => {
+    const row = range(opacityPanel,id,caption+" opacity",100,1,100,"%",null,commitOnly);
+    const label = document.createElement("label");
+    label.className = "pqvQuickOpacityLabel";
+    label.htmlFor = "pqvQuickRange-"+id;
+    label.textContent = caption;
+    row.prepend(label);
+  };
+  opacityRange("structureOpacity","Structure");
+  opacityRange("polyOpacity","Polyhedra",true);
 
   const helpPanel = panel(help,"Toolbar icons","pqvViewportLegend");
   const legend = document.createElement("ul");
@@ -599,11 +611,12 @@
       }
       for (const [id,r] of ranges) {
         if (r.slider.isQuickDraft?.()) continue;
-        const value = Number(c[id]) * r.multiplier;
+        const poly = id === "polyOpacity";
+        const value = Number(poly ? pqvPolyEnsureState().config.opacity : c[id]) * r.multiplier;
         if (!Number.isFinite(value)) continue;
         const max = Math.max(r.max, value);
         r.row.hidden = id === "bondWorldRadius" && c.bondStyle === "line";
-        r.slider.disabled = r.number.disabled = Boolean(r.optional && !c[r.optional]);
+        r.slider.disabled = r.number.disabled = poly ? !polyhedraEnabled() : Boolean(r.optional && !c[r.optional]);
         if (r.slider.max !== String(max)) r.slider.max = String(max);
         if (id === "bondFactor") r.number.removeAttribute("max");
         else if (r.number.max !== String(max)) r.number.max = String(max);
