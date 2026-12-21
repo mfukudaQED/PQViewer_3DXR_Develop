@@ -114,8 +114,14 @@
     });
   }
   addEventListener("pqv:welcome-structure-loaded", () => {
-    if (drop.hidden) return;
-    drop.hidden = true;
+    const alreadyCompact = drop.classList.contains("is-compact");
+    const hadError = !error.hidden;
+    error.hidden = true;
+    error.classList.remove("is-pending");
+    error.textContent = "";
+    if (alreadyCompact && !hadError) return;
+    drop.classList.add("is-compact");
+    drop.parentElement.classList.add("has-compact-welcome");
     if (dialog.open) dialog.close();
     refit();
   });

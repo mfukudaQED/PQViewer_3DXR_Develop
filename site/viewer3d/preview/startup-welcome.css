@@ -65,3 +65,48 @@
 
 #topChrome > #drop.pqvWelcome:not([hidden]) {display:block}
 .pqvWelcomeError.is-pending {visibility:hidden}
+
+/* Reuse the reserved top strip after importing a structure. */
+#topChrome.has-compact-welcome {padding-top:0}
+.pqvWelcome.is-compact .pqvWelcomeCard {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:6px;
+  min-height:36px;
+  padding:0 6px 0 8px;
+  border-radius:9px;
+}
+.pqvWelcome.is-compact .pqvWelcomeBrand {gap:7px}
+.pqvWelcome.is-compact .pqvWelcomeBrand > div {min-width:0}
+.pqvWelcome.is-compact .pqvWelcomeBrand img {width:27px;height:27px}
+.pqvWelcome.is-compact #pqvWelcomeTitle {
+  font-size:17px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.pqvWelcome.is-compact .pqvWelcomeBrand p,
+.pqvWelcome.is-compact .pqvWelcomeDropNote,
+.pqvWelcome.is-compact .pqvWelcomeActions button > span:last-child {display:none}
+.pqvWelcome.is-compact .pqvWelcomeActions {grid-template-columns:repeat(3,34px);gap:2px}
+.pqvWelcome.is-compact .pqvWelcomeActions button {min-height:34px;padding:0;gap:0;border-radius:6px}
+.pqvWelcome.is-compact .pqvWelcomeIcon {width:25px;height:25px;border-radius:7px}
+.pqvWelcome.is-compact .pqvWelcomeIcon svg {width:17px;height:17px}
+.pqvWelcome.is-compact .pqvWelcomeError {margin-bottom:6px}
+@media (pointer:coarse), (max-width:600px) {
+  .pqvWelcome.is-compact .pqvWelcomeActions {grid-template-columns:repeat(3,44px);gap:0}
+  .pqvWelcome.is-compact .pqvWelcomeActions button {min-height:44px}
+}
+
+/* On phones, keep the utility dock inside the plot's top-right corner.
+   Offset the default plot overlays so their hit areas cannot overlap it. */
+@media (max-width:600px) {
+  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) #pqcaPanelToggleDock {
+    top:calc(max(8px,env(safe-area-inset-top)) + 50px);
+  }
+  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .modeButtons {top:42px}
+  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .actionButtons {top:78px}
+  body:not(.chromeHidden):has(#topChrome.has-compact-welcome) .plotBox .viewGizmo {top:42px}
+}
+@media (min-width:601px) {
+  #topChrome.has-compact-welcome {max-width:calc(100% - 224px)}
+}
