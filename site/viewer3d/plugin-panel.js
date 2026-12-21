@@ -2483,11 +2483,11 @@ function mountNavigator(root,top,state){
   });
   scene.setAttribute("aria-controls",layers.id);
   railIcon(scene,"layers","Scene Layers");
-  let launcherButton=null;
+  let launcherButton=null,shortcutsOnFirstOpen=true;
   if(doc===document){
-    launcherButton=add(rail,"Plugin launcher",()=>{closeRailNames();});
-    const gridIcon=managerGlyph('<rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>');
-    railIcon(launcherButton,"panel","Plugin launcher");launcherButton.firstElementChild.outerHTML=gridIcon;
+    launcherButton=add(rail,"Shortcuts",()=>{closeRailNames();});
+    const gridIcon=managerGlyph('<path d="M6.5 2.7 7.65 5.05 10.25 5.43 8.37 7.26 8.82 9.85 6.5 8.63 4.18 9.85 4.63 7.26 2.75 5.43 5.35 5.05Z" stroke-linejoin="round"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>');
+    railIcon(launcherButton,"panel","Shortcuts");launcherButton.firstElementChild.outerHTML=gridIcon;
     const subpanels=[
       ["isosurface","Isosurface","field","Isosurface","pqviewerShowIso","layers"],
       ["slice","Slice","field","Slice","pqvSlicePanel","layers"],
@@ -2533,7 +2533,10 @@ function mountNavigator(root,top,state){
         refresh();root.scrollTop=0;
       }
     });
-    root.addEventListener("toggle",()=>{if(!root.open)launcher.dismiss();});
+    root.addEventListener("toggle",()=>{
+      if(!root.open)launcher.dismiss();
+      else if(shortcutsOnFirstOpen)refresh();
+    });
   }
 
   function thumbnail(id){
@@ -3979,7 +3982,7 @@ function mountNavigator(root,top,state){
       }
     }
     for(const b of rail.querySelectorAll("[data-nav-key]")){
-      press(b,enabled&&layers.hidden&&b.dataset.navKey===current);
+      press(b,enabled&&layers.hidden&&!root.classList.contains("pqLauncherShowing")&&b.dataset.navKey===current);
        const quick=quickIcons[b.dataset.navKey];
       if(quick&&!b.dataset.sharedIcon){
         const source=document.getElementById(quick)?.querySelector("svg");
@@ -4023,6 +4026,12 @@ function mountNavigator(root,top,state){
     if(headingText){
       const heading=appearanceActive?"Colors":"Colors / theme";
       if(headingText.textContent!==heading)headingText.textContent=heading;
+    }
+    // Wait for the first open on layouts that start with the Control Panel closed.
+    if(launcher&&shortcutsOnFirstOpen&&root.open&&enabled){
+      shortcutsOnFirstOpen=false;
+      launcher.open();
+      return;
     }
     launcher?.refresh();
     sync();size();

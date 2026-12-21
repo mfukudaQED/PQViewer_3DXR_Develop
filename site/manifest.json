@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-plugin-launcher-20261221-01",
+  "candidateId": "develop-shortcuts-startup-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1247,8 +1247,8 @@
     },
     {
       "path": "viewer3d/plugin-launcher.js",
-      "bytes": 12927,
-      "sha256": "a6f0021919d2bc270604a58bf429d280b0d0a0b8d09468f334c34ac13bbb2880"
+      "bytes": 13001,
+      "sha256": "fec0bdd57f5413de08c42a743d69d724da0213a8678baa5d52810b98f372d676"
     },
     {
       "path": "viewer3d/plugin-navigator.css",
@@ -1257,8 +1257,8 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 267251,
-      "sha256": "1a086a4f05d1979013875c5ed12115aa5cecf98b0fe546b010f6e88d22bbcd3a"
+      "bytes": 267677,
+      "sha256": "017bb8f223f148aacbaae3bea58a75c8e63091a90028795dbf957a4e02f1cf6a"
     },
     {
       "path": "viewer3d/preview/index.html",

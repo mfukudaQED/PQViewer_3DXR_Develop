@@ -12,7 +12,7 @@ export function mountPluginLauncher(doc,host,opener,services){
   sheet.className="pqLauncher";
   sheet.setAttribute("aria-labelledby","pqvLauncherTitle");
   sheet.innerHTML=`
-    <header><h2 id="pqvLauncherTitle">Plugins</h2><div class="pqLauncherButtons">
+    <header><h2 id="pqvLauncherTitle">Shortcuts</h2><div class="pqLauncherButtons">
       <button type="button" data-l-action="close" aria-label="Close launcher">×</button>
     </div></header>
     <div data-l-view="launch" class="pqLauncherGrid" aria-label="My plugins"></div>
@@ -46,9 +46,9 @@ export function mountPluginLauncher(doc,host,opener,services){
     <p data-l-status role="status"></p>`;
   const inline=doc.createElement("section");
   inline.className="pqLauncherInline";inline.hidden=true;
-  inline.setAttribute("aria-label","Plugin launcher");
+  inline.setAttribute("aria-label","Shortcuts");
   const inlineHead=doc.createElement("header");
-  inlineHead.innerHTML='<h2>Plugins</h2><div class="pqLauncherButtons"><button type="button" data-l-inline-edit>Customize</button><button type="button" data-l-inline-close aria-label="Close launcher">×</button></div>';
+  inlineHead.innerHTML='<h2>Shortcuts</h2><div class="pqLauncherButtons"><button type="button" data-l-inline-edit>Customize</button><button type="button" data-l-inline-close aria-label="Close launcher">×</button></div>';
   const launch=sheet.querySelector('[data-l-view="launch"]');
   inline.append(inlineHead,launch);host.append(inline);
   doc.body.append(sheet);
@@ -91,7 +91,7 @@ export function mountPluginLauncher(doc,host,opener,services){
   function render(){
     const editing=draft!==null;
     sheet.classList.toggle("pqLauncherEditing",editing);
-    title.textContent="Customize Launcher";
+    title.textContent="Customize Shortcuts";
     edit.hidden=!editing;
     if(!editing){
       launch.replaceChildren(...visibleOrder().map(id=>tile(id,"launch")));
@@ -167,9 +167,13 @@ export function mountPluginLauncher(doc,host,opener,services){
   }
   opener.setAttribute("aria-expanded","false");
   const customize=inline.querySelector("[data-l-inline-edit]");
+  function open(){
+    if(!inline.hidden)return;
+    readEntries();render();showInline(true);
+  }
   opener.addEventListener("click",()=>{
     if(!inline.hidden){showInline(false);return;}
-    readEntries();render();showInline(true);customize.focus({preventScroll:true});
+    open();customize.focus({preventScroll:true});
   });
   inline.addEventListener("click",e=>{
     const b=e.target.closest("button");
@@ -252,6 +256,7 @@ export function mountPluginLauncher(doc,host,opener,services){
   });
   sheet.addEventListener("dragend",()=>{drag=null;clearDrop();});
   return {
+    open,
     dismiss(){if(sheet.open)closeEditor();if(!inline.hidden)showInline(false);},
     refresh(){if(!inline.hidden&&!sheet.open){readEntries();render();}}
   };
