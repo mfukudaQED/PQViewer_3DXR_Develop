@@ -178,3 +178,7 @@ Searchは初期状態で右上の虫眼鏡のみ表示。Navigatorは初期状�
 ## 科学構造データ入出力 — Develop (IO-S7)
 
 XYZ/ExtXYZ、CIF、OpenMX、VASP、Quantum ESPRESSO、順序付きOPTIMADE構造等の12読込形式と7書出形式に対応。対応する大容量計算出力はローカルFile/Blobから読み込めます。File / Data、ドラッグ＆ドロップを利用してください。ローカルCLI/MCPでは形式一覧、構造検査、版付きJSON snapshot、構造書出が可能。実stdio通信を確認済みですが、PagesはMCPサーバーではありません。幾何中心の交換を対象とし、計算再開用全データ、外部DB自動検索、OPTIMADE混合占有、snapshot逆読込には未対応です。詳細は自動化ガイドを参照してください。
+
+### VESTA の配位設定を使う
+
+**Polyhedra → Geometry → Rules** の **VESTA settings…** から、手元の VESTA の `style/default.ini` または `style.ini` を選びます。設定はこのブラウザー・サイト内に保存され、アップロードや配布物への同梱は行いません。ルールが空のとき、**Build polyhedra** は対象構造に含まれる元素ペアのうち、方向付き・多面体有効の設定に記録された最小・最大距離を使います。自動ルールは Build ごとに現在の構造と再照合します。行を編集すると現在の一覧は手動ルールになり、上書きされません。表示スタイル、サイトラベル指定、再帰的な結合補完は読み込みません。

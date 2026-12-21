@@ -21,3 +21,17 @@ a.equal(run(params,{rows:[{...rule,polyhedron:false}]}).centers.length,0);
 a.throws(()=>checked({...defaults(),rows:[{...rule,min:1}]}),/Invalid/);
 a.throws(()=>run(params,{mode:"custom",bounds:[[-9999,9999],[-9999,9999],[-9999,9999]],rows:[{...rule,max:100}]}),/too large|Too many ligands/);
 console.log("PASS: skew cell, axis-specific PBC, inside/completion, union, bond-only, validation, resource limit.");
+
+const {parseVestaStyle,matchVestaStyle}=c.window.PQVPolyRules;
+const fixture="\uFEFFSTYLE\r\nSBOND\r\n1 Xx O 0.10000 2.53721 0 1 1 0 1\r\n2 Yy O 0 1.9 0 1 0 0 1\r\n3 Zz O 0 3.17 0 2 1 0 1\r\n0 0 0 0\r\n";
+const scanned=parseVestaStyle(fixture);
+const selected=matchVestaStyle(scanned,["Xx","Yy","Zz","O"]);
+a.equal(selected.rows.length,1);
+a.equal(selected.rows[0].min,0.1);
+a.equal(selected.rows[0].max,2.53721);
+a.equal(selected.skipped,2);
+a.equal(matchVestaStyle(scanned,["Xx"]).rows.length,0);
+a.throws(()=>parseVestaStyle(fixture.replace("2.53721","2junk")),/Invalid distance/);
+a.throws(()=>parseVestaStyle(fixture.replace("0 0 0 0","")),/Missing/);
+a.throws(()=>parseVestaStyle("not a VESTA style"),/No SBOND/);
+console.log("PASS: VESTA settings parse, exact distances, structure filtering, malformed input.");

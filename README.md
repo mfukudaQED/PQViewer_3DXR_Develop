@@ -178,3 +178,7 @@ Search now starts as a magnifying-glass button in the Control Panel header. Navi
 ## Scientific structure I/O — Develop (IO-S7)
 
 Supports 12 structure readers including XYZ/ExtXYZ, CIF, OpenMX, VASP, Quantum ESPRESSO, and ordered OPTIMADE resources, with seven geometry writers. Large supported calculation outputs can be read through the local File/Blob path. Use File / Data or drag and drop; local CLI/MCP support format discovery, paged structure inspection, versioned JSON snapshots and geometry export. MCP stdio was tested; the hosted page is not an MCP endpoint. Geometry-only exchange, not full calculation restart or automatic database queries. Disordered OPTIMADE entries and native snapshot re-import are not supported. See the automation guide.
+
+### Using VESTA coordination settings
+
+In **Polyhedra → Geometry → Rules**, choose **VESTA settings…** and select your VESTA `style/default.ini` or `style.ini`. The file is read in your browser and saved locally for that browser/site, not uploaded or bundled. With an empty rule list, **Build polyhedra** uses matching directional, polyhedron-enabled element pairs and their min/max distances. Rules generated from the profile are matched again on Build; editing a rule keeps the current list as manual rules, which are not replaced. This does not import rendering styles, site-label rules, or recursive bond completion.

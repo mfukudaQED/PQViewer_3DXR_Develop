@@ -36,3 +36,6 @@ dialog.pqvRulesDialog{width:min(350px,calc(100vw - 20px));max-width:100%;padding
 #controlPanel #polyhedraPanel .pqvPolyRulesActive :is(#buildPolyhedraBtn,#clearPolyhedraBtn){flex:0 1 auto!important;min-width:0}
 #controlPanel #polyhedraPanel .pqvPolyRulesActive .pqvPolyOutputRow:not(.pqvPolyReportRow){grid-template-columns:max-content max-content;justify-content:start}
 #controlPanel #polyhedraPanel .pqvPolyRulesActive .pqvPolyOutputRow:not(.pqvPolyReportRow)>span{display:none}
+
+.pqvRulesHeader{flex-wrap:wrap;column-gap:0.4em;row-gap:0.3em}
+.pqvRulesHeader>strong{margin-inline-end:auto}

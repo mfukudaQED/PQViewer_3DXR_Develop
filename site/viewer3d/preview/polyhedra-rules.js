@@ -88,6 +88,31 @@ function solve({atoms,cell,origin,hasCell,pbc,keys,acceptCenter,acceptAtom},inpu
  }
  return {centers,links:[...links.values()]};
 }
+const vestaKey="pqv.polyhedra.vesta-style.v1";
+const elementToken=/^[A-Z][a-z]{0,2}$/;
+function parseVestaStyle(raw){
+ if(typeof raw!=="string"||raw.length>524288)throw Error("VESTA settings file is too large.");
+ const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/), start=lines.findIndex(line=>line.trim()==="SBOND");
+ if(start<0)throw Error("No SBOND table. Choose VESTA style.ini or style/default.ini.");
+ const out=[];let end=false;
+ for(let i=start+1;i<lines.length;i++){
+  const line=lines[i].trim();if(!line)continue;
+  const p=line.split(/\s+/);
+  if(/^0(?:\s+0)*$/.test(line)){end=true;break;}
+  if(p.length!==10||!/^[1-9]\d*$/.test(p[0])||!p.slice(5).every(s=>/^[0-9]+$/.test(s)))throw Error("Unsupported VESTA SBOND row "+(i+1)+".");
+  const [center,ligand]=p.slice(1,3), min=Number(p[3]), max=Number(p[4]);
+  if(!p.slice(3,5).every(x=>/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(x))||!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<min||max<=0||max>100)throw Error("Invalid distance on VESTA row "+(i+1)+".");
+  out.push({center,ligand,min,max,directional:p[5]==="0"&&p[6]==="1",polyhedron:p[7]==="1"});
+  if(out.length>4096)throw Error("Too many VESTA rows.");
+ }
+ if(!end||!out.length)throw Error("Missing or empty VESTA SBOND table.");
+ return out;
+}
+function matchVestaStyle(profile,symbols){
+ const have=new Set(symbols), matches=profile.filter(r=>have.has(r.center)&&have.has(r.ligand)), live=matches.filter(r=>r.directional&&r.polyhedron&&elementToken.test(r.center)&&elementToken.test(r.ligand));
+ const rows=[...new Map(live.map(r=>[JSON.stringify([r.center,r.ligand,r.min,r.max]),r])).values()].map((r,i)=>({id:"vesta-auto-"+(i+1),center:r.center,ligand:r.ligand,min:r.min,max:r.max,polyhedron:true,enabled:true}));
+ return {rows,skipped:matches.length-live.length};
+}
 const widgets=new WeakMap();
 function mount(root,callbacks){
  if(!root)return null;
@@ -102,6 +127,24 @@ function mount(root,callbacks){
  for(const x of ["Center","Ligand","Range (Å)",""])hr.append(e("th",x,{scope:"col"}));
  const thead=e("thead");thead.append(hr);table.append(thead,list);
  const block=e("div",null,{class:"pqvRulesHeader"}),add=btn("+ Add rule","Add rule");block.append(e("strong","Rules"),add);
+ const styleFile=e("input",null,{type:"file",accept:".ini,text/plain",hidden:true}), loadStyle=btn("VESTA settings…"), source=e("div",null,{role:"status",class:"pqvRulesState"});
+ let profile=null, sourceName="";
+ try{
+  const saved=JSON.parse(doc.defaultView.localStorage.getItem(vestaKey)||"null");
+  if(saved){profile=parseVestaStyle(saved.data);sourceName=saved.name;}
+ }catch{}
+ loadStyle.onclick=()=>styleFile.click();
+ styleFile.onchange=async()=>{
+  const file=styleFile.files[0];styleFile.value="";
+  if(!file)return;
+  try{
+   if(file.size>524288)throw Error("VESTA settings file is too large.");
+   const data=await file.text(), entries=parseVestaStyle(data);
+   profile=entries;sourceName=file.name;render();
+   try{doc.defaultView.localStorage.setItem(vestaKey,JSON.stringify({data,name:sourceName}));}
+   catch{source.textContent+=" · This session only.";}
+  }catch(err){source.textContent=err.message;}
+ };
  const bounds=e("details",null,{open:true,class:"pqvRulesBoundary"});bounds.append(e("summary","Boundary"));
  const unit=select([["unit","Unit cell"],["custom","Custom"]]),outside=select([["complete","Complete ligands"],["inside","Inside only"]]);
  const limits=e("div",null,{class:"pqvRulesAxes"});
@@ -121,7 +164,8 @@ function mount(root,callbacks){
   const input=e("input",null,{type:"checkbox"});faceFlags[k]=input;
   const row=e("label");row.append(input,e("span",t));style.insertBefore(row,style.querySelector("label"));
  }
- root.append(block,table,bounds,style,label);
+ block.insertBefore(loadStyle,add);
+ root.append(block,styleFile,source,table,bounds,style,label);
  const modal=e("dialog",null,{class:"pqvRulesDialog","aria-labelledby":"pqvRulesEditTitle"});
  const head=e("h2","Edit rule",{id:"pqvRulesEditTitle"}),form=e("form");
  const center=select([]),ligand=select([]),min=number(0),max=number(2.4);
@@ -133,6 +177,16 @@ function mount(root,callbacks){
  const actions=e("div",null,{class:"pqvRulesActions"}),remove=btn("Remove"),cancel=btn("Cancel"),save=e("button","Save rule",{type:"submit",class:"pqvRulesPrimary"}),error=e("p",null,{role:"alert"});
  actions.append(remove,cancel,save);form.append(controls,checks,error,actions);modal.append(head,form);doc.body.append(modal);
  let draft, baseline="", displayedMode, edit=-1, trigger;
+ const isAuto=r=>/^vesta-auto-[1-9][0-9]*$/.test(r.id);
+ const useProfile=()=>!!profile&&draft.rows.every(isAuto);
+ function keepAsManual(){
+  const ids=new Set(draft.rows.map(r=>r.id));
+  for(const r of draft.rows.filter(isAuto)){
+   let id="kept-"+r.id;
+   while(ids.has(id))id="r-"+Math.random().toString(36).slice(2);
+   r.id=id;ids.add(id);
+  }
+ }
  function render(){
   const c=callbacks.get(), sig=JSON.stringify(c.ruleSet);
   if(!draft||baseline!==sig||displayedMode!==c.mode){draft=copy(c.ruleSet);baseline=sig;displayedMode=c.mode;}
@@ -143,6 +197,8 @@ function mount(root,callbacks){
   }
   const set=doc.getElementById("polySetCentersBtn");if(set)set.hidden=!root.hidden;
   root.closest(".foldTabBody").classList.toggle("pqvPolyRulesActive",!root.hidden);
+  const matches=profile?matchVestaStyle(profile,callbacks.symbols()):null;
+  source.textContent=matches?sourceName+" · "+matches.rows.length+" matching polyhedra rules"+(matches.skipped?" · "+matches.skipped+" bond-only or unsupported rules skipped":"")+(!useProfile()?" · Existing rules kept":matches.rows.length?" · Build to use":""):"";
   list.replaceChildren();
   for(const [i,r] of draft.rows.entries()){
    const tr=e("tr");for(const x of [r.center,r.ligand,r.min+"–"+r.max])tr.append(e("td",x));
@@ -168,12 +224,12 @@ function mount(root,callbacks){
  add.onclick=()=>open(-1,add);
  cancel.onclick=()=>modal.close();
  modal.addEventListener("close",()=>{if(trigger?.isConnected)trigger.focus({preventScroll:true});else add.focus({preventScroll:true});});
- remove.onclick=()=>{draft.rows.splice(edit,1);modal.close();render();};
+ remove.onclick=()=>{draft.rows.splice(edit,1);keepAsManual();modal.close();render();};
  form.onsubmit=event=>{
   event.preventDefault();
   const row={id:edit<0?"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6):draft.rows[edit].id,center:center.value,ligand:ligand.value,min:min.valueAsNumber,max:max.valueAsNumber,polyhedron:poly.checked,enabled:active.checked};
   if(!Number.isFinite(row.min)||!Number.isFinite(row.max)||row.min<0||row.min>row.max||row.max<=0){error.textContent="Enter 0 ≤ Min ≤ Max, with Max greater than zero.";return;}
-  if(edit<0){if(draft.rows.length>=64){error.textContent="At most 64 rules can be added.";return;}draft.rows.push(row);}else draft.rows[edit]=row;
+  if(edit<0){if(draft.rows.length>=64){error.textContent="At most 64 rules can be added.";return;}draft.rows.push(row);}else draft.rows[edit]=row; keepAsManual();
   modal.close();render();
  };
  unit.onchange=()=>{draft.mode=unit.value;render();};outside.onchange=()=>{draft.outside=outside.value;render();};
@@ -190,7 +246,13 @@ function mount(root,callbacks){
   if(callbacks.get().mode!=="rules")return;
   event.preventDefault();event.stopImmediatePropagation();
   for(const [i,p] of boxes.entries())if(draft.mode==="custom")for(const [j,n] of p.entries())draft.bounds[i][j]=n.valueAsNumber;
-  try{const cfg=checked(draft);if(!callbacks.apply(cfg))throw Error("Rules were not applied. Check the status.");render();}
+   try{
+    const fromProfile=useProfile();
+    const proposed=fromProfile?matchVestaStyle(profile,callbacks.symbols()).rows:[];
+    if(!proposed.length&&(fromProfile||!draft.rows.length))throw Error(profile?"No matching VESTA polyhedra rules. Add a rule or choose another profile.":"Add a rule or load VESTA settings first.");
+    const cfg=checked(proposed.length?{...draft,rows:proposed}:draft);
+    if(!callbacks.apply(cfg))throw Error("Rules were not applied. Check the status.");render();
+   }
   catch(err){label.textContent=err.message;}
  },true);
  const api={render,changed};widgets.set(root,api);render();return api;
@@ -237,5 +299,5 @@ function release(gl){
  const st=glStates.get(gl);if(!st)return;
  gl.deleteBuffer(st.b);gl.deleteVertexArray(st.vao);gl.deleteProgram(st.p);glStates.delete(gl);
 }
-window.PQVPolyRules=Object.freeze({defaults,checked,solve,mount,draw,csv,release});
+window.PQVPolyRules=Object.freeze({defaults,checked,solve,mount,draw,csv,release,parseVestaStyle,matchVestaStyle});
 })();
