@@ -325,8 +325,8 @@ precision highp float;in vec4 vColor;in vec2 vQuad;in vec3 vCenterView;in float 
     }
     function bindMaterial(o){
       const material=editor.querySelector('.pqObjMaterial'), preset=material.querySelector('#pqcaObjFinish');
-      const r=bindScalar('pqcaObjRoughness',v=>apply('custom',v,metal.value.valueAsNumber));
-      const metal=bindScalar('pqcaObjMetallic',v=>apply('custom',r.value.valueAsNumber,v));
+      const r=bindScalar('pqcaObjRoughness',v=>M.ui.applyMaterial(o.id,'roughness',v));
+      const metal=bindScalar('pqcaObjMetallic',v=>M.ui.applyMaterial(o.id,'metallic',v));
       function refresh(){
         const f=o.appearance.material;
         preset.value=f?.preset||'original';
@@ -348,7 +348,7 @@ precision highp float;in vec4 vColor;in vec2 vQuad;in vec3 vCenterView;in float 
         if(id!==o.id||o.locked||!M.state.items.includes(o))throw Error('Stale or locked object material');
         let finish;
         if(k==='preset'&&['original','matte','gloss','metal','custom'].includes(v)){
-          finish=finishPresets[v]||[r.value.valueAsNumber,metal.value.valueAsNumber];
+          finish=finishPresets[v]||[o.appearance.material?.roughness??.5,o.appearance.material?.metallic??0];
           apply(v,...finish);
         }else if(['roughness','metallic'].includes(k)&&Number.isFinite(v)&&v>=0&&v<=1){
           finish=o.appearance.material||{roughness:.5,metallic:0};
@@ -372,7 +372,7 @@ precision highp float;in vec4 vColor;in vec2 vQuad;in vec3 vCenterView;in float 
         if(!uniform.value.validity.valid||!Number.isFinite(factor)||factor<.1||factor>3){status('Uniform scale must be between 0.10 and 3.00.');return;}
         const scaled=[0,1,2].map(i=>Math.max(1e-5,num(editor.querySelector('#pqcaScale'+i).value,o.transform.scale[i]))*factor);
         if(scaled.some(v=>!Number.isFinite(v)||v<1e-5||v>1e9)){status('Object scale is outside the supported range.');return;}
-        o.transform.position=[0,1,2].map(i=>num(editor.querySelector('#pqcaPos'+i).value,o.transform.position[i]));o.transform.rotation=eulerToQuat([0,1,2].map(i=>num(editor.querySelector('#pqcaRot'+i).value,e[i])));o.transform.scale=scaled;const v=i=>num(editor.querySelector('#pqcaGeo'+i)&&editor.querySelector('#pqcaGeo'+i).value,1);if(o.type==='sphere')o.geometry.radius=Math.max(1e-5,v(0));if(o.type==='ellipsoid')o.geometry.radii=[v(0),v(1),v(2)].map(x=>Math.max(1e-5,x));if(o.type==='cylinder'){o.geometry.radius=Math.max(1e-5,v(0));o.geometry.length=Math.max(1e-5,v(1));}if(o.type==='arrow'){o.geometry.length=Math.max(1e-5,v(0));o.geometry.shaftRadius=Math.max(1e-5,v(1));o.geometry.headRadius=Math.max(1e-5,v(2));o.geometry.headLength=clamp(v(3),1e-5,o.geometry.length);}if(o.type==='box')o.geometry.size=[v(0),v(1),v(2)].map(x=>Math.max(1e-5,x));dirty();};
+        o.transform.position=[0,1,2].map(i=>num(editor.querySelector('#pqcaPos'+i).value,o.transform.position[i]));const angles=[0,1,2].map(i=>num(editor.querySelector('#pqcaRot'+i).value,e[i]));if(angles.some((v,i)=>v!==e[i]))o.transform.rotation=eulerToQuat(angles);o.transform.scale=scaled;const v=i=>num(editor.querySelector('#pqcaGeo'+i)&&editor.querySelector('#pqcaGeo'+i).value,1);if(o.type==='sphere')o.geometry.radius=Math.max(1e-5,v(0));if(o.type==='ellipsoid')o.geometry.radii=[v(0),v(1),v(2)].map(x=>Math.max(1e-5,x));if(o.type==='cylinder'){o.geometry.radius=Math.max(1e-5,v(0));o.geometry.length=Math.max(1e-5,v(1));}if(o.type==='arrow'){o.geometry.length=Math.max(1e-5,v(0));o.geometry.shaftRadius=Math.max(1e-5,v(1));o.geometry.headRadius=Math.max(1e-5,v(2));o.geometry.headLength=clamp(v(3),1e-5,o.geometry.length);}if(o.type==='box')o.geometry.size=[v(0),v(1),v(2)].map(x=>Math.max(1e-5,x));dirty();};
       editor.querySelector('#pqcaResetTransform').onclick=()=>M.history?.capture?M.history.capture('object-reset',M.ui.resetTransform):M.ui.resetTransform();M.ui.resetTransform=()=>{if((global.pqcaLegacyWriterBoundary?.cropActive()||global.pqcaSourceBoundary?.busy())){const el=document.getElementById('pqcaObjStatus');if(el)el.textContent=global.pqcaLegacyWriterBoundary?.cropActive()?'Finish structure crop first':'Busy structure owner';return ;}o.transform.position=pivot();o.transform.rotation=[0,0,0,1];o.transform.scale=[1,1,1];dirty();};
     }
 
