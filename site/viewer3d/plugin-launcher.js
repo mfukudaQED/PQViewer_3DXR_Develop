@@ -12,7 +12,7 @@ export function mountPluginLauncher(doc,host,opener,services){
   sheet.className="pqLauncher";
   sheet.setAttribute("aria-labelledby","pqvLauncherTitle");
   sheet.innerHTML=`
-    <header><h2 id="pqvLauncherTitle">Shortcuts</h2><div class="pqLauncherButtons">
+    <header><h2 id="pqvLauncherTitle">Quick Access</h2><div class="pqLauncherButtons">
       <button type="button" data-l-action="close" aria-label="Close launcher">×</button>
     </div></header>
     <div data-l-view="launch" class="pqLauncherGrid" aria-label="My plugins"></div>
@@ -46,9 +46,9 @@ export function mountPluginLauncher(doc,host,opener,services){
     <p data-l-status role="status"></p>`;
   const inline=doc.createElement("section");
   inline.className="pqLauncherInline";inline.hidden=true;
-  inline.setAttribute("aria-label","Shortcuts");
+  inline.setAttribute("aria-label","Quick Access");
   const inlineHead=doc.createElement("header");
-  inlineHead.innerHTML='<h2>Shortcuts</h2><div class="pqLauncherButtons"><button type="button" data-l-inline-edit>Customize</button><button type="button" data-l-inline-close aria-label="Close launcher">×</button></div>';
+  inlineHead.innerHTML='<h2>Quick Access</h2><div class="pqLauncherButtons"><button type="button" data-l-inline-edit>Customize</button><button type="button" data-l-inline-close aria-label="Close launcher">×</button></div>';
   const launch=sheet.querySelector('[data-l-view="launch"]');
   inline.append(inlineHead,launch);host.append(inline);
   doc.body.append(sheet);
@@ -91,7 +91,7 @@ export function mountPluginLauncher(doc,host,opener,services){
   function render(){
     const editing=draft!==null;
     sheet.classList.toggle("pqLauncherEditing",editing);
-    title.textContent="Customize Shortcuts";
+    title.textContent="Customize Quick Access";
     edit.hidden=!editing;
     if(!editing){
       launch.replaceChildren(...visibleOrder().map(id=>tile(id,"launch")));

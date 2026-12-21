@@ -2485,9 +2485,9 @@ function mountNavigator(root,top,state){
   railIcon(scene,"layers","Scene Layers");
   let launcherButton=null,shortcutsOnFirstOpen=true;
   if(doc===document){
-    launcherButton=add(rail,"Shortcuts",()=>{closeRailNames();});
+    launcherButton=add(rail,"Quick Access",()=>{closeRailNames();});
     const gridIcon=managerGlyph('<path d="M6.5 2.7 7.65 5.05 10.25 5.43 8.37 7.26 8.82 9.85 6.5 8.63 4.18 9.85 4.63 7.26 2.75 5.43 5.35 5.05Z" stroke-linejoin="round"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>');
-    railIcon(launcherButton,"panel","Shortcuts");launcherButton.firstElementChild.outerHTML=gridIcon;
+    railIcon(launcherButton,"panel","Quick Access");launcherButton.firstElementChild.outerHTML=gridIcon;
     const subpanels=[
       ["isosurface","Isosurface","field","Isosurface","pqviewerShowIso","layers"],
       ["slice","Slice","field","Slice","pqvSlicePanel","layers"],
