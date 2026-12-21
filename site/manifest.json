@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-bond-grid-20261221-01",
+  "candidateId": "develop-polyhedra-grid-20261221-01",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -342,8 +342,8 @@
     },
     {
       "path": "plugins/polyhedra/geometry.js",
-      "bytes": 3506,
-      "sha256": "eac7b38088eccd6831c8cf0a2ace7d1002b8bf27310b51254ca795c11a92ced6"
+      "bytes": 3852,
+      "sha256": "429d57d5457d5b492c978eb78b6329c00f6808cd9cb22a30018e4e1cc3feaeaa"
     },
     {
       "path": "plugins/polyhedra/index.js",
@@ -1262,8 +1262,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 886697,
-      "sha256": "3c5b0af8e49910471012ff8b9db4c4f95ef7b7aac0373d9ef000ab2d882e2e49"
+      "bytes": 889310,
+      "sha256": "2af234a791a4cd4255ba1339dafb2af5df622ed87bba9aa3cf9c98ae17f72690"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",

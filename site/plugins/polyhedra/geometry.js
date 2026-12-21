@@ -24,22 +24,31 @@ function pqvPolySupportFaces(points){
   }
   return faces;
 }
-function network(S,cfg,centers,ligands,base){
-  const ranges=cfg.usePeriodic?[-1,0,1]:[0],raw=[];
-  for(const p of base){
+function network(S,cfg,centers,ligands,base,search){
+  const ranges=cfg.usePeriodic?[-1,0,1]:[0],raw=[],keys=new Map();
+  function* allCenters(){
     for(let j=0;j<S.atoms.length;j++){
       const a=S.atoms[j];if(!a||!centers.has(a.symbol))continue;
       for(const ix of ranges)for(const iy of ranges)for(const iz of ranges){
-        const t=[ix,iy,iz];
-        if(j===p.centerAtomIndex&&ix===0&&iy===0&&iz===0)continue;
-        const c2=v3add(a.position,pqvPolyNetworkCenterShift(t));
-        if(v3len(v3sub(c2,p.center))>2*(Number(cfg.cutoff)||2.6)+1e-6)continue;
-        const lig2=pqvPolyNetworkFindLigands(j,t,cfg,ligands);if(lig2.length<3)continue;
-        const set2=new Set(lig2.map(x=>x.key));
-        const shared=p.ligands.filter(x=>set2.has(x.key));
-        const relation=pqvPolyNetworkRelation(shared);if(!relation)continue;
-        raw.push({from:p.centerAtomIndex,to:j,toShift:t,fromCenter:p.center,toCenter:c2,relation,shared,weight:pqvPolyNetworkRelationWeight(relation)});
+        const shift=[ix,iy,iz];yield [j,{shift,offset:pqvPolyNetworkCenterShift(shift)}];
       }
+    }
+  }
+  const cut=2*(Number(cfg.cutoff)||2.6)+1e-6;
+  for(const p of base){
+    for(const [j,{shift:t,offset}] of search?search.candidateCenters(p.center):allCenters()){
+      if(j===p.centerAtomIndex&&t.every(v=>v===0))continue;
+      const c2=v3add(S.atoms[j].position,offset);
+      if(v3len(v3sub(c2,p.center))>cut)continue;
+      const key=`${j}|${t.join(',')}`;
+      if(!keys.has(key)){
+        const ls=search?search.findLigands(j,t):pqvPolyNetworkFindLigands(j,t,cfg,ligands);
+        keys.set(key,ls.length>=3?new Set(ls.map(x=>x.key)):null);
+      }
+      const set2=keys.get(key);if(!set2)continue;
+      const shared=p.ligands.filter(x=>set2.has(x.key));
+      const relation=pqvPolyNetworkRelation(shared);if(!relation)continue;
+      raw.push({from:p.centerAtomIndex,to:j,toShift:t,fromCenter:p.center,toCenter:c2,relation,shared,weight:pqvPolyNetworkRelationWeight(relation)});
     }
   }
   const best=new Map();
