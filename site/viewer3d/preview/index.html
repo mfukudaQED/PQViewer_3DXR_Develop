@@ -1214,22 +1214,24 @@ void main(){vec2 ndc=((gl_FragCoord.xy-uViewportOrigin)/uViewport)*2.0-1.0;vec3 
 let atomProg,lineProg,bondProg,isoProg,fieldArrowProg,fieldAstroidProg,fieldTensorShapeProg;try{atomProg=program(atomVS,atomFS);lineProg=program(lineVS,lineFS);isoProg=program(isoVS,isoFS);bondProg=program(bondVS,bondFS);fieldArrowProg=program(fieldArrowVS,fieldArrowFS);fieldAstroidProg=program(fieldAstroidVS,fieldAstroidFS);fieldTensorShapeProg=program(fieldTensorShapeVS,fieldTensorShapeFS)}catch(e){console.error(e);alert(e.message)}
 // Official plugin only: swap compiled programs, never mutate structure buffers.
 const baseAtomProgram=atomProg,baseBondProgram=bondProg;
-let materialPass=null,materialGeneration=0,appliedMaterialStyles={atoms:null,bonds:null};
+const emptyMaterialStyles=()=>({atoms:null,bonds:null,polyhedra:null});
+let materialPass=null,materialGeneration=0,polyMaterialProgram=null,appliedMaterialStyles=emptyMaterialStyles();
 window.pqvMaterialsBridge=Object.freeze({
-  get active(){return atomProg!==baseAtomProgram||bondProg!==baseBondProgram;},
-  snapshot(){const {atoms,bonds}=appliedMaterialStyles;return {atoms:atoms&&{...atoms},bonds:bonds&&{...bonds}};},
+  get active(){return atomProg!==baseAtomProgram||bondProg!==baseBondProgram||!!polyMaterialProgram;},
+  snapshot(){return Object.fromEntries(Object.entries(appliedMaterialStyles).map(([key, value])=>[key,value&&{...value}]));},
   async apply(styles){
-    if(!styles?.atoms&&!styles?.bonds){window.pqvMaterialsBridge.clear();return true;}
+    if(!styles?.atoms&&!styles?.bonds&&!styles?.polyhedra){window.pqvMaterialsBridge.clear();return true;}
     const generation=++materialGeneration;
     if(!materialPass){
       const {createMaterialsRenderer}=await import('../materials-renderer.js');
       if(generation!==materialGeneration)return false;
-      materialPass=createMaterialsRenderer(gl,program,{atoms:[atomVS,atomFS],bonds:[bondVS,bondFS]});
+      materialPass=createMaterialsRenderer(gl,program,{atoms:[atomVS,atomFS],bonds:[bondVS,bondFS],polyhedra:[polyFaceVS,polyFaceFS]});
     }
     const next=materialPass.apply(styles);
     atomProg=next.atoms||baseAtomProgram;
     bondProg=next.bonds||baseBondProgram;
-    appliedMaterialStyles={atoms:next.atoms?{...styles.atoms}:null,bonds:next.bonds?{...styles.bonds}:null};
+    polyMaterialProgram=next.polyhedra||null;
+    appliedMaterialStyles=Object.fromEntries(Object.keys(emptyMaterialStyles()).map(key=>[key,next[key]?{...styles[key]}:null]));
     pqcaRequestRender();
     return true;
   },
@@ -1240,7 +1242,8 @@ window.pqvMaterialsBridge=Object.freeze({
     bondProg=baseBondProgram;
     materialPass?.dispose();
     materialPass=null;
-    appliedMaterialStyles={atoms:null,bonds:null};
+    polyMaterialProgram=null;
+    appliedMaterialStyles=emptyMaterialStyles();
     if(changed)pqcaRequestRender();
   }
 });
@@ -2224,9 +2227,11 @@ function pqvPolyReadLightingControls(){const l=pqvPolyEnsureLightingConfig();con
 function pqvPolyWriteLightingControls(){const l=pqvPolyEnsureLightingConfig();const set=(id,v)=>{const e=$(id);if(e)e.value=v;};set('polyLightMode',l.mode);set('polyLightAmbient',l.ambient);set('polyLightDiffuse',l.diffuse);set('polyLightFill',l.fill);set('polyLightSpecular',l.specular);set('polyLightRim',l.rim);}
 function pqvPolyLightingModeInt(mode){return mode==='camera'?1:(mode==='world'?2:0);}
 let pqvPolyFaceColorProg=null;
-function pqvPolyEnsureFaceColorProgram(){if(pqvPolyFaceColorProg)return pqvPolyFaceColorProg;const vs=`#version 300 es
-precision highp float;layout(location=0)in vec3 aPosition;layout(location=1)in vec3 aNormal;layout(location=3)in vec4 aColor;uniform mat4 uView;uniform mat4 uProj;uniform vec3 uEye;out vec3 vNormal;out vec3 vWorld;out vec4 vColor;void main(){vWorld=aPosition;vNormal=normalize(aNormal);vColor=aColor;gl_Position=uProj*uView*vec4(vWorld,1.0);}`;const fs=`#version 300 es
-precision highp float;in vec3 vNormal;in vec3 vWorld;in vec4 vColor;uniform vec3 uEye;uniform int uLightMode;uniform float uAmbient;uniform float uDiffuse;uniform float uFill;uniform float uSpecular;uniform float uRim;out vec4 outColor;void main(){vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;vec3 vv=normalize(uEye-vWorld);vec3 worldL=normalize(vec3(0.32,0.56,0.76));vec3 camL=vv;vec3 l=(uLightMode==1)?camL:((uLightMode==2)?worldL:normalize(mix(worldL,camL,0.55)));vec3 fillDir=(uLightMode==1)?normalize(vec3(-vv.x*0.6+0.2,-vv.y*0.4+0.2,vv.z)):normalize(vec3(-0.45,-0.20,0.55));float diff=max(dot(n,l),0.0);float fillDiff=max(dot(n,fillDir),0.0);float spec=pow(max(dot(reflect(-l,n),vv),0.0),36.0);float rim=pow(1.0-max(dot(n,vv),0.0),2.2);float facing=0.72+0.28*max(dot(n,vv),0.0);vec3 base=vColor.rgb;vec3 col=base*(uAmbient+uDiffuse*diff+uFill*fillDiff)*facing+vec3(uSpecular*spec)+vec3(uRim*rim);outColor=vec4(col,vColor.a);}`;pqvPolyFaceColorProg=program(vs,fs);return pqvPolyFaceColorProg;}
+const polyFaceVS=`#version 300 es
+precision highp float;layout(location=0)in vec3 aPosition;layout(location=1)in vec3 aNormal;layout(location=3)in vec4 aColor;uniform mat4 uView;uniform mat4 uProj;uniform vec3 uEye;out vec3 vNormal;out vec3 vWorld;out vec4 vColor;void main(){vWorld=aPosition;vNormal=normalize(aNormal);vColor=aColor;gl_Position=uProj*uView*vec4(vWorld,1.0);}`;
+const polyFaceFS=`#version 300 es
+precision highp float;in vec3 vNormal;in vec3 vWorld;in vec4 vColor;uniform vec3 uEye;uniform int uLightMode;uniform float uAmbient;uniform float uDiffuse;uniform float uFill;uniform float uSpecular;uniform float uRim;out vec4 outColor;void main(){vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;vec3 vv=normalize(uEye-vWorld);vec3 worldL=normalize(vec3(0.32,0.56,0.76));vec3 camL=vv;vec3 l=(uLightMode==1)?camL:((uLightMode==2)?worldL:normalize(mix(worldL,camL,0.55)));vec3 fillDir=(uLightMode==1)?normalize(vec3(-vv.x*0.6+0.2,-vv.y*0.4+0.2,vv.z)):normalize(vec3(-0.45,-0.20,0.55));float diff=max(dot(n,l),0.0);float fillDiff=max(dot(n,fillDir),0.0);float spec=pow(max(dot(reflect(-l,n),vv),0.0),36.0);float rim=pow(1.0-max(dot(n,vv),0.0),2.2);float facing=0.72+0.28*max(dot(n,vv),0.0);vec3 base=vColor.rgb;vec3 col=base*(uAmbient+uDiffuse*diff+uFill*fillDiff)*facing+vec3(uSpecular*spec)+vec3(uRim*rim);outColor=vec4(col,vColor.a);}`;
+function pqvPolyEnsureFaceColorProgram(){return pqvPolyFaceColorProg||(pqvPolyFaceColorProg=program(polyFaceVS,polyFaceFS));}
 function pqvPolyUpdateStyleVisibility(){const by=$('polyColorByCenter');const on=by?!!by.checked:true;document.querySelectorAll('.polyFallbackStyle').forEach(e=>e.classList.toggle('hidden',on));const ce=$('polyCenterStyleEditor');if(ce)ce.classList.toggle('hidden',!on);const lg=$('polyCenterColorLegend');if(lg)lg.classList.toggle('hidden',!on);}
 function pqvPolyRefreshCenterStyleEditor(){const el=$('polyCenterStyleEditor');if(!el)return;const cfg=pqvPolyEnsureState().config;const centers=Array.from(pqvPolyElementSet(cfg.centerElements||'')).sort();const rows=centers.map(sym=>{const st=pqvPolyEnsureCenterStyle(sym,cfg);return `<div class="subgrp" style="flex-basis:100%;margin-top:4px"><span class="subTitle">${sym}</span><label>face <input type="color" class="polyCenterFaceColor" data-poly-center="${sym}" value="${st.faceColor||pqvPolyAtomColorHex(sym)}"/></label><label>edge <input type="color" class="polyCenterEdgeColor" data-poly-center="${sym}" value="${st.edgeColor||pqvPolyDarkenHex(st.faceColor||pqvPolyAtomColorHex(sym),0.50)}"/></label><label>edge width <input class="miniNum polyCenterEdgeWidth" data-poly-center="${sym}" max="12" min="1" step="0.5" type="number" value="${Number(st.edgeWidth||cfg.edgeWidth||1.5)}"/></label></div>`;});el.innerHTML='<span class="subTitle">&lt;Center-specific style&gt;</span><span class="small">Default face colors follow the current atom colors; default edge colors are darker versions of those atom colors.</span>'+(rows.length?rows.join(''):'<span class="small">Add center elements to edit their individual styles.</span>');el.querySelectorAll('input').forEach(input=>{const apply=()=>{const sym=input.getAttribute('data-poly-center'),cfg=pqvPolyEnsureState().config,st=pqvPolyEnsureCenterStyle(sym,cfg),field=input.classList.contains('polyCenterFaceColor')?'faceColor':input.classList.contains('polyCenterEdgeColor')?'edgeColor':'edgeWidth',value=field==='edgeWidth'?Number(input.value):input.value;
       if(!window.pqcaLocalPolySettings?.('polyhedra.centerStyle',{symbol:sym,field,value}))input.value=String(pqvPolyEnsureCenterStyle(sym,pqvPolyEnsureState().config)[field]);};input.addEventListener('input',apply);input.addEventListener('change',apply);});pqvPolyUpdateStyleVisibility();}
@@ -2379,7 +2384,7 @@ function drawPolyhedraMeshes(view,proj,eye,bg,cueNear,cueFar){
   if(cfg.showFaces&&P.faceCount&&isoProg){
     const light=pqvPolyEnsureLightingConfig();
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    const pp=P.faceCbo?pqvPolyEnsureFaceColorProgram():isoProg;
+    const pp=P.faceCbo?(polyMaterialProgram||pqvPolyEnsureFaceColorProgram()):isoProg;
     if(P.faceCbo){gl.useProgram(pp);gl.uniformMatrix4fv(gl.getUniformLocation(pp,'uView'),false,new Float32Array(view));gl.uniformMatrix4fv(gl.getUniformLocation(pp,'uProj'),false,new Float32Array(proj));gl.uniform3f(gl.getUniformLocation(pp,'uEye'),eye[0],eye[1],eye[2]);gl.uniform1i(gl.getUniformLocation(pp,'uLightMode'),pqvPolyLightingModeInt(light.mode));gl.uniform1f(gl.getUniformLocation(pp,'uAmbient'),light.ambient);gl.uniform1f(gl.getUniformLocation(pp,'uDiffuse'),light.diffuse);gl.uniform1f(gl.getUniformLocation(pp,'uFill'),light.fill);gl.uniform1f(gl.getUniformLocation(pp,'uSpecular'),light.specular);gl.uniform1f(gl.getUniformLocation(pp,'uRim'),light.rim);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceVbo);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceNbo);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceCbo);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,P.faceCount);}
     else{const fc=pqvPolyHexToRgba(cfg.faceColor,cfg.opacity);gl.useProgram(isoProg);gl.uniformMatrix4fv(gl.getUniformLocation(isoProg,'uView'),false,new Float32Array(view));gl.uniformMatrix4fv(gl.getUniformLocation(isoProg,'uProj'),false,new Float32Array(proj));gl.uniform3f(gl.getUniformLocation(isoProg,'uEye'),eye[0],eye[1],eye[2]);gl.uniform1i(gl.getUniformLocation(isoProg,'uColorMode'),0);gl.uniform1i(gl.getUniformLocation(isoProg,'uShadingMode'),1);gl.uniform4f(gl.getUniformLocation(isoProg,'uColor'),fc[0],fc[1],fc[2],fc[3]);gl.uniform3f(gl.getUniformLocation(isoProg,'uShift'),0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceVbo);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceNbo);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,P.faceSbo);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,P.faceCount);}
     gl.depthMask(true);
@@ -5704,7 +5709,7 @@ window.pqcaCanSetPluginEnabled=(id,on,all=false)=>{
 window.pqcaSyncPluginActivation=()=>{activationQueue=activationQueue.then(reconcilePlugins).catch(e=>console.error('Plugin activation:',e));return activationQueue;};
 window.pqcaPluginLifecycle=()=>({active:sliceHost.activeIds(),leases:sliceHost.leaseStatus(),enabled:sliceHost.manifests().filter(m=>enabledPlugin(m.id)).map(m=>m.id)});
 // Reuse the committed coordination mesh, including its original polygon boundaries.
-function pqvBlenderExportPolyhedra(){
+function pqvBlenderExportPolyhedra(applyFinish,faceFinish){
   const P=S.polyhedra,cfg=P?.config;
   if(!cfg?.enabled||!polyhedraEnabled()||pqvPolyPreviewActive()||P.derivedKey!==pqvPolyMeshKey())return [];
   const faces=cfg.showFaces&&cfg.opacity>0,edges=cfg.showEdges;
@@ -5721,7 +5726,7 @@ function pqvBlenderExportPolyhedra(){
     const edgeColor=edges?pqvPolyCenterEdgeColor(mesh.centerSymbol,cfg):null;
     return {centerId:mesh.centerSelKey, element:mesh.centerSymbol, center:mesh.centerPosition.slice(),
       vertices:mesh.points.map(v=>v.slice()), triangles:faces?mesh.triangles.map(t=>t.slice()):[], edges:perimeter,
-      ...(faces?{face:{color:mesh.color.slice(0,3),opacity:mesh.color[3]}}:{}),
+      ...(faces?{face:{opacity:mesh.color[3],...applyFinish(mesh.color,faceFinish)}}:{}),
       ...(edges?{edge:{color:edgeColor.slice(0,3),opacity:edgeColor[3],
         widthPx:cfg.colorByCenter?pqvPolyCenterEdgeWidth(mesh.centerSymbol,cfg):Math.max(1,Number(cfg.edgeWidth)||1)}}:{})};
   });
@@ -5752,7 +5757,7 @@ window.pqvBlenderExportSnapshot=(readOverlays)=>{
       radius:line?Math.min(r,.025):r,style:line?'line':'tube',opacity:col[3],
       ...applyFinish(col,line?null:styles.bonds)});
   }
-  const polyhedra=pqvBlenderExportPolyhedra();
+  const polyhedra=pqvBlenderExportPolyhedra(applyFinish,styles.polyhedra);
   const overlays=readOverlays?.()||{}, extended=!!(overlays.vectorField||overlays.objects?.length);
   const hasIso=!!overlays.isosurfaces?.length;
   if(!atoms.some(a=>a.visible)&&!bonds.length&&!polyhedra.length&&!extended&&!hasIso)throw Error('No visible geometry to export.');
@@ -6534,12 +6539,12 @@ function checkedAtomOverrides(rows){
 }
 function checkedCamera(x){requireRecord(x,['quat','target','distance']);if(!vecOK(x.quat,4)||Math.abs(Math.hypot(...x.quat)-1)>1e-6||!vecOK(x.target,3)||!Number.isFinite(x.distance)||x.distance<=0||x.distance>1e5)throw Error('Invalid camera');return structuredClone(x);}
 async function saveViewFile(alive=()=>true){
-  if(window.pqvMaterialsBridge.active)throw Error('Turn off Materials or reset both finishes before saving a strict View.');
+  if(window.pqvMaterialsBridge.active)throw Error('Turn off Materials or reset all finishes before saving a strict View.');
   requireStructureView(true,true,true,true,true,true,true,true,true,true);
   const overlays=collectAnalysisView(),expected=owner.readRevision(),identity=await viewIdentity(),slice=await window.PQViewerFeatures.captureSliceView(),frozen=slice?.reference?await frozenSliceReference(slice.reference):null;
   if(window.PQViewerFeatures._slicePlaneShow&&!slice)throw Error("Slice plane has no reproducible source");
   if(!alive()||!sameRecord(expected,owner.readRevision()))throw Error('Stale View export');
-  if(window.pqvMaterialsBridge.active)throw Error('Turn off Materials or reset both finishes before saving a strict View.');
+  if(window.pqvMaterialsBridge.active)throw Error('Turn off Materials or reset all finishes before saving a strict View.');
   const record={format:'PQViewerView',schemaVersion:1,producer:{...viewProducer},...identity,
     view:{camera:checkedCamera(S.camera),settings:collectSettings(viewKeys),elements:collectElements(),bondColorbar:collectBond(),pivotMode:S.config.pivotMode,manualPivot:S.manualPivot.slice(),showPivotMarker:S.config.showPivotMarker!==false},
     atomStyleOverrides:checkedAtomOverrides(atomOverrides()),export:viewOutput(S.config.pngScale),plugins:{}};

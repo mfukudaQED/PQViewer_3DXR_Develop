@@ -9,7 +9,8 @@ const presets = {
 };
 const original = () => ({preset: "original", override: false, color: "#c3cbd6",
   roughness: 0.5, metallic: 0});
-let saved = {atoms: original(), bonds: original()};
+const originalFinishes = () => ({atoms: original(), bonds: original(), polyhedra: original()});
+let saved = originalFinishes();
 
 function appearance(value) {
   if (value.preset === "original") return null;
@@ -43,15 +44,16 @@ function mountEditor(ctx, root, bridge) {
     message.textContent = "";
     for (const update of sync) update();
     try {
-      const atoms = appearance(next.atoms), bonds = appearance(next.bonds);
-      if (atoms || bonds) {
-        if (await bridge.apply({atoms, bonds}) === false) return;
+      const {atoms, bonds, polyhedra} = next;
+      const styles = {atoms: appearance(atoms), bonds: appearance(bonds), polyhedra: appearance(polyhedra)};
+      if (Object.values(styles).some(Boolean)) {
+        if (await bridge.apply(styles) === false) return;
       } else bridge.clear();
       if (ticket === generation) saved = next;
     } catch (error) {
       if (ticket !== generation) return;
       bridge.clear();
-      draft = saved = {atoms: original(), bonds: original()};
+      draft = saved = originalFinishes();
       for (const update of sync) update();
       message.textContent = "Materials unavailable: " + error.message;
     }
@@ -138,16 +140,17 @@ function mountEditor(ctx, root, bridge) {
         value.textContent = state.preset === "original" ? "—" : state[name].toFixed(2);
       });
     }
-    if (key === "bonds") {
+    if (key === "bonds" || key === "polyhedra") {
       const note = doc.createElement("span");
       note.className = "small";
-      note.textContent = "Bond finishes apply to tubes, not lines.";
+      note.textContent = key === "bonds" ? "Bond finishes apply to tubes, not lines." : "Applies to faces only.";
       section.append(note);
     }
   }
 
   addTarget("atoms", "Atoms");
   addTarget("bonds", "Bonds");
+  addTarget("polyhedra", "Polyhedra");
   grid.append(message);
   root.append(group);
   ctx.resources.own(() => {
@@ -155,7 +158,7 @@ function mountEditor(ctx, root, bridge) {
     group.remove();
     bridge.clear();
   });
-  if (appearance(saved.atoms) || appearance(saved.bonds)) render(saved);
+  if (Object.values(saved).some(appearance)) render(saved);
   else for (const update of sync) update();
 }
 

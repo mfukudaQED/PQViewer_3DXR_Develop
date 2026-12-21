@@ -25,7 +25,33 @@ vec3 pqvFinish(vec3 pigment, vec3 n, vec3 light, vec3 eye) {
 }
 `;
 
-function variant(source, atoms) {
+function polyhedraVariant(source) {
+  const original = "vec3 col=base*(uAmbient+uDiffuse*diff+uFill*fillDiff)*facing+vec3(uSpecular*spec)+vec3(uRim*rim);";
+  if (!source.includes(original) || !source.includes("void main()")) {
+    throw Error("Materials: unsupported polyhedra shader");
+  }
+  // Retain the viewer's world/camera/fill directions and lighting controls.
+  const finish = `
+base=mix(base,uPQVBase.rgb,uPQVBase.a);
+float rough=uPQVFinish.x, metal=uPQVFinish.y;
+float smoothness=1.0-rough;
+vec3 reflection=reflect(-vv,n);
+float broad=smoothstep(-0.18-rough,0.26+rough,reflection.y);
+float strip=1.0-smoothstep(0.08,0.20+0.54*rough,abs(reflection.y-0.4));
+vec3 body=base*(uAmbient+uDiffuse*diff+uFill*fillDiff)*facing;
+vec3 metalBody=base*(uAmbient+uDiffuse*(0.24+0.53*broad+smoothness*0.45*strip)+uFill*fillDiff)*facing;
+float glint=pow(max(dot(reflection,l),0.0),mix(4.0,128.0,smoothness*smoothness));
+vec3 tint=mix(vec3(1.0),base,metal);
+vec3 col=mix(body,metalBody,metal)+tint*uSpecular*(0.35+smoothness*2.0)*glint+
+  mix(tint,vec3(1.0),0.55)*uRim*rim;
+`;
+  return source.replace("void main()", "uniform vec4 uPQVBase;uniform vec2 uPQVFinish;\nvoid main()")
+    .replace(original, finish);
+}
+
+function variant(source, key) {
+  if (key === "polyhedra") return polyhedraVariant(source);
+  const atoms = key === "atoms";
   const original = atoms
     ? "vec3 col=vColor.rgb*(0.36+0.58*diff)+vec3(rim);"
     : "vec3 col=vColor.rgb*(0.34+0.58*diff)+vec3(spec);";
@@ -55,7 +81,7 @@ export function createMaterialsRenderer(gl, program, sources) {
   function prepare(key) {
     if (cache.has(key)) return cache.get(key);
     const [vertex, fragment] = sources[key];
-    const handle = program(vertex, variant(fragment, key === "atoms"));
+    const handle = program(vertex, variant(fragment, key));
     for (const shader of gl.getAttachedShaders(handle) || []) gl.deleteShader(shader);
     const result = {handle, base:gl.getUniformLocation(handle,"uPQVBase"),
       finish:gl.getUniformLocation(handle,"uPQVFinish")};
@@ -64,19 +90,20 @@ export function createMaterialsRenderer(gl, program, sources) {
   }
   return {
     apply(input) {
-      const atoms = style(input.atoms), bonds = style(input.bonds);
-      // Validate and link both first, so a failed second link does not change the first.
-      const a = atoms && prepare("atoms"), b = bonds && prepare("bonds");
+      const data = Object.fromEntries(Object.keys(sources).map(key => [key, style(input[key])]));
+      // Validate and link every pass before changing the existing uniforms.
+      const passes = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value && prepare(key)]));
       const previous = gl.getParameter(gl.CURRENT_PROGRAM);
       try {
-        for (const [pass, data] of [[a, atoms],[b, bonds]]) {
+        for (const [key, pass] of Object.entries(passes)) {
           if (!pass) continue;
+          const value = data[key];
           gl.useProgram(pass.handle);
-          gl.uniform4fv(pass.base, data.rgb);
-          gl.uniform2f(pass.finish, data.roughness, data.metallic);
+          gl.uniform4fv(pass.base, value.rgb);
+          gl.uniform2f(pass.finish, value.roughness, value.metallic);
         }
       } finally { gl.useProgram(previous); }
-      return {atoms:a?.handle, bonds:b?.handle};
+      return Object.fromEntries(Object.entries(passes).map(([key, pass]) => [key, pass?.handle]));
     },
     dispose() {
       const current = gl.getParameter(gl.CURRENT_PROGRAM);
