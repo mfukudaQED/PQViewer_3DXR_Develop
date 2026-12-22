@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-ga4-20261222-01",
+  "candidateId": "develop-field-slice-fix-20261222",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1252,8 +1252,8 @@
     },
     {
       "path": "viewer3d/live-slice-link.js",
-      "bytes": 14388,
-      "sha256": "c1dbbf2a0eb1d599caac2e9dc6b816af934e324825fecd450ead9997460abb6b"
+      "bytes": 15499,
+      "sha256": "75e87d5a44b7cdbde30b67d54ccc1864ee5825cc232c6e6af4b9d035fc040585"
     },
     {
       "path": "viewer3d/materials-renderer.js",
@@ -1287,8 +1287,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 891138,
-      "sha256": "f3cdf097fa2a6fcdd5b007dd16fb5d43960d50fd0ab4eef63b5d8acba86309bf"
+      "bytes": 891392,
+      "sha256": "1e1608a294d9529728daa722a8d93a43b19acbcacd989c78a79c230c9ae6eb1f"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1362,8 +1362,8 @@
     },
     {
       "path": "viewer3d/preview/pqviewer_features_connected_v2.js",
-      "bytes": 352915,
-      "sha256": "7f5ab748ad78349596a19169becb853553522680443ea1a652e63a5c78fa19a0"
+      "bytes": 357069,
+      "sha256": "2c516893545e8dcbbe6ae8046c193224a537a055f08afe381b917c40234464bb"
     },
     {
       "path": "viewer3d/preview/selected-color.js",
@@ -1407,8 +1407,8 @@
     },
     {
       "path": "viewer3d/ui-popout-panel.js",
-      "bytes": 159171,
-      "sha256": "c247816b366826b9fe3bdd75aef3005a9e92d83a6c01dabfa3b7f4f7fb51411f"
+      "bytes": 159214,
+      "sha256": "f92ea3a8fb55aeebfff6063447392d57cbd3df1ad1320c90377d3da5e4a7022c"
     },
     {
       "path": "viewer3d/ui-popout-slice-binding.js",

@@ -27,17 +27,30 @@ export function linkedMapChoices(s){
  return [{role:"primary",meta:s.primary},...(s.overlay?[{role:"overlay",meta:s.overlay}]:[])].flatMap(({role,meta})=>choices(meta.fieldType??"scalar").map(([component,label])=>({id:role+":"+component,label:meta.name+" · "+label,component,mapFromOverlay:role==="overlay"})));
 }
 const vec=text=>{const a=text.trim().split(/[ ,]+/).map(Number);if(a.length!==3||!a.every(Number.isFinite))throw Error("Enter three finite Cartesian coordinates");return a;};
+export function defaultLinked2DmapURL(location){
+ const variant=/\/PQViewer_3DXR_(Develop|Legacy)\//.exec(location.pathname)?.[1];
+ return new URL('../../../PQViewer_2Dmap'+(variant?'_'+variant:'')+'/index.html',location.href).href;
+}
+export function checkedLinked2DmapURL(value,location){
+ const url=new URL(value||defaultLinked2DmapURL(location),location.href);
+ if(!['http:','https:'].includes(url.protocol)||url.origin!==location.origin||url.username||url.password)throw Error('2Dmap URL must be HTTP(S) on the same origin');
+ if(url.pathname.endsWith('/'))url.pathname+='index.html';
+ url.hash='';return url;
+}
 export function mountLinkedSliceControls(body,{open,edit}){
  if(body.querySelector("[data-linked-slice]"))return null;
  const group=document.createElement("div");group.className="subgrp";group.style.flexBasis="100%";group.dataset.linkedSlice="1";
- group.innerHTML='<span class="subTitle">Linked 2Dmap</span><button type="button" data-dock>Show alongside 3D</button><button type="button" data-open>Open linked 2D plot</button><div data-settings hidden style="display:none;flex-basis:100%"><label>Geometry <select data-geometry><option value="volume">Scalar source</option><option value="field">Field source</option></select></label><label>Plane <select data-mode><option value="axis">axis coordinate</option><option value="pointNormal">point + normal</option><option value="threePoints">three points</option></select></label><div data-axisbox><label>Axis <select data-axis><option>x</option><option>y</option><option selected>z</option></select></label><label>Position <input data-position type="range" min="0" max="1" step="0.001" value="0.5"><output data-position-label>0.500</output></label></div><div data-pointbox hidden><label>Point (Å) <input data-point value="0,0,0"></label><label>Normal <input data-normal value="0,0,1"></label></div><div data-threebox hidden><label>P1 (Å) <input data-p1 value="0,0,0"></label><label>P2 (Å) <input data-p2 value="1,0,0"></label><label>P3 (Å) <input data-p3 value="0,1,0"></label></div><label>Full resolution <select data-resolution><option>256</option><option selected>512</option><option>1024</option></select></label><label>Glyph stride <select data-stride><option selected>8</option><option>16</option><option>32</option></select></label><label>Atom tolerance (Å) <input data-tolerance type="number" min="0" max="100" step="0.05" value="0.75"></label><label><input type="checkbox" data-plane checked> Show plane in 3D</label></div>';
- const el=k=>group.querySelector("[data-"+k+"]"),show=on=>{el("settings").hidden=!on;el("settings").style.display=on?"block":"none";};
+ group.innerHTML='<span class="subTitle">Linked 2Dmap</span><label style="flex-basis:100%;min-width:0">2Dmap URL <input data-url type="url" aria-label="2Dmap URL" style="min-width:0;flex:1;width:100%" placeholder="2Dmap URL"></label><button type="button" data-dock>Show alongside 3D</button><button type="button" data-open>Open linked 2D plot</button><div data-settings hidden style="display:none;flex-basis:100%"><label>Geometry <select data-geometry><option value="volume">Scalar source</option><option value="field">Field source</option></select></label><label>Plane <select data-mode><option value="axis">axis coordinate</option><option value="pointNormal">point + normal</option><option value="threePoints">three points</option></select></label><div data-axisbox><label>Axis <select data-axis><option>x</option><option>y</option><option selected>z</option></select></label><label>Position <input data-position type="range" min="0" max="1" step="0.001" value="0.5"><output data-position-label>0.500</output></label></div><div data-pointbox hidden><label>Point (Å) <input data-point value="0,0,0"></label><label>Normal <input data-normal value="0,0,1"></label></div><div data-threebox hidden><label>P1 (Å) <input data-p1 value="0,0,0"></label><label>P2 (Å) <input data-p2 value="1,0,0"></label><label>P3 (Å) <input data-p3 value="0,1,0"></label></div><label>Full resolution <select data-resolution><option>256</option><option selected>512</option><option>1024</option></select></label><label>Glyph stride <select data-stride><option selected>8</option><option>16</option><option>32</option></select></label><label>Atom tolerance (Å) <input data-tolerance type="number" min="0" max="100" step="0.05" value="0.75"></label><label><input type="checkbox" data-plane checked> Show plane in 3D</label></div>';
+ const el=k=>group.querySelector("[data-"+k+"]"),show=on=>{el("settings").hidden=!on;el("settings").style.display=on?"block":"none";el("url").disabled=on;};
+ const urlKey="pqv-linked-2dmap-url:"+location.pathname;
+ const urlInput=el("url");try{urlInput.value=localStorage.getItem(urlKey)||defaultLinked2DmapURL(location);}catch(_){urlInput.value=defaultLinked2DmapURL(location);}
+ function saveURL(){const url=checkedLinked2DmapURL(urlInput.value,location);try{localStorage.setItem(urlKey,url.href);}catch(_){}return url.href;}
  function updateUI(){const m=el("mode").value;el("axisbox").hidden=m!=="axis";el("pointbox").hidden=m!=="pointNormal";el("threebox").hidden=m!=="threePoints";el("position-label").textContent=Number(el("position").value).toFixed(3);}
  function read(){
   const mode=el("mode").value,definition=mode==="axis"?{mode,axis:el("axis").value,position:Number(el("position").value),positionUnit:"fractional"}:mode==="pointNormal"?{mode,point:vec(el("point").value),normal:vec(el("normal").value)}:{mode,points:["p1","p2","p3"].map(k=>vec(el(k).value))};
   const atomTolerance=Number(el("tolerance").value);
   if(!Number.isFinite(atomTolerance)||atomTolerance<0||atomTolerance>100)throw Error("Invalid atom tolerance");
-  return {definition,fieldPrimary:el("geometry").value==="field",atomTolerance,fullPx:Number(el("resolution").value),glyphStride:Number(el("stride").value),showPlane3D:el("plane").checked};
+  return {definition,url:saveURL(),fieldPrimary:el("geometry").value==="field",atomTolerance,fullPx:Number(el("resolution").value),glyphStride:Number(el("stride").value),showPlane3D:el("plane").checked};
  }
  el("open").onclick=()=>open("popup");el("dock").onclick=()=>open("dock");
  el("position").oninput=()=>{updateUI();edit("preview");};
@@ -73,15 +86,14 @@ const boundedStyle=value=>{
  return JSON.stringify(value).length<=32768?Object.fromEntries(entries):null;
 };
 export function openLinkedSlice({local=window,mode="popup",start,stop,readParts,readMetadata,readControls,readSelection,setPlane,status,onClose,onResize}){
- const origin=local.location.origin,baseURL=new URL("../../../PQViewer_2Dmap/index.html",local.location.href);
- if(origin==="null"||baseURL.origin!==origin)throw Error("Host both Viewer roots on the same HTTP(S) origin");
+ const origin=local.location.origin,baseURL=checkedLinked2DmapURL(readControls().url,local.location);
  const create=mode=>{const token=newPopoutToken(),url=new URL(baseURL);url.hash="pqv-live="+token;const target=linkedTarget(local,mode,url,switchMode,close,onResize);return target?{target,token,url,peer:target.peer}:null;};
  let binding=create(mode);if(!binding)return null;
  let {target,token,url,peer}=binding,style=null,deadline=performance.now()+15000;
  let closed=false,ready=false,worker=null,generation=0,desired=null,running=false,awaiting=null,fullTimer=null,key=null,mapKey=null,catalogKey=null,catalog=[],timer=null;
  const started=Promise.resolve().then(start).then(s=>{worker=s;return s;});
  started.catch(e=>{if(!closed){status(e.message);close();}});
- const samePage=()=>{try{return target.current()&&peer.location.origin===origin&&peer.location.pathname===url.pathname&&peer.location.hash===url.hash;}catch(_){return false;}};
+ const samePage=()=>{try{return target.current()&&peer.location.origin===origin&&peer.location.pathname===url.pathname&&peer.location.search===url.search&&peer.location.hash===url.hash;}catch(_){return false;}};
  const send=(type,payload={},transfer=[])=>{if(closed||!samePage())return false;peer.postMessage({protocol:PROTOCOL,token,type,...payload},origin,transfer);return true;};
  function close(){
   if(closed)return;send("CLOSED");closed=true;local.removeEventListener("message",receive);clearInterval(timer);clearTimeout(fullTimer);if(awaiting)clearTimeout(awaiting.timer);
