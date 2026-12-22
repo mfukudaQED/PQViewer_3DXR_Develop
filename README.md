@@ -192,3 +192,7 @@ In **Polyhedra → Geometry → Rules**, choose **Default…** and select your V
 Open any supported structure file, then turn on **Polyhedra** (in the Atoms / Bonds quick menu or the Polyhedra panel) or press **Build polyhedra**. Rules mode uses matching explicit or imported rules first; otherwise it estimates the first non-planar coordination shell from Cartesian distances. The result is an estimate, not VESTA’s lookup table. Structures without a clear shell of at least four non-coplanar neighbors can legitimately show no polyhedra. Periodic images are used only on verified periodic axes. Set explicit rules for ambiguous sites.
 
 In **Atom/Bonds → Periodic**, **Polyhedra atoms** shows just the exterior vertices of the current coordination polyhedra as atomic spheres. This is independent of **Add boundary atoms** and **Bond complete**. **Dim added atoms** dims display-only images, not the underlying structure. The original atoms, cell, and structure-file exports are unchanged.
+
+## AI integration (MCP client)
+
+Download the [standalone Pages MCP client ZIP](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/downloads/pqviewer-pages-mcp-client.zip) after this Develop release is deployed. No Viewer repository clone is required. Configure your MCP stdio client using the included README; the client loads the two public Develop sites in an isolated browser and keeps user inputs and exports in the client-selected directories. See the [Japanese guide](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/docs/guides/mcp-pages-client.ja.md).

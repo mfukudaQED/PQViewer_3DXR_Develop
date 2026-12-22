@@ -171,3 +171,7 @@ Search now starts as a magnifying-glass button in the Control Panel header. Navi
 ## Scientific structure I/O — Develop (IO-S7)
 
 Supports 12 structure readers including XYZ/ExtXYZ, CIF, OpenMX, VASP, Quantum ESPRESSO, and ordered OPTIMADE resources, with seven geometry writers. Large supported calculation outputs can be read through the local File/Blob path. Use File / Data or drag and drop; local CLI/MCP support format discovery, paged structure inspection, versioned JSON snapshots and geometry export. MCP stdio was tested; the hosted page is not an MCP endpoint. Geometry-only exchange, not full calculation restart or automatic database queries. Disordered OPTIMADE entries and native snapshot re-import are not supported. See the automation guide.
+
+## AI integration (MCP client)
+
+Download the [standalone Pages MCP client ZIP](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/downloads/pqviewer-pages-mcp-client.zip) after this Develop release is deployed. No Viewer repository clone is required. Configure your MCP stdio client using the included README; the client loads the two public Develop sites in an isolated browser and keeps user inputs and exports in the client-selected directories. See the [Japanese guide](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/docs/guides/mcp-pages-client.ja.md).

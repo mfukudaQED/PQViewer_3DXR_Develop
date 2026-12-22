@@ -192,3 +192,7 @@ XYZ/ExtXYZ、CIF、OpenMX、VASP、Quantum ESPRESSO、順序付きOPTIMADE構造
 対応する構造ファイルを開いて **Polyhedra** をオンにするか **Build polyhedra** を押します。Rules モードは構造に合う手動・取込ルールを優先し、なければ座標の原子間距離から第1配位殻を推定します。VESTA の既定値を同梱した機能ではありません。非共面の配位子が4個以上ない場合や配位殻が明瞭でない場合は描画されません。確認できた周期軸でのみ周期像を使います。必要なら手動ルールで調整できます。
 
 **Atom/Bonds → Periodic → Polyhedra atoms** は、描画中の配位多面体の頂点のうち、格子外の原子だけを球で補います。既存の **Add boundary atoms**・**Bond complete** とは独立です。**Dim added atoms** は表示専用の周期像だけに効き、元の原子・格子・構造ファイル出力は変わりません。
+
+## AI連携（MCPクライアント）
+
+本Develop版の公開後に、[独立Pages MCPクライアントZIP](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/downloads/pqviewer-pages-mcp-client.zip)を利用できます。Viewer本体のcloneは不要です。同梱READMEに従ってMCP stdio対応クライアントに登録し、隔離ブラウザ内で公開Developの3DXR・2Dmapを操作します。ユーザーの入力・出力はクライアントで許可したディレクトリ内に保持します。[日本語ガイド](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/docs/guides/mcp-pages-client.ja.md)を参照してください。

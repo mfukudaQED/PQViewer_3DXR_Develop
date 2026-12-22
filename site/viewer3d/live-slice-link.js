@@ -5,7 +5,7 @@ import {newPopoutToken} from "./ui-popout-channel.js";
 const PROTOCOL="pqviewer-live-slice-v1";
 const sameSource=(a,b)=>a&&b&&!a.blocked&&!b.blocked&&["structureId","sourceRevision","selectionRevision","stateEpoch"].every(k=>a[k]===b[k]);
 const scientificKey=r=>JSON.stringify([r.structureId,r.sourceRevision,r.selectionRevision]);
-const choices=type=>type==="vector"?[["magnitude","3D magnitude"],["planeNorm","In-plane magnitude"],["x","Cartesian x"],["y","Cartesian y"],["z","Cartesian z"],["u","Plane u"],["v","Plane v"],["normal","Normal component"]]:type==="tensor"?[["frobenius3d","3D Frobenius norm"],["eig1","Largest plane eigenvalue"],["eig2","Smallest plane eigenvalue"],["trace","Plane trace"],["det","Plane determinant"],["uu","Tuu"],["uv","Tuv"],["vv","Tvv"]]:[["magnitude","Value"]];
+const choices=type=>type==="vector"?[["magnitude","3D magnitude"],["planeNorm","In-plane magnitude"],["x","Cartesian x"],["y","Cartesian y"],["z","Cartesian z"],["u","Plane u"],["v","Plane v"],["normal","Normal component"]]:type==="tensor"?[["frobenius3d","3D Frobenius norm"],["eig3max","Largest 3D eigenvalue + projected eigenvector"],["eig1","Largest plane eigenvalue"],["eig2","Smallest plane eigenvalue"],["trace","Plane trace"],["det","Plane determinant"],["uu","Tuu"],["uv","Tuv"],["vv","Tvv"]]:[["magnitude","Value"]];
 function sourceGeometry(meta){
  const grid=(meta.grid??meta.gridVectors)?.map(g=>g.v??g),dimensions=[meta.nx,meta.ny,meta.nz];
  if(!grid||dimensions.some(n=>n<2))throw Error("Linked Slice requires a complete three-dimensional grid");
@@ -55,7 +55,23 @@ export function mountLinkedSliceControls(body,{open,edit}){
  el("open").onclick=()=>open("popup");el("dock").onclick=()=>open("dock");
  el("position").oninput=()=>{updateUI();edit("preview");};
  el("settings").onchange=()=>{updateUI();edit("full");};
- body.append(group);updateUI();return {read,show};
+ function configure(o){
+   const keys=["fieldPrimary","axis","position","point","normal","points","fullPx","glyphStride","atomTolerance","showPlane3D"];
+   if(!o||typeof o!=="object"||Array.isArray(o)||Object.keys(o).some(k=>!keys.includes(k)))throw Error("Invalid linked Slice settings");
+   const vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+   if(typeof o.fieldPrimary!=="boolean"||![256,512,1024].includes(o.fullPx)||![8,16,32].includes(o.glyphStride)||!Number.isFinite(o.atomTolerance)||o.atomTolerance<0||o.atomTolerance>100||typeof o.showPlane3D!=="boolean")throw Error("Invalid linked Slice resolution or geometry");
+   let mode;
+   if(o.axis!==undefined&&o.point===undefined&&o.normal===undefined&&o.points===undefined&&["x","y","z"].includes(o.axis)&&Number.isFinite(o.position)&&o.position>=0&&o.position<=1)mode="axis";
+   else if(o.axis===undefined&&o.position===undefined&&o.points===undefined&&vec(o.point)&&vec(o.normal)&&Math.hypot(...o.normal)>0)mode="pointNormal";
+   else if(o.axis===undefined&&o.position===undefined&&o.point===undefined&&o.normal===undefined&&Array.isArray(o.points)&&o.points.length===3&&o.points.every(vec))mode="threePoints";
+   else throw Error("Specify one physical plane");
+   el("mode").value=mode;el("geometry").value=o.fieldPrimary?"field":"volume";el("resolution").value=String(o.fullPx);el("stride").value=String(o.glyphStride);el("tolerance").value=String(o.atomTolerance);el("plane").checked=o.showPlane3D;
+   if(mode==="axis"){el("axis").value=o.axis;el("position").value=String(o.position);}
+   if(mode==="pointNormal"){el("point").value=o.point.join(",");el("normal").value=o.normal.join(",");}
+   if(mode==="threePoints")o.points.forEach((p,i)=>el("p"+(i+1)).value=p.join(","));
+   urlInput.value=defaultLinked2DmapURL(location);updateUI();return read();
+  }
+  body.append(group);updateUI();return {read,show,configure};
 }
 
 function linkedTarget(local,mode,url,onSwitch,onClose,onResize){
@@ -135,7 +151,7 @@ export function openLinkedSlice({local=window,mode="popup",start,stop,readParts,
    const session=await started;if(!fresh())return;
    await session.sync(task.revision,task.sources.volumeIndex,task.sources.fieldIndex);
    if(!fresh())return;
-   const {control,channel,quality}=task,request={linked:true,plane:task.plane,quality,maxPx:quality==="preview"?96:control.fullPx,showGlyphs:quality==="full",glyphStride:control.glyphStride,glyphComponent:(task.sources.overlay??task.sources.primary).fieldType==="tensor"?"frobenius3d":"magnitude",atomTolerance:control.atomTolerance,component:channel.component,mapFromOverlay:channel.mapFromOverlay};
+   const {control,channel,quality}=task,request={linked:true,plane:task.plane,quality,maxPx:quality==="preview"?96:control.fullPx,showGlyphs:quality==="full",glyphStride:control.glyphStride,glyphComponent:(task.sources.overlay??task.sources.primary).fieldType==="tensor"?(channel.component==="eig3max"?"eig3max":"frobenius3d"):"magnitude",atomTolerance:control.atomTolerance,component:channel.component,mapFromOverlay:channel.mapFromOverlay};
    const {result}=await session.compute(task.revision,request,{contours:false},{transient:true});
    if(!fresh())return;
    if(!send("RESULT",{generation:task.id,quality,channel:channel.id,thinning:task.thinning,result},[result.arrays.values.buffer,result.arrays.mask.buffer]))throw Error("Linked 2Dmap window unavailable");

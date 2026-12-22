@@ -55,7 +55,7 @@ export async function sampleSliceGlyphs(s,request,plan,overlay,{cancel=()=>false
  if(gs.components>1&&(!legacy||quality==="full"&&request.showGlyphs!==false))for(let j=iy0;j<iy1;j++){
   if(legacy&&(j-iy0)%8===0){await yieldTask();if(cancel())throw Error("Canceled");}
   for(let i=ix0;i<ix1;i++){
-  const u=legacy?a+(i+1)*stride/(w-1)*du:a+(i+.5)*du/glyphDensity,v=legacy?d-(j+1)*stride/(h-1)*dv:c+(j+.5)*dv/glyphDensity,T=sample(field,ginv,plane.world(u,v),"nearest");if(!T)continue;const g=glyph(field,T,physicalPlane,u,v);if(g){if(legacy){g.pixelX=(i+1)*stride;g.pixelY=(j+1)*stride;}g.colorValue=scalarValue(field,T,physicalPlane,glyphComponent);if(g.kind==="vector"){g.cartesian=T;g.direction=plane.direction(g.x,g.y);}else{g.d1=plane.direction(...g.v1);g.d2=plane.direction(...g.v2);}min=Math.min(min,g.colorValue);max=Math.max(max,g.colorValue);count++;batch.push(g);if(batch.length===128)await flush();}else rejectedGlyphs++;
+  const u=legacy?a+(i+1)*stride/(w-1)*du:a+(i+.5)*du/glyphDensity,v=legacy?d-(j+1)*stride/(h-1)*dv:c+(j+.5)*dv/glyphDensity,T=sample(field,ginv,plane.world(u,v),request.linked&&glyphComponent==="eig3max"?"trilinear":"nearest");if(!T)continue;const g=glyph(field,T,physicalPlane,u,v,glyphComponent);if(g){if(legacy){g.pixelX=(i+1)*stride;g.pixelY=(j+1)*stride;}g.colorValue=scalarValue(field,T,physicalPlane,glyphComponent);if(g.kind==="vector"){g.cartesian=g.cartesian??T;g.direction=plane.direction(g.x,g.y);}else{g.d1=plane.direction(...g.v1);g.d2=plane.direction(...g.v2);}min=Math.min(min,g.colorValue);max=Math.max(max,g.colorValue);count++;batch.push(g);if(batch.length===128)await flush();}else rejectedGlyphs++;
  }}
  await flush();return {gs,rejectedGlyphs,count,range:Number.isFinite(min)&&max>min?[min,max]:[0,1]};
 }

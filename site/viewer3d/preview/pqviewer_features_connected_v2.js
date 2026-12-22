@@ -637,7 +637,7 @@ function parseInWorkerDF(text,name,kind){return new Promise((res,rej)=>{const to
 let savedInputStructure=null,fieldStructureFile=null;
 function currentFieldGeometry(S){return fieldStructureFile?.atoms===S.atoms?fieldStructureFile:null;}
 function rememberInputStructure(S){
- if(!S.atoms?.length||currentFieldGeometry(S)||global.pqcaStructureLoad?.isStartupDemo())return;
+ if(!S.atoms?.length||currentFieldGeometry(S)||global.pqcaStructureLoad?.isStartupDemo?.())return;
  const state={};for(const k of ['atoms','cell','origin','manualBonds','deletedBonds','atomGroups','nextGroupId'])if(S[k]!==undefined)state[k]=structuredClone(S[k]);
  savedInputStructure={name:global.pqcaStructureLoad?.structureLabel?.()||'Previous structure',state};
 }
@@ -1101,7 +1101,24 @@ function serializeAtomsForSlice(S){let atoms=(S.atoms||[]);if((!atoms||!atoms.le
   return {revision:before,source,overlay:field?make(field,fieldId,field.fieldType,field.components,field.gridVectors,null,f.metadata):null,sourceRef,overlayRef,atoms,selectionRevision:before.selectionRevision};
  }
  let pendingSliceView=null,linkedSlice=null,linkedControls=null;
- function openLinked2Dmap(mode="popup"){
+ function automationLinkedSlice(args){
+   const allowed=["volumeIndex","fieldIndex","plane"];
+   if(!args||typeof args!=="object"||Array.isArray(args)||Object.keys(args).length!==3||Object.keys(args).some(k=>!allowed.includes(k)))throw Error("Invalid linked Slice request");
+   if(sliceBlocked()||!linkedControls)throw Error("Slice owner unavailable");
+   const S=st(),v=args.volumeIndex,f=args.fieldIndex;
+   if(!Number.isInteger(v)||!Number.isInteger(f)||v< -1||f< -1||v>=S.volumes.length||f>=S.fields.length||v===-1&&f===-1||args.plane?.fieldPrimary!==(v===-1))throw Error("Invalid source indices");
+   if(linkedSlice){
+    const target=new URL(linkedControls.read().url);
+    if(linkedSlice.win.location.origin!==target.origin||linkedSlice.win.location.pathname!==target.pathname)throw Error("Close the existing linked Slice first");
+   }
+   linkedControls.configure(args.plane);
+   $('pqvSliceMainSource').value=String(v);$('pqvSliceFieldSource').value=String(f);
+   if(linkedSlice){linkedSlice.switchMode("dock");linkedSlice.request("full");}
+   else openLinked2Dmap("dock");
+   if(!linkedSlice)throw Error("Linked Slice could not start");
+   return {requested:true,status:$('pqvSliceStatus')?.textContent||""};
+  }
+  function openLinked2Dmap(mode="popup"){
   if(linkedSlice&&!linkedSlice.win.closed){linkedSlice.switchMode(mode);return;}
   if(sliceSession&&!sliceSession.win.closed||global.pqcaSlicePlugin?.diagnostics().ownsCompute){txt('pqvSliceStatus','Close the existing Slice window first.');return;}
   if(sliceBlocked()||!linkedControls||!global.pqcaSliceBinding?.openLinkedSlice){txt('pqvSliceStatus','Slice owner unavailable.');return;}
@@ -1615,6 +1632,6 @@ API.blenderIsosurfaceSnapshot=()=>{
    negative:hex(c.negativeColor),colormap:c.isoColorMode==='solid'?null:['blueWhiteRed','viridis','RainbowRGB'].includes(c.isoColormap)?c.isoColormap:'turbo'};
 };
 function drawXRView(V){const S=st(),g=gl();if(!S||!g)throw Error('XR feature state unavailable');try{drawIso(g,S,V);drawField(g,S,V);drawSlicePlanePreview(g,S,V);}finally{kCleanGL();}}
-Object.assign(API,{drawXRView,hasDetachedSliceSource:()=>!!detachedSliceSource,install,refresh:updatePanel,setPeriodicIso,applyRcpPreset,applySourceSetting,sourceSettingIds,checkedSourceSetting,isosurfaceParameterSchemas,fieldParameterSchemas,captureFieldHistorySettings,restoreFieldHistorySettings,collectSourceSettings,checkSourceSettings,writeSourceSettings,sourceFilesForView,collectSourceColorbars,checkedSourceColorbars,writeSourceColorbars,currentSourceView,captureSliceView,checkedSliceView,stageSliceView,prepareDetachedSliceState,prepareSourceView,prepareSourceConfig,commitPreparedSourceView,getHostState:st,getHostCore:core,parseCubeVolume,parseFieldCube,loadDataFiles,buildIsosurface,buildFieldGlyphs,clearIsosurface:clearIso,clearLoadedData:clearData,drawIsosurfaceLayer:draw,debugInfo,runRegressionSmokeTest,phaseGSyntheticCubeText,phaseGSyntheticFieldCubeText,drawSliceOverlay,openSliceWindow,closeSliceWindow,sendSliceData,renderSliceWindowHtml,readSliceParts,readSliceAtoms,readSliceMetadata,prepareSliceSnapshot});
+Object.assign(API,{automationLinkedSlice,drawXRView,hasDetachedSliceSource:()=>!!detachedSliceSource,install,refresh:updatePanel,setPeriodicIso,applyRcpPreset,applySourceSetting,sourceSettingIds,checkedSourceSetting,isosurfaceParameterSchemas,fieldParameterSchemas,captureFieldHistorySettings,restoreFieldHistorySettings,collectSourceSettings,checkSourceSettings,writeSourceSettings,sourceFilesForView,collectSourceColorbars,checkedSourceColorbars,writeSourceColorbars,currentSourceView,captureSliceView,checkedSliceView,stageSliceView,prepareDetachedSliceState,prepareSourceView,prepareSourceConfig,commitPreparedSourceView,getHostState:st,getHostCore:core,parseCubeVolume,parseFieldCube,loadDataFiles,buildIsosurface,buildFieldGlyphs,clearIsosurface:clearIso,clearLoadedData:clearData,drawIsosurfaceLayer:draw,debugInfo,runRegressionSmokeTest,phaseGSyntheticCubeText,phaseGSyntheticFieldCubeText,drawSliceOverlay,openSliceWindow,closeSliceWindow,sendSliceData,renderSliceWindowHtml,readSliceParts,readSliceAtoms,readSliceMetadata,prepareSliceSnapshot});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>wait(),{once:true});else wait();
 })(window);
