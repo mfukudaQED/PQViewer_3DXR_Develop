@@ -22,14 +22,14 @@ jobs:
 
           root = Path("site")
           raw = (root / "manifest.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == "daa5e7b7339b24f858ff9377d16a9c9f6f99a267f1e8dc6b3885db1b3b7277ae"
+          assert hashlib.sha256(raw).hexdigest() == "8c618f99cf298d81d7bca50356cd325106f9116774ca4c5af7f2904d93da1d25"
           data = json.loads(raw)
           assert data["schemaVersion"] == 1
-          assert data["candidateId"] == "develop-polyhedra-center-style-20261222-01"
+          assert data["candidateId"] == "develop-ga4-20261222-01"
           assert data["status"] == "TEST VERSION"
           assert data["deployAllowed"] is False
           assert data["candidateOnly"] is True
-          assert len(data["files"]) == 286
+          assert len(data["files"]) == 291
           expected = {"manifest.json"}
           for entry in data["files"]:
               name = entry["path"]
@@ -43,9 +43,9 @@ jobs:
               assert hashlib.sha256(b).hexdigest() == entry["sha256"]
           assert not any(p.is_symlink() for p in root.rglob("*"))
           assert {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()} == expected
-          assert len(expected) == 287
+          assert len(expected) == 292
           assert not any(n.startswith(("viewer3d/publication/", "source-components/", "development/", "tests/", ".git/", "release-staging/")) or n == "viewer3d/publication-adapter.js" for n in expected)
-          print("Verified 287 fixed development-preview files")
+          print("Verified 292 fixed development-preview files")
           PY
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
