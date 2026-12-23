@@ -36,3 +36,17 @@
   #main #viewerColumn[data-linked-dock] {grid-template-columns: minmax(0, 1fr);}
   .pqvLinkedDock {height: max(580px, 80dvh);}
 }
+/* Leave the existing overlay controls usable while the split view is open. */
+@media (min-width: 861px) {
+  #main.overlayPanels:has(#controlPanel[open]) #viewerColumn[data-linked-dock]{
+    width:min(100%,calc(100vw - var(--pqcaControlPanelW,var(--panelW)) - 44px))!important;
+  }
+  #main.overlayPanels:has(#selectionPanel[open]) #viewerColumn[data-linked-dock]{
+    width:min(100%,calc(100vw - var(--pqcaSelectionPanelW,var(--panelW)) - 44px))!important;
+  }
+  #main.overlayPanels:has(#selectionPanel[open]):has(#controlPanel[open]) #viewerColumn[data-linked-dock]{
+    width:min(100%,calc(100vw - max(var(--pqcaSelectionPanelW,var(--panelW)),var(--pqcaControlPanelW,var(--panelW))) - 44px))!important;
+  }
+}
+
+.pqvLinkedDockBar[hidden]{display:none!important}
