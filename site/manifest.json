@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-mcp-p1-p6-20261223",
+  "candidateId": "develop-linked-slice-ui-deployfix-20261223",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1267,13 +1267,13 @@
     },
     {
       "path": "viewer3d/live-slice-dock.css",
-      "bytes": 1306,
-      "sha256": "90adc326927a87d6c4199f3f17f8567ad4b1f199f2bd8eb40d00e3fa0eb0e916"
+      "bytes": 2068,
+      "sha256": "dad93f23e7a801e0d802afc253314da6ac253dc23a70a5b3deceab638ffb8334"
     },
     {
       "path": "viewer3d/live-slice-link.js",
-      "bytes": 17447,
-      "sha256": "f5ec106651390bb5851c39791c4d7a81008f0ca11b138a64d160081d87d76945"
+      "bytes": 36545,
+      "sha256": "f9c69a3021cc6a1bc33297eed20d1e33ba7c233e167f8331e52fdf79b589359d"
     },
     {
       "path": "viewer3d/materials-renderer.js",
@@ -1302,8 +1302,8 @@
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 267683,
-      "sha256": "951371a47fc8f18436add9e0912b7f0a25c17fc4735546a6e724ca6cdd122826"
+      "bytes": 267605,
+      "sha256": "86a6ebe0986f9816778e9dc3d381a3d657f9674947cb5893e1bdca036f36e1b5"
     },
     {
       "path": "viewer3d/preview/index.html",
@@ -1382,8 +1382,8 @@
     },
     {
       "path": "viewer3d/preview/pqviewer_features_connected_v2.js",
-      "bytes": 358316,
-      "sha256": "6112cd5c7a85b7e674e9d3f7aa6ddaaa9a5392ade3127d5166d93ae0047614a6"
+      "bytes": 359205,
+      "sha256": "5b6ca6f90ea4837790db52694692b58ec82b7e7ef56e298397bec62792f0cc7b"
     },
     {
       "path": "viewer3d/preview/selected-color.js",
@@ -1482,6 +1482,6 @@
     }
   ],
   "edition": "develop",
-  "sourceCandidateId": "develop-field-slice-fix-20261222",
-  "sourceCommit": "7fdaa75c3cec9957bc5674e44e61ac5899dddbcb"
+  "sourceCandidateId": "develop-linked-slice-ui-20261223",
+  "sourceCommit": "62cb86d4fb85ada0622af9f4571b595382ca8867"
 }
