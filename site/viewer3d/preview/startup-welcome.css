@@ -128,3 +128,36 @@
 @media (min-width:601px) {
   #topChrome.has-compact-welcome {max-width:calc(100% - 224px)}
 }
+
+/* Theme-aware walkthrough: no changes to the viewer's controls or layout. */
+.pqvTutorial {
+  --tour-accent:var(--pqv-ui-accent,#6638a0);
+  box-sizing:border-box;position:fixed;inset:auto;z-index:100003;
+  width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);
+  overflow:auto;margin:0;padding:12px;border:1px solid var(--tour-accent);
+  border-radius:12px;background:var(--pqv-ui-surface,#fff);color:var(--pqv-ui-text,#30243b);
+  box-shadow:0 10px 28px #20153740;font:normal 13px/1.45 var(--uiFont,system-ui);
+}
+.pqvTutorialFocus {
+  position:fixed;z-index:100002;pointer-events:none;box-sizing:border-box;
+  border:2px solid var(--pqv-ui-accent,#6638a0);border-radius:8px;
+  box-shadow:0 0 0 100vmax #251b3a28,0 0 0 3px #ffffffb3;
+}
+.pqvTutorialFocus[hidden] {display:none!important}
+.pqvTutorialHead {display:flex;align-items:center;gap:8px}
+.pqvTutorialKicker {font-weight:700;letter-spacing:.04em;color:var(--tour-accent)}
+.pqvTutorialHead [data-tour-count] {color:var(--pqv-ui-muted,#655a73);font-variant-numeric:tabular-nums}
+.pqvTutorial button {border:1px solid var(--pqv-ui-line,#ddd6e9);border-radius:7px;background:var(--pqv-ui-surface,#fff);color:inherit;font:600 1em/1.15 var(--uiFont,system-ui);min-height:2.15em;padding:0 .8em;cursor:pointer}
+.pqvTutorial button:disabled {opacity:.45;cursor:default}
+.pqvTutorial button:focus-visible {outline:2px solid var(--tour-accent);outline-offset:2px}
+.pqvTutorialHead [data-tour-close] {margin-left:auto;padding:0;min-width:2.15em;font-size:1.1em}
+.pqvTutorialProgress {height:3px;margin:7px 0 10px;background:var(--pqv-ui-line,#ddd6e9);border-radius:3px;overflow:hidden}
+.pqvTutorialProgress span {display:block;height:100%;background:var(--tour-accent);border-radius:3px}
+.pqvTutorial h2 {font-size:1.15em;line-height:1.3;margin:0 0 5px}
+.pqvTutorial p {margin:0;color:var(--pqv-ui-muted,#655a73)}
+.pqvTutorialFooter {display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pqvTutorialFooter button {min-width:68px}
+.pqvTutorialFooter [data-tour-next] {background:var(--tour-accent);border-color:var(--tour-accent);color:#fff}
+@media(pointer:coarse),(max-width:600px) {
+  .pqvTutorial button {min-height:44px;min-width:44px}
+}
