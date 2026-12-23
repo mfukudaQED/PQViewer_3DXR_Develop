@@ -2616,7 +2616,7 @@ function mountNavigator(root,top,state){
     objects:{Add:"Add","Object list":"List",Transform:"Transform",JSON:"JSON","Object history":"History"},
     keymap:{View:"View",Selection:"Select",Edit:"Edit",Atom:"Atoms",Help:"Help",Import:"Files"},
     field:{Source:"Source",Connection:"Source",Volumetric:"Source",Crop:"Crop",Isosurface:"Isosurface",Slice:"Slice","Field glyphs":"Field glyphs",Lagrange:"Lagrange",Bader:"Bader"},
-    pqvSlicePanel:{Window:"Source",Source:"Source",Plane:"Plane","2D scalar":"Map",Linked:"2Dmap"},
+    pqvSlicePanel:{},
     baderAnalysisTab:{Source:"Source",Basin:"Basin",Atomic:"Atoms",Critical:"Topology",Bond:"Topology","Bader–Lagrange":"Compare",Field:"Integrate",Surface:"Surface"},
     lagrangeSurfaceTab:{"Lagrange surface":"Surface",Advanced:"Clipping","Lagrange points":"Points",Pair:"Pairs"},
     pqvCropPanel:{Targets:"Common",Common:"Common",Isosurface:"Iso",Field:"Glyphs",Atom:"Atoms",Bond:"Bonds"},
