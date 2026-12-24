@@ -19,6 +19,10 @@ Rather than treating visualization as the final step of a calculation, PQViewer 
 
 *Screenshots from the current Develop interface. Both structures are idealized illustrations.*
 
+## Zen mode
+
+Click the 禅/ZEN icon at the far right of the top toolbar to expand the 3D viewport and hide the application controls. The same faint icon returns to normal view on click or tap, and becomes fully visible on hover. Escape also exits when no edit transaction is active. The underlying structure, scientific overlays and panel state are retained.
+
 ## Design philosophy
 
 | Principle | What it means in a research workflow |

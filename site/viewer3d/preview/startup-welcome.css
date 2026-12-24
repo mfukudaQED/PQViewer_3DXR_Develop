@@ -97,12 +97,12 @@
   .pqvWelcome.is-compact .pqvWelcomeActions button {min-height:44px}
 }
 
-/* Share the compact title strip with the five existing viewport buttons. */
+/* Share the compact title strip with the six viewport buttons. */
 @media (max-width:600px) {
   body:has(#topChrome.has-compact-welcome) {
     --pqv-compact-dock-button:clamp(32px,9vw,36px);
     --pqv-compact-dock-gap:3px;
-    --pqv-compact-dock-width:calc(5 * var(--pqv-compact-dock-button) + 4 * var(--pqv-compact-dock-gap));
+    --pqv-compact-dock-width:calc(6 * var(--pqv-compact-dock-button) + 5 * var(--pqv-compact-dock-gap));
   }
   #topChrome.has-compact-welcome {max-width:calc(100% - var(--pqv-compact-dock-width) - 5px)}
   .pqvWelcome.is-compact #pqvWelcomeTitle {display:none}
@@ -126,7 +126,7 @@
   }
 }
 @media (min-width:601px) {
-  #topChrome.has-compact-welcome {max-width:calc(100% - 224px)}
+  #topChrome.has-compact-welcome {max-width:calc(100% - 268px)}
 }
 
 /* Theme-aware walkthrough: no changes to the viewer's controls or layout. */
@@ -160,4 +160,8 @@
 .pqvTutorialFooter [data-tour-next] {background:var(--tour-accent);border-color:var(--tour-accent);color:#fff}
 @media(pointer:coarse),(max-width:600px) {
   .pqvTutorial button {min-height:44px;min-width:44px}
+}
+
+@media (max-width:350px) {
+  .pqvWelcome.is-compact .pqvWelcomeActions {grid-template-columns:repeat(3,36px)}
 }

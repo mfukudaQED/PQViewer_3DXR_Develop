@@ -216,7 +216,7 @@
     --pqv-phone-dock-button:clamp(32px,9vw,36px);
     min-height:var(--pqv-phone-dock-button);
     box-sizing:border-box;align-items:center;flex-wrap:nowrap;
-    padding-right:calc(5 * var(--pqv-phone-dock-button) + 20px);
+    padding-right:calc(6 * var(--pqv-phone-dock-button) + 23px);
   }
   #topChrome .titleRow h2 {
     margin:0;font-size:clamp(14px,4.25vw,17px);line-height:1.12;

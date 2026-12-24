@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-tutorial-20261224",
+  "candidateId": "develop-zen-20261224",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -861,11 +861,6 @@
       "sha256": "dad1bfae05efde1aef96a9601c369e8192d872b3c1e0c85ae060f3ec05a12e3b"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax-package.json",
-      "bytes": 2772,
-      "sha256": "ed0d39986b7fe0653b75dfa97caa57f57fc6bc2f32d26318543927cf53aaca92"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/a11y/complexity.js",
       "bytes": 18034,
       "sha256": "cc05edc9c9ead1b972410d0e7c1b8611c565a87fe513822bce94268954d03463"
@@ -886,14 +881,14 @@
       "sha256": "a41dc487037b75d6dae75677e36fe2f03d1d2684f232d96f0422a11b35051660"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax/es5/input/mml.js",
-      "bytes": 14583,
-      "sha256": "65c93277d980860f34341112c59520b9d2745cd46280d9c2fe036718b826624d"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/input/mml/entities.js",
       "bytes": 51126,
       "sha256": "90ef0fcf002a37cb6cb3d1f1148cea4bfcbe77f9b298262b260c872a066ef974"
+    },
+    {
+      "path": "viewer3d/legacy/assets/mathjax/es5/input/mml.js",
+      "bytes": 14583,
+      "sha256": "65c93277d980860f34341112c59520b9d2745cd46280d9c2fe036718b826624d"
     },
     {
       "path": "viewer3d/legacy/assets/mathjax/es5/input/tex/extensions/action.js",
@@ -1036,11 +1031,6 @@
       "sha256": "fdaface3c13d4f2a9e3013bf986fca04d63175c69eec99b17705f006a6528dc7"
     },
     {
-      "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml.js",
-      "bytes": 221887,
-      "sha256": "287022a5672cb02108104df6a0c4d1ae219cc9d9e53e06ccb8c023c47ff867ce"
-    },
-    {
       "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml/fonts/tex.js",
       "bytes": 104800,
       "sha256": "b525b71e41a7fdb124ef6a2b44d5250cb7fc2f56d7e73494ad03d090d0e4f28a"
@@ -1156,6 +1146,11 @@
       "sha256": "481e39042508ae313a60618af1e37146ab93e9324c98e4c78b8f17fe55d41e0b"
     },
     {
+      "path": "viewer3d/legacy/assets/mathjax/es5/output/chtml.js",
+      "bytes": 221887,
+      "sha256": "287022a5672cb02108104df6a0c4d1ae219cc9d9e53e06ccb8c023c47ff867ce"
+    },
+    {
       "path": "viewer3d/legacy/assets/mathjax/es5/sre/mathmaps/base.json",
       "bytes": 115025,
       "sha256": "83311887b069476a6a4d0c6afe7f8e55075c85b44b029588739c0d835fc912b8"
@@ -1224,6 +1219,11 @@
       "path": "viewer3d/legacy/assets/mathjax/es5/tex-svg.js",
       "bytes": 2108580,
       "sha256": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882"
+    },
+    {
+      "path": "viewer3d/legacy/assets/mathjax-package.json",
+      "bytes": 2772,
+      "sha256": "ed0d39986b7fe0653b75dfa97caa57f57fc6bc2f32d26318543927cf53aaca92"
     },
     {
       "path": "viewer3d/legacy/pqca_label_atlas_phase3.js",
@@ -1307,8 +1307,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 892806,
-      "sha256": "b20497f936886efc544906c92a6ba57f826c01bbd9cda779a01a1fdf96d10228"
+      "bytes": 893140,
+      "sha256": "d44d4afde0c7f162bc9df845a996c11a01cfdd6f9a0120ec4005ac686868ea42"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1402,8 +1402,8 @@
     },
     {
       "path": "viewer3d/preview/startup-welcome.css",
-      "bytes": 10312,
-      "sha256": "e380f1d4ad8ee8970f197f26eaee87f56406addceae89b4f7df163349998e442"
+      "bytes": 10415,
+      "sha256": "e2aa21212b16dec36982527e33bf306f8f2e9553d266810c8b6675b1c4868f0c"
     },
     {
       "path": "viewer3d/preview/startup-welcome.js",
@@ -1413,12 +1413,27 @@
     {
       "path": "viewer3d/preview/viewport-quick-controls.css",
       "bytes": 19687,
-      "sha256": "07193f69db6fb8346271080a53fb0ce5f7b2cca4c0369b866f2bd08b6a42814f"
+      "sha256": "ffe0016bab42ec105a6caeb4162dc1e57a8f61806f641a81a77d333e39133afc"
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
       "bytes": 40599,
       "sha256": "9dd5725e3e39ce4a7b2658d89f61350ba4f6b8e312d3cd555d3bd3fde1938ea3"
+    },
+    {
+      "path": "viewer3d/preview/zen-icon.svg",
+      "bytes": 10160,
+      "sha256": "f3b15aa1f90bdfcf6109373f0bafcc64cac5b10211389edb58bf9f6f1a185f10"
+    },
+    {
+      "path": "viewer3d/preview/zen-mode.css",
+      "bytes": 3918,
+      "sha256": "26d004d5aa9cebebcfa62a74c53e0108451116d6074fc5629a714b2379da3659"
+    },
+    {
+      "path": "viewer3d/preview/zen-mode.js",
+      "bytes": 5676,
+      "sha256": "253ff4ab1e8b1ffef1f79c8bc0fec0b924044e4a578f66e4ea44904c678410be"
     },
     {
       "path": "viewer3d/ui-popout-channel.js",
