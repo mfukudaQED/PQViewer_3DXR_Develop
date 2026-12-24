@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-zen-20261224",
+  "candidateId": "develop-panel-height-20261224",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1297,18 +1297,18 @@
     },
     {
       "path": "viewer3d/plugin-navigator.css",
-      "bytes": 209449,
-      "sha256": "03b38a5f5f9019d24799930ca2fa83f68926332008ee9f39636cd4261dec6702"
+      "bytes": 210255,
+      "sha256": "591522301da841ecb5e3dda120e5b5694e3d39736b6ed4506ef214154b4927e8"
     },
     {
       "path": "viewer3d/plugin-panel.js",
-      "bytes": 267605,
-      "sha256": "86a6ebe0986f9816778e9dc3d381a3d657f9674947cb5893e1bdca036f36e1b5"
+      "bytes": 269315,
+      "sha256": "57949f812dd5edab372557f19570bd8c1fd4fc31fdedf33eb90dc87c4b2d13bc"
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 893140,
-      "sha256": "d44d4afde0c7f162bc9df845a996c11a01cfdd6f9a0120ec4005ac686868ea42"
+      "bytes": 893695,
+      "sha256": "f3dfa0cef70f29aec2fef94215a00e58d83828f5aeb71b0155299efc0a651307"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
