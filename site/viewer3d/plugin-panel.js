@@ -2440,6 +2440,7 @@ function mountNavigator(root,top,state){
   function syncRailNames(){
     rail.toggleAttribute("data-show-names",namesOpen);
     press(namesButton,namesOpen);
+    size();
   }
   function closeRailNames(){
     namesOpen=false;
@@ -3776,6 +3777,14 @@ function mountNavigator(root,top,state){
       b.hidden=false;b.disabled=src.disabled;press(b,src.checked);
     }
   }
+  function keepSelectedRailButtonVisible(){
+    const selectedButton=rail.querySelector('[data-nav-key][aria-pressed=true]');
+    if(root.classList.contains("pqLauncherShowing")||!selectedButton||rail.hidden)return;
+    const r=rail.getBoundingClientRect(),b=selectedButton.getBoundingClientRect(),pad=4;
+    const sticky=namesButton.getBoundingClientRect().height;
+    if(b.bottom>r.bottom-pad)rail.scrollTop+=b.bottom-r.bottom+pad;
+    else if(b.top<r.top+sticky+pad)rail.scrollTop-=r.top+sticky+pad-b.top;
+  }
   function size(){
     const uiSize=parseFloat(win.getComputedStyle(root).getPropertyValue("--uiFontSize"))||14;
     root.classList.toggle("pqNavShortTitle",root.clientWidth<Math.max(316,uiSize*22.57));
@@ -3794,9 +3803,29 @@ function mountNavigator(root,top,state){
     }
 
     root.style.setProperty("--pqBodyHeight",Math.max(0,root.clientHeight-top.offsetHeight-footer.offsetHeight-parseFloat(top.style.getPropertyValue("--pqvControlTopInset")||36)-22)+"px");
-    const navHeight=Math.max(84,root.clientHeight-(layers.hidden&&!root.classList.contains("pqLauncherShowing")?top.offsetHeight:0)-footer.offsetHeight-parseFloat(top.style.getPropertyValue("--pqvControlTopInset")||36)-10);
-    rail.style.maxHeight=navHeight+"px";
-    layers.style.maxHeight=navHeight+"px";
+    // Measure the actual viewport edges: sticky header margins and padding are
+    // not represented by offsetHeight alone. Do not let the rail create an
+    // additional outer scrollbar when its own content fits.
+    if(!rail.hidden&&root.getClientRects().length){
+      const box=root.getBoundingClientRect(),css=win.getComputedStyle(root);
+      const bottom=box.bottom-(parseFloat(css.borderBottomWidth)||0)-(parseFloat(css.paddingBottom)||0);
+      const available=Math.max(0,Math.floor(bottom-rail.getBoundingClientRect().top));
+      const railCss=win.getComputedStyle(rail),pad=(parseFloat(railCss.paddingTop)||0)+(parseFloat(railCss.paddingBottom)||0);
+      const count=Math.max(1,[...rail.children].filter(b=>!b.hidden&&win.getComputedStyle(b).display!=="none").length);
+      const touch=doc.documentElement.dataset.pqvDensity==="touch",named=rail.hasAttribute("data-show-names");
+      const row=touch?44:Math.max(30,Math.min(40,Math.floor((available-pad)/count)));
+      const overflow=count*row+pad>available;
+      // If a genuinely short viewport needs scrolling, display complete rows.
+      const slots=Math.floor((available-pad)/row);
+      const navHeight=overflow&&!named&&slots>0?slots*row+pad:available;
+      const height=navHeight+"px",changed=rail.style.height!==height;
+      if(rail.style.getPropertyValue("--pqNavRow")!==row+"px")rail.style.setProperty("--pqNavRow",row+"px");
+      rail.toggleAttribute("data-scroll-rows",overflow&&!named);
+      if(changed)rail.style.height=height;
+      if(rail.style.maxHeight!==height)rail.style.maxHeight=height;
+      if(layers.style.maxHeight!==available+"px")layers.style.maxHeight=available+"px";
+      if(changed)keepSelectedRailButtonVisible();
+    }
   }
   const builderModes=doc.createElement("div");
   builderModes.className="pqTabs pqvBuilderModes";
@@ -4035,8 +4064,7 @@ function mountNavigator(root,top,state){
     }
     launcher?.refresh();
     sync();size();
-    const selectedButton=rail.querySelector('[data-nav-key][aria-pressed=true]');
-    if(!root.classList.contains("pqLauncherShowing")&&selectedButton&&selectedButton.offsetTop+selectedButton.offsetHeight>rail.scrollTop+rail.clientHeight)rail.scrollTop=Math.max(0,selectedButton.offsetTop-40*Math.floor(rail.clientHeight/80)-4);
+    keepSelectedRailButtonVisible();
   }
   state.navigatorRefresh=refresh;
   root.addEventListener("pqv-glyph-appearance-sync",()=>syncGlyphAppearance(root));
@@ -4070,4 +4098,5 @@ function mountNavigator(root,top,state){
   host.addEventListener("pointerenter",sync);
   host.addEventListener("focusin",sync);
   const observer=new win.ResizeObserver(size);observer.observe(root);observer.observe(top);
+  root.addEventListener("scroll",size,{passive:true});
 }

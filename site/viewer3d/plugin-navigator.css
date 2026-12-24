@@ -93,8 +93,14 @@
   #controlPanel.panel.pqNavActive .pqvBuilderModes>button[hidden]{display:none!important}
   html[data-pqv-density=touch] #controlPanel.panel.pqNavActive .pqvBuilderModes>button{min-height:44px}
   .pqNavHost [hidden],.pqNavExcluded,#controlPanel.pqNavActive .pqSectionAway,#controlPanel:not(.pqNavActive) .pqDetailStrip,#controlPanel .pqDetailStrip[hidden]{display:none!important}
-  .pqNavRail{position:absolute;top:100%;left:0;width:46px;background:linear-gradient(#f6f2ff,#efe6ff);border-radius:10px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:4px;box-sizing:border-box}
+  .pqNavRail{position:absolute;top:100%;left:0;width:46px;background:linear-gradient(#f6f2ff,#efe6ff);border-radius:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;padding:4px;box-sizing:border-box}
   #controlPanel .pqNavRail button{width:100%;text-align:left;min-height:40px;padding:5px 7px}
+  #controlPanel .pqNavRail:not([data-show-names]):not([hidden]){display:flex;flex-direction:column}
+  #controlPanel .pqNavRail:not([data-show-names])>button{box-sizing:border-box;flex:0 0 var(--pqNavRow,40px);min-height:var(--pqNavRow,40px);height:var(--pqNavRow,40px);justify-content:center;padding-block:5px;padding-inline:0;margin:0}
+  html[data-pqv-density=touch] #controlPanel .pqNavRail:not([data-show-names])>button{flex:0 0 44px;min-height:44px;height:44px}
+  #controlPanel .pqNavRail[data-scroll-rows]{scroll-snap-type:y proximity;scroll-padding-top:calc(var(--pqNavRow,40px) + 4px);scroll-padding-bottom:4px}
+  #controlPanel .pqNavRail[data-scroll-rows]>button:not(.pqNavLabelsToggle){scroll-snap-align:start}
+  #controlPanel .pqNavRail[data-show-names]{scrollbar-width:thin}
   :is(#main #controlPanel.panel,#controlPanel.panel) .pqNavRail[data-show-names]{
     width:min(190px,100%);z-index:1;box-shadow:0 6px 18px #25225425;
     background:var(--pqv-ui-soft,#f3edff)!important;
