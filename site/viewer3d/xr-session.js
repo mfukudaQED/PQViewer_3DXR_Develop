@@ -2,6 +2,7 @@
 import {createXRPanel,levelHead} from "./xr-panel.js";
 import {readHand,handGeometry} from "./xr-hands.js";
 import {createXRReciprocal} from "./xr-reciprocal.js";
+import {createXRAtomGrab} from "./xr-atom-grab.js";
 // Only the display transform uses meters; scientific view-space remains angstroms.
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k);
 const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
@@ -70,13 +71,29 @@ export function scientificRay(pose,display){
   const ray=worldRay(pose),R=display.rotation||identity();
   return {origin:add(display.center,inverseRotate(R,mul(sub(ray.origin,display.offset),1/display.scale))),dir:inverseRotate(R,ray.dir)};
 }
-export function createXRSessionController({getGL,bounds,drawView,prepareFrame,restore,pick,canStart,onState=()=>{},onError=console.error,panelAdapter={},reciprocalSource=()=>[]}){
+export function createXRSessionController({getGL,bounds,drawView,prepareFrame,restore,pick,canStart,onState=()=>{},onError=console.error,panelAdapter={},reciprocalSource=()=>[],atomEditor={}}){
   let session=null,starting=false,space=null,display=null,ready=false,lastTime=null,error=null;
   const grips=new Map(),buttons=new Map(),dragSources=new Set(),suppressSelect=new Set(),handStates=new Map();
-  let ui=null,grab=null,head=null,directOwner=null;
+  let ui=null,grab=null,head=null,directOwner=null,editMode=false,atomHover=null;
+  const atomGrab=createXRAtomGrab(atomEditor,onError);
   const reciprocal=createXRReciprocal();
-  const adapter={...panelAdapter,read:()=>{const data=panelAdapter.read?.()||{},pages={...data.pages};if(data.plugins?.reciprocal!==false)pages.Reciprocal=[...reciprocal.rows(head),...(pages.Reciprocal||[])];return {...data,pages};},apply:(id,v)=>id.startsWith("xrRec")?reciprocal.apply(id,v,head,display?.rotation):panelAdapter.apply?.(id,v)};
-  const clearInput=()=>{grips.clear();buttons.clear();dragSources.clear();suppressSelect.clear();handStates.clear();directOwner=null;grab=null;ui?.cancelDrag();};
+  const adapter={...panelAdapter,read:()=>{
+    const data=panelAdapter.read?.()||{},pages={...data.pages},g=atomGrab.read(),canEdit=!!atomEditor.canEdit?.();
+    if(data.plugins?.reciprocal!==false)pages.Reciprocal=[...reciprocal.rows(head),...(pages.Reciprocal||[])];
+    if(data.plugins?.builder!==false&&atomEditor.canEdit)pages.Builder=[
+      {id:"xrBuilderEdit",label:"Edit atoms",type:"boolean",value:editMode,disabled:!canEdit&&!editMode&&!g},
+      {id:"xrBuilderHint",label:g?"Moving base atom":canEdit?"Direct grab":"Structure busy / unavailable",type:"info",value:g?"#"+(g.hit.baseIndex+1)+" "+g.hit.symbol:editMode?"Pinch atom / Trigger; release to confirm":"Enable Edit atoms to move coordinates"},
+      {id:"xrBuilderCoords",label:g?"Position (Å)":data.available?.Isosurface||data.available?.Field?"Field data":"Periodic images",type:"info",value:g?g.position.map(x=>x.toFixed(3)).join(", "):data.available?.Isosurface||data.available?.Field?"Loaded fields do not update with atoms":"Move the corresponding base atom"},
+      {id:"xrBuilderUndo",label:"Undo",type:"action",text:"Undo",disabled:!canEdit||!atomEditor.canUndo?.()},
+      {id:"xrBuilderRedo",label:"Redo",type:"action",text:"Redo",disabled:!canEdit||!atomEditor.canRedo?.()}
+    ];
+    return {...data,pages,editMode};
+  },apply:(id,v)=>{
+    if(id==="xrBuilderEdit"){if(!v)atomGrab.cancel();else if(!atomEditor.canEdit?.())throw Error("Builder unavailable");editMode=!!v;return;}
+    if(id==="xrBuilderUndo"||id==="xrBuilderRedo"){if(atomGrab.active())throw Error("Release atom first");return atomEditor.history(id==="xrBuilderUndo"?"undo":"redo");}
+    return id.startsWith("xrRec")?reciprocal.apply(id,v,head,display?.rotation):panelAdapter.apply?.(id,v);
+  }};
+  const clearInput=()=>{atomGrab.cancel();atomHover=null;grips.clear();buttons.clear();dragSources.clear();suppressSelect.clear();handStates.clear();directOwner=null;grab=null;ui?.cancelDrag();};
   const actions={reset:()=>resetModel(),exit:()=>stop().catch(onError),recenter:()=>ui?.recenter(head)};
   const status=()=>({active:!!session&&ready,starting,error});
   const notify=()=>onState(status());
@@ -93,7 +110,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
   const supported=()=>globalThis.navigator?.xr?.isSessionSupported("immersive-vr")??Promise.resolve(false);
   function reset(s){
     if(session!==s)return;
-    session=null;space=null;display=null;ready=false;clearInput();ui=null;head=null;lastTime=null;
+    session=null;space=null;display=null;ready=false;clearInput();editMode=false;ui=null;head=null;lastTime=null;
     reciprocal.clear();restore();notify();
   }
   async function start(){
@@ -112,7 +129,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
       display=createDisplayTransform(bounds());ui=createXRPanel(adapter);ready=true;notify();
       const focused=()=>!s.visibilityState||s.visibilityState==="visible";
       function beginGrab(input,hit,direct=false){
-        if((directOwner&&directOwner!==input)||dragSources.size||[...handStates.values()].some(h=>h.selecting)||[...grips.values()].includes("panel"))return false;
+        if(atomGrab.active()||(directOwner&&directOwner!==input)||dragSources.size||[...handStates.values()].some(h=>h.selecting)||[...grips.values()].includes("panel"))return false;
         const panelGrab=direct||hit?.id==="header";
         if(hit&&!panelGrab||panelGrab&&grips.size||grips.size>=2)return false;
         const kind=panelGrab?"panel":reciprocal.targetKind();
@@ -122,6 +139,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
       function endGrab(input){if(grips.delete(input))grab=null;}
       function clearDirect(input){if(directOwner===input){directOwner=null;ui.cancelDrag();}}
       function loseHand(input){
+        if(atomGrab.owns(input))atomGrab.cancel();
         clearDirect(input);
         endGrab(input);if(dragSources.delete(input))ui.cancelDrag();
         suppressSelect.add(input);handStates.delete(input);
@@ -134,7 +152,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
       });
       s.addEventListener("squeezeend",e=>{if(!e.inputSource.hand)endGrab(e.inputSource);});
       s.addEventListener("inputsourceschange",e=>{
-        for(const source of e.removed||[]){clearDirect(source);endGrab(source);buttons.delete(source);handStates.delete(source);if(dragSources.delete(source))ui.cancelDrag();suppressSelect.delete(source);}grab=null;
+        for(const source of e.removed||[]){if(atomGrab.owns(source))atomGrab.cancel();clearDirect(source);endGrab(source);buttons.delete(source);handStates.delete(source);if(dragSources.delete(source))ui.cancelDrag();suppressSelect.delete(source);}grab=null;
       });
       const contactOf=sample=>{
         const i=sample.joints.get("index-finger-tip"),t=sample.joints.get("thumb-tip");
@@ -152,20 +170,32 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
       s.addEventListener("selectstart",e=>{
         if(session!==s||!focused())return;
         const input=e.inputSource,h=handStates.get(input);
-        if(nearEvent(e)||directOwner){suppressSelect.add(input);return;}
+        if(nearEvent(e)||directOwner||atomGrab.active()){suppressSelect.add(input);return;}
         if(grips.size||dragSources.size)return;
+        if(editMode&&!input.hand&&atomEditor.canEdit?.()&&reciprocal.targetKind()==="model"){
+          const p=e.frame.getPose(input.targetRaySpace,space),g=input.gripSpace?e.frame.getPose(input.gripSpace,space):p;
+          if(p&&g&&!ui.hit(worldRay(p))){
+            const hit=atomEditor.pickRay?.(scientificRay(p,display));
+            if(hit&&atomGrab.begin(input,hit,handPose(g).position,display)){suppressSelect.add(input);return;}
+          }
+        }
         if(input.hand){if(!h?.armed||h.selecting||h.grabbing||[...handStates.values()].some(x=>x.selecting))return;h.selecting=true;}
         suppressSelect.delete(input);const p=e.frame.getPose(input.targetRaySpace,space);
         if(p&&ui.beginDrag(ui.hit(worldRay(p))))dragSources.add(input);
       });
       s.addEventListener("selectend",e=>{
         if(session!==s)return;const input=e.inputSource,h=handStates.get(input);
+        if(atomGrab.owns(input)&&!input.hand)atomGrab.cancel();
         if(h)h.selecting=false;if(dragSources.delete(input))ui.cancelDrag();suppressSelect.delete(input);
       });
       s.addEventListener("select",e=>{
         if(session!==s||!space||!display||!focused()||grips.size)return;
         const input=e.inputSource;
-        if(nearEvent(e)||directOwner)return;
+        if(atomGrab.owns(input)&&!input.hand){
+          const p=e.frame.getPose(input.gripSpace||input.targetRaySpace,space);
+          atomGrab.finish(!!p,p?handPose(p).position:null);return;
+        }
+        if(atomGrab.active()||nearEvent(e)||directOwner)return;
         if(input.hand&&!handStates.get(input)?.selecting)return;
         if(suppressSelect.has(input))return;
         if(dragSources.has(input)){ui.endDrag(actions);dragSources.delete(input);return;}
@@ -185,8 +215,9 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
           const dt=lastTime===null?0:clamp((time-lastTime)*.001,0,.05);lastTime=time;
           if(pose&&layer){
             if(!head){display=createDisplayTransform(bounds(),pose);ui.recenter(pose);}
-            head=pose;const inputs=focused()?Array.from(s.inputSources||[]):[],rays=[],hands=[],handMeshes=[],samples=new Map();
+            head=pose;const inputs=focused()?Array.from(s.inputSources||[]):[],rays=[],hands=[],handMeshes=[],samples=new Map();atomHover=null;
             if(!focused())clearInput();
+            if(atomGrab.active()&&!inputs.some(input=>atomGrab.owns(input)))atomGrab.cancel();
             reciprocal.update(reciprocalSource(time),display.rotation);
             for(const [input,kind] of grips)if(kind!=="model"&&kind!=="panel"&&(reciprocal.targetKind()!==kind||!reciprocal.pose(kind))){endGrab(input);const h=handStates.get(input);if(h){h.grabbing=false;h.armed=false;}}
             // Sample all controllers before changing the model or panel.
@@ -197,9 +228,28 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
                 if(!sample){loseHand(input);continue;}
                 samples.set(input,sample);handMeshes.push(handGeometry(sample));
                 let h=handStates.get(input);
-                if(!h){h={armed:false,selecting:false,grabbing:false,near:false,touchReady:false,panelReady:false,touchHeld:false,touchSlider:false,touchHit:null,releaseFrames:0,directGrab:false};handStates.set(input,h);}
+                if(!h){h={armed:false,selecting:false,grabbing:false,near:false,touchReady:false,panelReady:false,touchHeld:false,touchSlider:false,touchHit:null,releaseFrames:0,directGrab:false,atomReady:false};handStates.set(input,h);}
                 h.sample=sample;
                 const {tip,header:midHit,mid}=contactOf(sample),near=tip.near||midHit.near,indexExtended=sample.indexRatio>=INDEX_START;
+                if(atomGrab.owns(input)){
+                  h.selecting=false;h.atomReady=false;h.armed=false;
+                  // Use the relaxed release threshold to avoid double commits from hand jitter.
+                  if(!sample.pinchHeld)atomGrab.finish(true,mid);
+                  else atomGrab.update(input,mid,time);
+                  continue;
+                }
+                if(atomGrab.active()){h.atomReady=false;h.selecting=false;continue;}
+                if(editMode&&!near&&!h.directGrab&&!h.touchHeld&&!h.grabbing&&!grips.size&&!dragSources.size&&!directOwner&&atomEditor.canEdit?.()&&reciprocal.targetKind()==="model"){
+                  const candidate=atomEditor.pickNear?.(mid,display);
+                  if(candidate&&!atomHover)atomHover=candidate;
+                  if(!sample.pinchHeld)h.atomReady=!!candidate;
+                  if(sample.pinch&&h.atomReady&&candidate){
+                    h.atomReady=false;h.selecting=false;h.armed=false;
+                    suppressSelect.add(input);
+                    if(atomGrab.begin(input,candidate,mid,display))continue;
+                  }
+                  if(!candidate&&sample.pinch)h.atomReady=false;
+                }else h.atomReady=false;
                 // A near gesture owns the panel until release, never also a native pinch.
                 if(h.directGrab){
                   if(!sample.pinch){endGrab(input);h.directGrab=false;h.panelReady=false;clearDirect(input);}
@@ -248,6 +298,9 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
                   h.armed=false;
                 }
                 if(grips.has(input))hands.push({input,kind:grips.get(input),pose:sample.wrist});
+              }else if(atomGrab.owns(input)){
+                const g=f.getPose(input.gripSpace||input.targetRaySpace,space);
+                if(g)atomGrab.update(input,handPose(g).position,time);else atomGrab.cancel();
               }else if(grips.has(input)){const g=input.gripSpace?f.getPose(input.gripSpace,space):p;if(g)hands.push({input,kind:grips.get(input),pose:handPose(g)});}
               if(dragSources.has(input)){if(p)ui.dragAt(ui.hit(worldRay(p)));else{ui.cancelDrag();dragSources.delete(input);suppressSelect.add(input);}}
               if(!input.hand&&questButtons(input)){
@@ -259,7 +312,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
                   if(b&&!prev.b)ui.shortcut("help",actions);
                 }else if(input.handedness==="right"){
                   if(a&&!prev.a)ui.shortcut("md",actions);
-                  if(b&&!prev.b)ui.shortcut("back",actions);
+                  if(b&&!prev.b){if(atomGrab.active())atomGrab.cancel();else ui.shortcut("back",actions);}
                 }
                 Object.assign(prev,{a,b});buttons.set(input,prev);
               }
@@ -273,14 +326,16 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
               }else if(kind==="panel"){const q=movePanel(grab.base,grab.first,current);ui.setPose(q.origin,q.rotation);}
               else setDisplayPose(kind,grabTransform(grab.base,grab.first,current));
             }else grab=null;
-            if(!grips.size&&!dragSources.size){let x=0,y=0;for(const input of inputs){const axes=!input.hand&&input.gamepad?.mapping==="xr-standard"?input.gamepad.axes:null;if(axes?.length>=4){if(Math.abs(axes[2])>Math.abs(x))x=axes[2];if(Math.abs(axes[3])>Math.abs(y))y=axes[3];}}const kind=reciprocal.targetKind(),base=kind==="model"?display:reciprocal.pose(kind);if(!directOwner&&(Math.abs(x)>.18||Math.abs(y)>.18))setDisplayPose(kind,updateDisplay({...base},{yaw:Math.abs(x)>.18?x*1.5:0,zoom:Math.abs(y)>.18?-y*1.2:0},dt));}
+            if(!atomGrab.active()&&!grips.size&&!dragSources.size){let x=0,y=0;for(const input of inputs){const axes=!input.hand&&input.gamepad?.mapping==="xr-standard"?input.gamepad.axes:null;if(axes?.length>=4){if(Math.abs(axes[2])>Math.abs(x))x=axes[2];if(Math.abs(axes[3])>Math.abs(y))y=axes[3];}}const kind=reciprocal.targetKind(),base=kind==="model"?display:reciprocal.pose(kind);if(!directOwner&&(Math.abs(x)>.18||Math.abs(y)>.18))setDisplayPose(kind,updateDisplay({...base},{yaw:Math.abs(x)>.18?x*1.5:0,zoom:Math.abs(y)>.18?-y*1.2:0},dt));}
             let hover=null;
             for(const input of inputs){
               const h=samples.get(input),state=handStates.get(input);
+              if(atomGrab.active())continue;
               if(input.hand&&state?.near){if(!hover&&state.hover)hover=state.hover;continue;}
               if(input.hand&&(!h||grips.has(input)||!(h.point||h.pinch||state?.selecting)))continue;
               const p=f.getPose(input.targetRaySpace,space);
               if(p){const ray=worldRay(p),hit=ui.hit(ray);if(hit&&!hover)hover=hit;
+                if(!input.hand&&!hit&&!atomHover&&editMode&&!grips.size&&atomEditor.canEdit?.()&&reciprocal.targetKind()==="model")atomHover=atomEditor.pickRay?.(scientificRay(p,display));
                 rays.push({...ray,length:hit?.t??2,panelHit:!!hit,point:hit?add(ray.origin,mul(ray.dir,hit.t)):null});}
             }
             ui.moveHover(hover);
@@ -294,7 +349,7 @@ export function createXRSessionController({getGL,bounds,drawView,prepareFrame,re
                 const v=layer.getViewport(eye);if(!v)continue;
                 gl.viewport(v.x,v.y,v.width,v.height);gl.scissor(v.x,v.y,v.width,v.height);
                 gl.colorMask(true,true,true,true);gl.depthMask(true);
-                drawView({...scientificView(eye,display,v),display,rays,handMeshes,reciprocalMeshes,ui});
+                drawView({...scientificView(eye,display,v),display,rays,handMeshes,reciprocalMeshes,ui,atomHover,atomGrab:atomGrab.read()});
               }
             }finally{
               gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,draw);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,read);gl.viewport(...vp);gl.scissor(...sc);if(!enabled)gl.disable(gl.SCISSOR_TEST);

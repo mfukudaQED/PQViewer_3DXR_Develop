@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-panel-height-20261224",
+  "candidateId": "develop-xr-builder-20261225",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -62,8 +62,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 22179,
-      "sha256": "57f5bba615071efb1c0abf60a70a9e62cd3ad3addfaf94c40416e758768821d5"
+      "bytes": 22620,
+      "sha256": "2c7d6a950f5d7c80bbfbaa367009fb1775fabe751295971d663fcb7a3a0bfcba"
     },
     {
       "path": "SKILL.md",
@@ -182,8 +182,8 @@
     },
     {
       "path": "docs/guides/webxr.ja.md",
-      "bytes": 8600,
-      "sha256": "aefce49105a71afe4a0ded05fa9832423f760eb78335a5550952ec1956e9727a"
+      "bytes": 9872,
+      "sha256": "693fa5341ada8733829fbb2cab0152a475afe225122cd0318b73411e48124462"
     },
     {
       "path": "downloads/pqviewer-pages-mcp-client.zip",
@@ -1307,8 +1307,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 893695,
-      "sha256": "f3dfa0cef70f29aec2fef94215a00e58d83828f5aeb71b0155299efc0a651307"
+      "bytes": 895755,
+      "sha256": "17c57a94d9536d75f74695fa9ab97d974b5c0f98f46171248084daf2c5afd5a8"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1461,24 +1461,29 @@
       "sha256": "510a251b430d7e9d0c21ea9a81befc5ab5d96a8a878a443c4b07e1336eea9fe6"
     },
     {
+      "path": "viewer3d/xr-atom-grab.js",
+      "bytes": 2621,
+      "sha256": "ef00b01d384e9aa2280be64518367b6d058eab5281563184bbb47aa6eb07e7ed"
+    },
+    {
       "path": "viewer3d/xr-controls.js",
       "bytes": 3073,
       "sha256": "3710428188faec938c5507de0eeb480dfc75d7ef76a0c33610e4e6ccc6002aa6"
     },
     {
       "path": "viewer3d/xr-hands.js",
-      "bytes": 4312,
-      "sha256": "83e20c2dd2acd59eda43307af846ed0827579d2fded0bbea4de6ef5b47dc38b0"
+      "bytes": 4409,
+      "sha256": "7abd96a62147082156180d485ddb72a79315c0f8ce6e4f0dd50cf68b0a7aad7c"
     },
     {
       "path": "viewer3d/xr-overlay.js",
-      "bytes": 12987,
-      "sha256": "8c2696b23448c8e02a15de5d70ac747e4781c1e12de5bf1291f708d837402e82"
+      "bytes": 13548,
+      "sha256": "238366d001d779e7ce443cdceecd0a50b4424182af69a96fa250b4a7e45db6a8"
     },
     {
       "path": "viewer3d/xr-panel.js",
-      "bytes": 15888,
-      "sha256": "37228ca8009f192be5f87716fbefadaf9c354e86675694264aa814e6cdd2f2ef"
+      "bytes": 16155,
+      "sha256": "c8e0d5c5deed28bead3c4a65988690c34c4c3171865202908695166a4422aa67"
     },
     {
       "path": "viewer3d/xr-reciprocal.js",
@@ -1487,8 +1492,8 @@
     },
     {
       "path": "viewer3d/xr-session.js",
-      "bytes": 22442,
-      "sha256": "d815790a0155a6a6206f450deee7c4968f18dbb12ab2aa7c66a009c6f44a7274"
+      "bytes": 26828,
+      "sha256": "3c5916578e38aae5fc1adf26f1c4a12ff62640bccc24bed05aa49ed2c599730d"
     },
     {
       "path": "viewer3d/xr-settings.js",
@@ -1497,6 +1502,6 @@
     }
   ],
   "edition": "develop",
-  "sourceCandidateId": "develop-linked-slice-ui-20261223",
-  "sourceCommit": "62cb86d4fb85ada0622af9f4571b595382ca8867"
+  "sourceCandidateId": "develop-panel-height-20261224",
+  "sourceCommit": "56057712dc8f36c4598ab3ba6975302c42b0470c"
 }

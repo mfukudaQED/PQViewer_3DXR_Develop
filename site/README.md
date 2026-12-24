@@ -175,3 +175,7 @@ Supports 12 structure readers including XYZ/ExtXYZ, CIF, OpenMX, VASP, Quantum E
 ## AI integration (MCP client)
 
 Download the [standalone Pages MCP client ZIP](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/downloads/pqviewer-pages-mcp-client.zip) after this Develop release is deployed. No Viewer repository clone is required. Configure your MCP stdio client using the included README; the client loads the two public Develop sites in an isolated browser and keeps user inputs and exports in the client-selected directories. See the [Japanese guide](https://mfukudaqed.github.io/PQViewer_3DXR_Develop/docs/guides/mcp-pages-client.ja.md).
+
+## XR Builder (development)
+
+In immersive VR, open Builder and enable Edit atoms. Pinch a nearby atom or hold the controller trigger to move it. Release to commit; Undo/Redo share the normal Builder history. Tracking loss cancels the unfinished edit. A periodic image edits its base atom; loaded field values are not recomputed. See the [XR guide](docs/guides/webxr.ja.md). Simulated WebXR tested; physical headset testing remains pending.

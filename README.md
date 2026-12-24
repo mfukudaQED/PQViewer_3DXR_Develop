@@ -126,7 +126,7 @@ Copy and adapt a recipe to your own inputs, units, thresholds and slice geometry
 
 ## Explore scientific data in WebXR
 
-Enter immersive VR on compatible WebXR devices and secure origins (HTTPS or localhost). Inspect atomistic structures, supported fields and scientific overlays, MD trajectories, and generated 2D/3D reciprocal-space objects. Controller and supported hand-tracking interactions allow selection and model manipulation. Real-space and reciprocal-space poses can be controlled independently, with optional linked rotation.
+Enter immersive VR on compatible WebXR devices and secure origins (HTTPS or localhost). Inspect atomistic structures, supported fields and scientific overlays, MD trajectories, and generated 2D/3D reciprocal-space objects. Controller and supported hand-tracking interactions allow selection and model manipulation. Real-space and reciprocal-space poses can be controlled independently, with optional linked rotation. In the XR Builder, pinch a nearby atom or hold a controller trigger to move it in scientific coordinates; release commits a single shared Undo step. Physical-headset testing remains pending.
 
 [WebXR guide and device requirements](site/docs/guides/webxr.ja.md)
 

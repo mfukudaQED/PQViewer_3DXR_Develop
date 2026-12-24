@@ -74,6 +74,16 @@ export function createXROverlay(gl){
       const groups=new Map();
       for(const line of scienceLines){const key=JSON.stringify(line.color);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(...line.a,0,0,...line.b,0,0);}
       for(const [key,vertices] of groups)batch(vertices,V.view,V.proj,null,gl.LINES,JSON.parse(key));
+      // Show a scientific-space selection guide at the actual atom/replica, not the hand pose.
+      const target=V.atomGrab?.hit||V.atomHover;
+      if(target){
+        const p=V.atomGrab?.position||target.position,r=target.radius*1.13,ring=[];
+        for(let axis=0;axis<3;axis++)for(let i=0;i<32;i++){
+          const at=k=>p.map((x,j)=>x+(j===(axis+1)%3?r*Math.cos(k*Math.PI/16):j===(axis+2)%3?r*Math.sin(k*Math.PI/16):0));
+          ring.push(...at(i),0,0,...at(i+1),0,0);
+        }
+        batch(ring,V.view,V.proj,null,gl.LINES,[1,.74,.28,1]);
+      }
       // Reciprocal meshes are world-space meters, with no real-space coordinate conversion.
       const reciprocalMeshes=V.reciprocalMeshes||[],recFaces=reciprocalMeshes.flatMap(r=>r.faces),recLines=new Map(),recPoints=new Map();
       const depth=f=>f.points.reduce((z,p)=>z+viewPoint(V.worldView,p)[2],0)/f.points.length;

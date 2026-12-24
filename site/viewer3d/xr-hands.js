@@ -25,8 +25,8 @@ export function readHand(frame,input,space){
  });
  const span=distance(p("wrist"),p("middle-finger-phalanx-proximal"));
  if(span<.025||span>.2)return null;
- const pinch=distance(p("thumb-tip"),p("index-finger-tip"))<Math.max(.018,span*.27);
- return {joints,wrist:joints.get("wrist"),pinch,indexRatio:ratios[0],point:ratios[0]>.84&&ratios.slice(1).some(r=>r<.82),curl:ratios.slice(1).every(r=>r<.70),open:ratios.slice(1).every(r=>r>.82)};
+ const pinchDistance=distance(p("thumb-tip"),p("index-finger-tip")),threshold=Math.max(.018,span*.27),pinch=pinchDistance<threshold,pinchHeld=pinchDistance<threshold*1.35;
+ return {joints,wrist:joints.get("wrist"),pinch,pinchHeld,indexRatio:ratios[0],point:ratios[0]>.84&&ratios.slice(1).some(r=>r<.82),curl:ratios.slice(1).every(r=>r<.70),open:ratios.slice(1).every(r=>r>.82)};
 }
 // A small rounded joint/capsule mesh, batched with the existing overlay shader.
 const sphereDirections=Array.from({length:7},(_,i)=>Array.from({length:8},(_,j)=>{

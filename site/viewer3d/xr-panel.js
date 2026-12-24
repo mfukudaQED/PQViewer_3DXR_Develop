@@ -8,7 +8,7 @@ const tiles=[
  ["Field","field","#f28db3","#ab4278","field"],["MD","md","#72dba0","#267f4b","play"],
  ["Objects","objects","#f6c36e","#a97626","objects"],["Lagrange","lagrange","#aa9df5","#5d4cba","lagrange"],
  ["Reciprocal","reciprocal","#69c6db","#286e8e","cube"],["Selection","core","#f58c86","#b4484d","select"],
- ["Polyhedra","polyhedra","#e6b0f3","#9855b3","cube"]
+ ["Polyhedra","polyhedra","#e6b0f3","#9855b3","cube"],["Builder","builder","#9fc8ff","#355da6","builder"]
 ];
 const HELP="pqviewer.develop.xr.help.v1";
 function dismissed(){try{return localStorage.getItem(HELP)==="1";}catch{return false;}}
@@ -98,6 +98,7 @@ export function createXRPanel(adapter={}){
      else if(name==="objects"){rr(7,7,25,25,5,"#fff");circle(43,43,13);}
      else if(name==="lagrange"){c.beginPath();c.moveTo(8,13);c.quadraticCurveTo(32,55,56,13);c.moveTo(8,51);c.quadraticCurveTo(32,9,56,51);c.stroke();circle(32,32,4);}
      else if(name==="cube"){path([[32,5],[57,19],[57,45],[32,59],[7,45],[7,19],[32,5],[32,32],[57,19]]);path([[7,19],[32,32],[32,59]]);}
+     else if(name==="builder"){path([[11,43],[32,14],[53,43]]);circle(11,43,7);circle(32,14,7);circle(53,43,7);path([[45,16],[57,16],[57,28]]);}
      else if(name==="select"){path([[8,22],[8,8],[22,8]]);path([[42,8],[56,8],[56,22]]);path([[56,42],[56,56],[42,56]]);path([[22,56],[8,56],[8,42]]);circle(32,32,9);}
      else{txt(name,32,32,35,"#fff",true,true);}c.restore();};
    if(!open){rr(12,12,W-24,H-24,140,"#253449","#a8c9f7");for(let i=0;i<4;i++)rr(230+(i%2)*270,160+Math.floor(i/2)*270,220,220,54,["#767df0","#54c8cf","#b07ce0","#e49b65"][i]);region("launcher",0,0,W,H);return true;}
@@ -106,7 +107,7 @@ export function createXRPanel(adapter={}){
    region("header",22,10,650,100);
    btn("recenter","◎",702,22,100,82);btn("close","×",818,22,110,82);
    if(page==="Home"){
-     rr(28,124,904,90,24,"#272f43");txt("Selected: "+String(snapshot.selected).slice(0,34),48,152,26);txt("Scale  "+snapshot.scale+"×",48,185,24,"#b8c9ef");
+     rr(28,124,904,90,24,"#272f43");txt("Selected: "+String(snapshot.selected).slice(0,34),48,152,26);txt("Scale  "+snapshot.scale+"×"+(snapshot.editMode?"  ·  EDIT ATOMS":""),48,185,24,snapshot.editMode?"#ffc878":"#b8c9ef");
      const visible=snapshot.plugins||{},order=snapshot.order||[];const ordered=tiles.filter(t=>visible[t[1]]!==false).sort((a,b)=>{const rank=t=>t[1]==="core"?-1:order.indexOf(({isosurface:"field",slice:"field",lagrange:"field"})[t[1]]||t[1]);return rank(a)-rank(b);});
      ordered.forEach((t,i)=>{const x=44+i%4*230,y=230+Math.floor(i/4)*131,id="page:"+t[0],disabled=snapshot.available?.[t[0]]===false;const g=c.createLinearGradient(x,y,x,y+91);g.addColorStop(0,t[2]);g.addColorStop(1,t[3]);c.globalAlpha=disabled ? .35 : 1;rr(x+60,y,91,91,24,g,hover===id?"#fff":null);icon(t[4],x+78,y+18,55);c.globalAlpha=1;txt(t[0],x+105,y+111,23,disabled?"#8791a4":"#fff",false,true);region(id,x,y,210,125,{page:t[0],disabled});});
    }else if(page==="Help"){
@@ -128,7 +129,7 @@ export function createXRPanel(adapter={}){
        c.restore();
      }
      rows.forEach((r,i)=>{const y=132+i*112;rr(30,y,900,102,20,"#29334a");rr(42,y+8,112,86,14,"#20283a");gesture(r[3],53,y+13);txt(r[0],174,y+23,27,"#b8d1ff",true);txt(r[1],174,y+52,23);txt(r[2],174,y+80,23);});
-     txt("Far away: point + Pinch / Trigger. Grip header with controller.",42,598,23,"#c2cde2");
+     txt("Far away: point + Pinch / Trigger. Builder: Pinch atom to move.",42,598,23,"#c2cde2");
      txt("Quest: X panel / hold X recall · Y Help · A MD · B back",42,632,23,"#c2cde2");
      btn("remember",(remember?"☑":"☐")+" Don't show again",32,667,460,63);btn("start","Start exploring",510,667,418,63);
    }else{

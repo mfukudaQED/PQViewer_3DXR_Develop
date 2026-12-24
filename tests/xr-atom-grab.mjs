@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: MPL-2.0
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../site/viewer3d/xr-atom-grab.js',import.meta.url),'utf8');
+const {scientificPoint,scientificDelta,nearAtom,createXRAtomGrab}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const display={center:[7,8,9],offset:[1,2,3],scale:.1,rotation:[[0,1,0],[-1,0,0],[0,0,1]]};
+const near=(a,b)=>assert(a.every((x,i)=>Math.abs(x-b[i])<1e-10));
+near(scientificPoint([1,2,3],display),display.center);
+near(scientificDelta([1,2,3],[.8,2.1,3.3],display),[1,2,3]);
+const atom={position:[7,8,9],radius:.3,baseIndex:0};
+assert.equal(nearAtom([1,2,3],display,[atom]),atom);
+assert.equal(nearAtom([2,3,4],display,[atom]),null);
+let pos=atom.position.slice(),undo=[],calls=0,checkpoint;
+const editor={begin:()=>{checkpoint=pos.slice();return true},preview:d=>{pos=checkpoint.map((x,i)=>x+d[i]);calls++},finish:commit=>{if(commit)undo.push(checkpoint);else pos=checkpoint.slice()}};
+const g=createXRAtomGrab(editor,e=>{throw e}),hand={};
+assert(g.begin(hand,atom,[1,2,3],display));
+assert(!g.begin({},atom,[1,2,3],display));
+g.update(hand,[.9,2.1,3],0);
+g.update(hand,[.85,2.1,3],10);assert.equal(calls,1);
+g.finish(true,[.8,2.1,3.3]);near(pos,[8,10,12]);assert.equal(undo.length,1);
+g.begin(hand,atom,[1,2,3],display);g.update(hand,[1,2,3.1],100);g.cancel();near(pos,[8,10,12]);assert.equal(undo.length,1);
+g.begin(hand,atom,[1,2,3],display);g.finish(true,[1,2,3]);assert.equal(undo.length,1);
+g.begin(hand,atom,[1,2,3],display);g.update(hand,null,500);assert(!g.active());near(pos,[8,10,12]);
+console.log('PASS coordinate conversion, selection margin, single transaction, throttle, commit, cancel, no motion and lost pose');
