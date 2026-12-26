@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-xr-builder-20261225",
+  "candidateId": "develop-batio3-demo-20261226",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1307,8 +1307,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 895755,
-      "sha256": "17c57a94d9536d75f74695fa9ab97d974b5c0f98f46171248084daf2c5afd5a8"
+      "bytes": 899006,
+      "sha256": "d727673fa0111264cde7aaed1a9d51d81eac785388562397fcf47ac866c6c7e4"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
@@ -1417,8 +1417,8 @@
     },
     {
       "path": "viewer3d/preview/viewport-quick-controls.js",
-      "bytes": 40599,
-      "sha256": "9dd5725e3e39ce4a7b2658d89f61350ba4f6b8e312d3cd555d3bd3fde1938ea3"
+      "bytes": 40596,
+      "sha256": "80815fe7485f27261985ae24fb81292df66cf847691baf5b0d172ab8124151a0"
     },
     {
       "path": "viewer3d/preview/zen-icon.svg",
@@ -1502,6 +1502,6 @@
     }
   ],
   "edition": "develop",
-  "sourceCandidateId": "develop-panel-height-20261224",
-  "sourceCommit": "56057712dc8f36c4598ab3ba6975302c42b0470c"
+  "sourceCandidateId": "develop-xr-builder-20261225",
+  "sourceCommit": "983b6f8156cc84146e0c329c33fa568a71a57902"
 }

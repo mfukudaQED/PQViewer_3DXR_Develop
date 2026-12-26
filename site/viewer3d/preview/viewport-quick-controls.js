@@ -189,7 +189,7 @@
   openOptions.append(demoEntry);
   demoOptions.append(back);
   menuAction(demoOptions,"Molecule",() => $("demoBtn").click(),icons.atoms);
-  menuAction(demoOptions,"Polyhedra · MgAl₂O₄",() => loadPolyhedraDemo(),icons.cell);
+  menuAction(demoOptions,"Polyhedra · BaTiO₃",() => loadPolyhedraDemo(),icons.cell);
   function showDemoOptions(show, focus = false){
     demoOptions.hidden = !show;
     openOptions.hidden = show;

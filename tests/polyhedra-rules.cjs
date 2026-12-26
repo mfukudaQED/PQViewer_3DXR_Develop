@@ -68,3 +68,16 @@ a.equal(checked(oldDisplay).outsideAtoms,false);
 a.equal(checked({...defaults(),outsideAtoms:true}).outsideAtoms,true);
 a.throws(()=>checked({...defaults(),outsideAtoms:"yes"}),/Invalid/);
 console.log("PASS: optional display-only ligand visibility with legacy rules.");
+
+// The Ba-centered tetragonal cell contains five base atoms, not eight independent Ti sites.
+const batioCell=[[3.9925,0,0],[0,3.9925,0],[0,0,4.0373]];
+const batioAtoms=[["Ba",.5,.5,.5],["Ti",0,0,.9898],["O",0,0,.5216],["O",0,.5,.0132],["O",.5,0,.0132]]
+ .map(([symbol,...f])=>({symbol,position:f.map((x,i)=>x*batioCell[i][i])}));
+const batioRule={...defaults(),rows:[{id:"batio3-ti-o",center:"Ti",ligand:"O",min:.05,max:2.26,enabled:true,polyhedron:true}]};
+for(const [n,expected] of [[1,8],[2,27]]){
+ const displayBounds=batioCell.map((v,i)=>[-.10/v[i],n+.10/v[i]]);
+ const result=solve({...box,cell:batioCell,atoms:batioAtoms,displayBounds},batioRule);
+ a.equal(result.centers.length,expected);
+ a.ok(result.centers.every(x=>x.a.symbol==="Ti"&&x.ligands.length===6));
+}
+console.log("PASS: BaTiO3 boundary centers and TiO6 coordination at 1x1x1 and 2x2x2.");

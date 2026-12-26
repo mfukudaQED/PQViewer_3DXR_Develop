@@ -12,12 +12,12 @@ PQViewer 3DXR brings **structure building, scientific visualization, numerical a
 
 Rather than treating visualization as the final step of a calculation, PQViewer connects the model, physical quantities, and scientific operations so that researchers can explore them interactively, extend the workspace with plugins, and reproduce supported workflows through commands and recipes.
 
-| Real space — MgAl₂O₄ spinel | Reciprocal space — monolayer h-BN |
+| Real space — tetragonal BaTiO₃ | Reciprocal space — monolayer h-BN |
 | :---: | :---: |
-| ![Pastel coordination polyhedra in magnesium aluminate spinel](docs/images/pqviewer-spinel.webp) | ![Monolayer h-BN with its Brillouin zone and high-symmetry k-path](docs/images/pqviewer-bz.webp) |
-| Idealized normal spinel: lavender MgO₄ tetrahedra and mint AlO₆ octahedra. Open → Demo → Polyhedra · MgAl₂O₄. | 2D Brillouin zone of the displayed 5 × 5 input cell. |
+| ![A Ba-centered tetragonal BaTiO₃ cell with eight corner TiO₆ polyhedra](docs/images/pqviewer-batio3.webp) | ![Monolayer h-BN with its Brillouin zone and high-symmetry k-path](docs/images/pqviewer-bz.webp) |
+| Ba-centered 1 × 1 × 1 tetragonal cell: blue TiO₆ octahedra, red O, and green Ba. Periodic boundary and coordination images are display-only. Open → Demo → Polyhedra · BaTiO₃. | 2D Brillouin zone of the displayed 5 × 5 input cell. |
 
-*Screenshots from the current Develop interface. Both structures are idealized illustrations.*
+*Viewer screenshots of example structures; the h-BN model is idealized.*
 
 ## Zen mode
 
