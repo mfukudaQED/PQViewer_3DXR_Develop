@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateId": "develop-batio3-demo-20261226",
+  "candidateId": "develop-batio3-demo-20261226-r2",
   "status": "TEST VERSION",
   "candidateOnly": true,
   "deployAllowed": false,
@@ -1307,8 +1307,8 @@
     },
     {
       "path": "viewer3d/preview/index.html",
-      "bytes": 899006,
-      "sha256": "d727673fa0111264cde7aaed1a9d51d81eac785388562397fcf47ac866c6c7e4"
+      "bytes": 899821,
+      "sha256": "b84b504ccc430a243d5eb73eea20822b1db89c8a0d834088020c1a3531a24d42"
     },
     {
       "path": "viewer3d/preview/isosurface-worker.js",
